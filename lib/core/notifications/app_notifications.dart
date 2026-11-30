@@ -9,6 +9,7 @@ import '../../firebase_options.dart';
 import '../app_services/local_services/cache_helper.dart';
 import '../app_services/local_services/cache_token.dart';
 import '../app_services/remote_services/service_locator.dart';
+import '../extensions/log.dart';
 import '../routing/app_router.dart';
 import '../routing/routes.dart';
 import '../utils/app_consts/storage_keys.dart';
@@ -27,7 +28,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     );
   }
 
-  debugPrint('FCM background message: ${message.messageId}');
+  logWarning('FCM background message: ${message.messageId}');
 
   // `notification` payloads are displayed by the system while the app is in
   // the background/terminated. Data-only messages need a local notification
@@ -38,7 +39,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
     await NotificationService.instance.showRemoteMessage(message);
   } catch (e) {
-    debugPrint('Background notification failed: $e');
+    logError('Background notification failed: $e');
   }
 }
 
@@ -57,7 +58,7 @@ class AppNotifications {
         onTap: (_) => _navigateToNotifications(),
       );
     } catch (e) {
-      debugPrint('Local notifications initialization failed: $e');
+      logError('Local notifications initialization failed: $e');
     }
 
     try {
@@ -69,7 +70,7 @@ class AppNotifications {
             sound: true,
           );
     } catch (e) {
-      debugPrint('Foreground presentation options failed: $e');
+      logError('Foreground presentation options failed: $e');
     }
 
     FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
@@ -110,7 +111,7 @@ class AppNotifications {
       // until LayoutView is on screen so the notifications screen isn't lost.
       _pendingNavigation = true;
     } catch (e) {
-      debugPrint('AppNotifications.handleInitialMessage failed: $e');
+      logError('AppNotifications.handleInitialMessage failed: $e');
     }
   }
 
@@ -123,7 +124,7 @@ class AppNotifications {
   }
 
   static Future<void> _handleForegroundMessage(RemoteMessage message) async {
-    debugPrint('FCM foreground message: ${message.messageId}');
+    logWarning('FCM foreground message: ${message.messageId}');
     // iOS displays `notification` payloads itself (presentation options above).
     if (Platform.isIOS && message.notification != null) {
       NotificationsCubit.activeInstance?.onNewNotificationArrived();
@@ -133,7 +134,7 @@ class AppNotifications {
     try {
       await NotificationService.instance.showRemoteMessage(message);
     } catch (e) {
-      debugPrint('Foreground notification failed: $e');
+      logError('Foreground notification failed: $e');
     }
     // Show the local notification AND sync the in-app badge + list.
     NotificationsCubit.activeInstance?.onNewNotificationArrived();

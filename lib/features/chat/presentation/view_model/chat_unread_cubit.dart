@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/repos/chat_repository.dart';
+import '../../../../core/extensions/log.dart';
 import 'chat_states.dart';
 import '../../../../core/app_services/local_services/cache_token.dart';
 import '../../../../core/utils/guest_guard.dart';
@@ -57,7 +58,7 @@ class ChatUnreadCubit extends Cubit<ChatUnreadStates>
       if (isClosed) return;
       result.fold(
         (failure) {
-          debugPrint('ChatUnreadCubit refresh failed: ${failure.errMessage}');
+          logError('ChatUnreadCubit refresh failed: ${failure.errMessage}');
         },
         (data) {
           if (data.status == true) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/extensions/log.dart';
 import 'help_support_config.dart';
 import 'help_support_states.dart';
 
@@ -24,12 +25,12 @@ class HelpSupportCubit extends Cubit<HelpSupportStates> {
   Future<bool> _launch(Uri uri) async {
     try {
       if (!await canLaunchUrl(uri)) {
-        debugPrint('HelpSupportCubit: cannot launch $uri');
+        logWarning('HelpSupportCubit: cannot launch $uri');
         return false;
       }
       return await launchUrl(uri);
     } catch (e) {
-      debugPrint('HelpSupportCubit: launch error for $uri — $e');
+      logError('HelpSupportCubit: launch error for $uri — $e');
       return false;
     }
   }

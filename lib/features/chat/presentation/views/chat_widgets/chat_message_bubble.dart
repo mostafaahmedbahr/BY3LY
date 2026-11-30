@@ -195,17 +195,17 @@ void showChatImage(BuildContext context, String imageUrl) {
 /// If the API already returns an absolute URL it is used as-is.
 String _resolveImageUrl(String? raw) {
   if (raw == null || raw.isEmpty) {
-    debugPrint('🖼️ RESOLVE IMAGE: raw is null/empty -> returning ""');
+    logWarning('🖼️ RESOLVE IMAGE: raw is null/empty -> returning ""');
     return '';
   }
   if (raw.startsWith('http://') || raw.startsWith('https://')) {
-    debugPrint('🖼️ RESOLVE IMAGE: already absolute -> $raw');
+    logSuccess('🖼️ RESOLVE IMAGE: already absolute -> $raw');
     return raw;
   }
   final base = EndPoints.baseUrl;
   final cleanBase = base.endsWith('/') ? base : '$base/';
   final cleanRaw = raw.startsWith('/') ? raw.substring(1) : raw;
   final resolved = '$cleanBase$cleanRaw';
-  debugPrint('🖼️ RESOLVE IMAGE: relative "$raw" -> resolved "$resolved"');
+  logSuccess('🖼️ RESOLVE IMAGE: relative "$raw" -> resolved "$resolved"');
   return resolved;
 }

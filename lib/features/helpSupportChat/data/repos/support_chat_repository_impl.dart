@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/extensions/log.dart';
 import '../models/support_models.dart';
 import 'support_chat_repository.dart';
 
@@ -23,8 +23,8 @@ class SupportChatRepositoryImpl implements SupportChatRepository {
     try {
       return right(await body());
     } catch (e, stack) {
-      debugPrint('SupportChatRepository error: $e');
-      debugPrint(stack.toString());
+      logError('SupportChatRepository error: $e');
+      logError(stack.toString());
       if (e is DioException) {
         // The support endpoints return validation errors at the top level
         // (`{status, number, message, errors}`) instead of inside `data`, so

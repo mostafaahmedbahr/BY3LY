@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/extensions/log.dart';
 import 'package:dartz/dartz.dart';
 
 import '../models/settings_model.dart';
@@ -19,14 +19,14 @@ class PrivacyRepoImpl implements PrivacyRepo {
     try {
       final response = await apiService!.getData(endPoint: EndPoints.settings);
       final result = SettingsModel.fromJson(response.data);
-      debugPrint(
+      logSuccess(
         'PrivacyRepoImpl getSettings: status=${result.status} '
         'method=${result.data?.settings?.contactMethod}',
       );
       return right(result);
     } catch (e, s) {
-      debugPrint('PrivacyRepoImpl getSettings error: $e');
-      debugPrint(s.toString());
+      logError('PrivacyRepoImpl getSettings error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       }
@@ -58,14 +58,14 @@ class PrivacyRepoImpl implements PrivacyRepo {
         data: data,
       );
       final result = SettingsModel.fromJson(response.data);
-      debugPrint(
+      logSuccess(
         'PrivacyRepoImpl updateSettings: status=${result.status} '
         'msg=${result.message}',
       );
       return right(result);
     } catch (e, s) {
-      debugPrint('PrivacyRepoImpl updateSettings error: $e');
-      debugPrint(s.toString());
+      logError('PrivacyRepoImpl updateSettings error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       }

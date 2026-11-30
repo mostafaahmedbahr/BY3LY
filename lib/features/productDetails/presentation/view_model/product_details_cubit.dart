@@ -1,3 +1,4 @@
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/features/productDetails/data/models/add_product_to_compare_model.dart';
 import 'package:by3ly/features/productDetails/data/models/pause_resume_ad_model.dart'
     show PauseAdResumeAdModel;
@@ -34,7 +35,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsStates> {
     );
     return result.fold(
       (failure) {
-        debugPrint(
+        logError(
           'ProductDetailsCubit getProductDetailsData failed: ${failure.errMessage}',
         );
         emit(GetProductDetailsDataErrorState(failure.errMessage));
@@ -58,7 +59,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsStates> {
     );
     return result.fold(
       (failure) {
-        debugPrint(
+        logError(
           'ProductDetailsCubit addProductToCompare failed: ${failure.errMessage}',
         );
         emit(AddProductToCompareErrorState(failure.errMessage));
@@ -88,7 +89,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsStates> {
     );
     return result.fold(
       (failure) {
-        debugPrint(
+        logError(
           'ProductDetailsCubit rateProduct failed: ${failure.errMessage}',
         );
         emit(RateProductErrorState(failure.errMessage));
@@ -126,7 +127,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsStates> {
 
     return result.fold(
       (failure) {
-        debugPrint(
+        logError(
           'ProductDetailsCubit ${pause ? 'pauseAd' : 'resumeAd'} failed: '
           '${failure.errMessage}',
         );

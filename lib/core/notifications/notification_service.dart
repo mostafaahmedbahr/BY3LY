@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../extensions/log.dart';
 import '../utils/app_colors/app_colors.dart';
 
 /// Thin wrapper around [FlutterLocalNotificationsPlugin].
@@ -100,7 +100,7 @@ class NotificationService {
     ]);
 
     if (title == null && body == null) {
-      debugPrint(
+      logWarning(
         'NotificationService: message ${message.messageId} has no title/body; '
         'skipped.',
       );

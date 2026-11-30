@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/extensions/log.dart';
 import '../models/chat_models.dart';
 import 'chat_repository.dart';
 
@@ -17,8 +17,8 @@ class ChatRepositoryImpl implements ChatRepository {
     try {
       return right(await body());
     } catch (e, stack) {
-      debugPrint('ChatRepository error: $e');
-      debugPrint(stack.toString());
+      logError('ChatRepository error: $e');
+      logError(stack.toString());
       if (e is DioException) {
         // The chat endpoints return validation errors at the top level
         // (`{status, number, message, errors}`) instead of inside `data`, so

@@ -7,9 +7,9 @@ import 'package:by3ly/features/productDetails/data/models/product_details_model.
 import 'package:by3ly/features/productDetails/data/repos/product_details_repo.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
+import '../../../../core/extensions/log.dart';
 
 class ProductDetailsRepoImpl implements ProductDetailsRepo {
   final ApiService? apiService;
@@ -29,8 +29,8 @@ class ProductDetailsRepoImpl implements ProductDetailsRepo {
       ProductDetailsModel result = ProductDetailsModel.fromJson(response.data);
       return right(result);
     } catch (e, s) {
-      debugPrint('ProductDetailsRepoImpl getProductDetailsData error: $e');
-      debugPrint(s.toString());
+      logError('ProductDetailsRepoImpl getProductDetailsData error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       } else {
@@ -53,8 +53,8 @@ class ProductDetailsRepoImpl implements ProductDetailsRepo {
       );
       return right(result);
     } catch (e, s) {
-      debugPrint('ProductDetailsRepoImpl addProductToCompare error: $e');
-      debugPrint(s.toString());
+      logError('ProductDetailsRepoImpl addProductToCompare error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       } else {
@@ -75,13 +75,13 @@ class ProductDetailsRepoImpl implements ProductDetailsRepo {
         data: {"product_id": productId, "rate": rate, "commenet": commenet},
       );
       GeneralModel result = GeneralModel.fromJson(response.data);
-      debugPrint(
+      logSuccess(
         'ProductDetailsRepoImpl rateProduct: status=${result.status} msg=${result.message}',
       );
       return right(result);
     } catch (e, s) {
-      debugPrint('ProductDetailsRepoImpl rateProduct error: $e');
-      debugPrint(s.toString());
+      logError('ProductDetailsRepoImpl rateProduct error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       } else {
@@ -116,14 +116,14 @@ class ProductDetailsRepoImpl implements ProductDetailsRepo {
       PauseAdResumeAdModel result = PauseAdResumeAdModel.fromJson(
         response.data,
       );
-      debugPrint(
+      logSuccess(
         'ProductDetailsRepoImpl $endPoint: status=${result.status} '
         'isPaused=${result.data?.isPaused}',
       );
       return right(result);
     } catch (e, s) {
-      debugPrint('ProductDetailsRepoImpl $endPoint error: $e');
-      debugPrint(s.toString());
+      logError('ProductDetailsRepoImpl $endPoint error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       } else {

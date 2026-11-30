@@ -2,9 +2,9 @@ import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/general_models/general_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
+import '../../../../core/extensions/log.dart';
 import '../models/my_ads_data_model.dart';
 import '../models/pause_resume_ad_model.dart';
 import 'advertisements_repos.dart';
@@ -25,15 +25,15 @@ class AdvertisementsRepoImpl implements AdvertisementsRepo {
         query: {"page": page, "per_page": perPage},
       );
       MyAdsDataModel result = MyAdsDataModel.fromJson(response.data);
-      debugPrint(
+      logSuccess(
         'AdvertisementsRepoImpl getMyAdsData page=$page: '
         '${result.data?.ads?.length ?? 0} items, '
         'lastPage=${result.data?.pagination?.resolvedLastPage ?? '-'}',
       );
       return right(result);
     } catch (e, s) {
-      debugPrint('AdvertisementsRepoImpl getMyAdsData error: $e');
-      debugPrint(s.toString());
+      logError('AdvertisementsRepoImpl getMyAdsData error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       } else {
@@ -50,13 +50,13 @@ class AdvertisementsRepoImpl implements AdvertisementsRepo {
         data: {"ad_id": adId},
       );
       GeneralModel result = GeneralModel.fromJson(response.data);
-      debugPrint(
+      logSuccess(
         'AdvertisementsRepoImpl deleteAd: status=${result.status} msg=${result.message}',
       );
       return right(result);
     } catch (e, s) {
-      debugPrint('AdvertisementsRepoImpl deleteAd error: $e');
-      debugPrint(s.toString());
+      logError('AdvertisementsRepoImpl deleteAd error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       } else {
@@ -85,14 +85,14 @@ class AdvertisementsRepoImpl implements AdvertisementsRepo {
         data: {"ad_id": adId},
       );
       PauseResumeAdModel result = PauseResumeAdModel.fromJson(response.data);
-      debugPrint(
+      logSuccess(
         'AdvertisementsRepoImpl $endPoint: status=${result.status} '
         'isPaused=${result.data?.isPaused} msg=${result.message}',
       );
       return right(result);
     } catch (e, s) {
-      debugPrint('AdvertisementsRepoImpl $endPoint error: $e');
-      debugPrint(s.toString());
+      logError('AdvertisementsRepoImpl $endPoint error: $e');
+      logError(s.toString());
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       } else {

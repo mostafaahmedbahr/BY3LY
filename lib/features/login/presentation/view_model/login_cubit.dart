@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/core/notifications/device_token_sync.dart';
 import 'package:by3ly/features/login/presentation/view_model/login_states.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -58,7 +59,7 @@ class LoginCubit extends Cubit<LoginStates> {
           } catch (e) {
             // Secure storage is best-effort — a failing keychain must not
             // block login. In-memory token above still authenticates.
-            debugPrint('LoginCubit: token persist failed — $e');
+            logError('LoginCubit: token persist failed — $e');
           }
           await CacheHelper.saveData(key: 'email', value: user?.email);
           await CacheHelper.saveData(

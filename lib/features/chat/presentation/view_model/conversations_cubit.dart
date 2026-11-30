@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/chat_models.dart';
 import '../../data/repos/chat_repository.dart';
+import '../../../../core/extensions/log.dart';
 import 'chat_states.dart';
 import 'chat_unread_cubit.dart';
 
@@ -96,7 +97,7 @@ class ConversationsCubit extends Cubit<ConversationsStates>
         } else if (conversations.isEmpty) {
           emit(ConversationsError(failure.errMessage));
         } else {
-          debugPrint(
+          logError(
             'ConversationsCubit refresh failed: ${failure.errMessage}',
           );
         }
