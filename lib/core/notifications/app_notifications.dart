@@ -6,9 +6,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../firebase_options.dart';
-import '../../my_app.dart';
 import '../app_services/local_services/cache_helper.dart';
 import '../app_services/local_services/cache_token.dart';
+import '../app_services/remote_services/service_locator.dart';
+import '../routing/app_router.dart';
 import '../routing/routes.dart';
 import '../utils/app_consts/storage_keys.dart';
 import '../utils/guest_guard.dart';
@@ -144,7 +145,7 @@ class AppNotifications {
     // in the list and the badge (Home icon) matches the server count.
     NotificationsCubit.activeInstance?.markPendingUpdate();
 
-    final navigator = MyApp.navigatorKey.currentState;
+    final navigator = getIt<AppRouter>().navigatorKey.currentState;
     if (navigator == null) {
       _pendingNavigation = true;
       return;

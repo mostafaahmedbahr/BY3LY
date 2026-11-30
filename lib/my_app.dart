@@ -41,8 +41,6 @@ import 'package:by3ly/features/updateProfile/presentation/view_model/update_prof
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-  static final GlobalKey<NavigatorState> navigatorKey =
-      GlobalKey<NavigatorState>();
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -125,9 +123,9 @@ class MyApp extends StatelessWidget {
             builder: (_, child) {
               return MaterialApp(
                 home: child,
-                onGenerateRoute: AppRouter().generateRoute,
+                onGenerateRoute: getIt<AppRouter>().generateRoute,
                 initialRoute: Routes.splashView,
-                navigatorKey: navigatorKey,
+                navigatorKey: getIt<AppRouter>().navigatorKey,
                 localizationsDelegates: context.localizationDelegates,
                 supportedLocales: context.supportedLocales,
                 locale: context.locale,

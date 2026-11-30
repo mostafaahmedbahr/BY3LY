@@ -1,3 +1,4 @@
+import 'package:by3ly/core/routing/app_router.dart';
 import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';
 import 'package:by3ly/features/fav/data/repos/fav_repos_imple.dart';
 import 'package:by3ly/features/home/data/repos/home_repo_imple.dart';
@@ -39,6 +40,9 @@ import 'api_service.dart';
 final getIt = GetIt.instance;
 
 void setup() {
+  // Single router instance shared by MaterialApp and services that need to
+  // navigate globally (e.g. forced logout on 401).
+  getIt.registerSingleton<AppRouter>(AppRouter());
   getIt.registerSingleton<ApiService>(ApiService(Dio()));
   getIt.registerSingleton<AllCategoriesRepoImpl>(
     AllCategoriesRepoImpl(getIt.get<ApiService>()),
