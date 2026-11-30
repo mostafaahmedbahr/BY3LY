@@ -51,14 +51,18 @@ class AppInitializer {
     // 🔹 Localization
     await EasyLocalization.ensureInitialized();
 
-    // 🔹 Dependency Injection
-    setup();
+    // 🔹 Dependency Injection (restores cached certificate pins first)
+    await setup();
 
     // 🔹 Device Token (needs Firebase + DI for token syncing). Deferred until
     // after the first frame so permission prompts/retries never delay splash.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // ignore: unawaited_futures
       getDeviceToken();
+      // Refresh certificate pin anchors over the already-pinned connection.
+      // Failures (offline / backend not deployed yet) are safely ignored.
+      // ignore: unawaited_futures
+      getIt<ApiService>().refreshCertificatePins();
     });
 
     // 🔹 Bloc Observer

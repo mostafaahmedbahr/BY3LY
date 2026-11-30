@@ -8,6 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../../features/layout/presentation/view_model/layout_cubit.dart';
 import '../../errors/failure.dart';
+import '../../security/pin_rotation_manager.dart';
 import '../../extensions/log.dart';
 import '../../routing/app_router.dart';
 import '../../routing/routes.dart';
@@ -91,6 +92,15 @@ class ApiService {
         ),
       );
     }
+  }
+
+  /// Refreshes the trusted certificate anchors from the API host.
+  ///
+  /// Called once after startup (fire-and-forget). Failures are swallowed by
+  /// [PinRotationManager] so offline/404 responses never affect the app.
+  Future<bool> refreshCertificatePins() {
+    if (!getIt.isRegistered<PinRotationManager>()) return Future.value(false);
+    return getIt<PinRotationManager>().refresh(_dio);
   }
 
   Future<void> _performLogout() async {

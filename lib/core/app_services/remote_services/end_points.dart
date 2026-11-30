@@ -1,7 +1,11 @@
 class EndPoints {
-  // static const baseUrl = "https://by3li.leaderfortrans.com/api/";
-  // static const baseUrl = "http://tzhab.cloudy-digital.com/api/";
+  // Only the live HTTPS host is allowed. Legacy HTTP/other hosts were removed
+  // so they cannot be accidentally reactivated (F-04).
   static const baseUrl = "https://by3li.axeviadigital.com/api/";
+
+  /// GET: certificate pin manifest used for remote anchor rotation.
+  /// Contract: docs/certificate_pinning.md
+  static const certificatePins = "security/pins";
   static const viewAllCategories = "viewAllCategories";
   static const register = "register";
   static const home = "home";

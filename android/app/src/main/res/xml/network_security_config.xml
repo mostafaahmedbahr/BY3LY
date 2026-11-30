@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Defence in depth for Android's native network stack (plugins, downloads).
+  Flutter's dart:io HttpClient does NOT consult this file; the real pinning for
+  API traffic is in lib/core/security/certificate_pinning_io.dart.
+  Pins are SHA-256 of the DER SubjectPublicKeyInfo of (1) the current leaf and
+  (2) the issuing YE1 intermediate, so leaf renewal keeps working.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">by3li.axeviadigital.com</domain>
+        <pin-set>
+            <pin digest="SHA-256">9MK6yh94LZq0WmmaYC7ECnje2vhhRbAF/UYfaVms88A=</pin>
+            <pin digest="SHA-256">brzvtCELCIZUo4sD/qPX0ccRtPsd3DY6RfmxpOU9oB4=</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>

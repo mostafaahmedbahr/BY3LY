@@ -33,17 +33,33 @@ import '../../../features/packages/data/repos/packages_repos_imple.dart';
 import '../../../features/PaymentBalance/data/repos/wallet_repos_imple.dart';
 import '../../../features/register/data/repos/register_repo_imple.dart';
 import '../../../features/statistics/data/repos/statistics_repos_imple.dart';
+import '../../security/certificate_pinning.dart';
+import '../../security/pin_rotation_manager.dart';
 import 'api_service.dart';
 
 //dependency Injection
 
 final getIt = GetIt.instance;
 
-void setup() {
+Future<void> setup() async {
   // Single router instance shared by MaterialApp and services that need to
   // navigate globally (e.g. forced logout on 401).
   getIt.registerSingleton<AppRouter>(AppRouter());
-  getIt.registerSingleton<ApiService>(ApiService(Dio()));
+
+  // TLS pinning (F-04): restore any cached (rotated) anchors before Dio
+  // creates its HttpClient. Bundled anchors are always available as fallback.
+  final pinManager = PinRotationManager(store: const CacheHelperPinStore());
+  await pinManager.load();
+  getIt.registerSingleton<PinRotationManager>(pinManager);
+
+  final dio = Dio();
+  configureCertificatePinning(
+    dio,
+    () => getIt<PinRotationManager>().anchors,
+  );
+  pinManager.onAnchorsChanged = (anchors) =>
+      reconfigureCertificatePinning(dio, anchors);
+  getIt.registerSingleton<ApiService>(ApiService(dio));
   getIt.registerSingleton<AllCategoriesRepoImpl>(
     AllCategoriesRepoImpl(getIt.get<ApiService>()),
   );
