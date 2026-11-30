@@ -120,11 +120,17 @@ class ApiService {
     dynamic data,
     Map<String, dynamic>? query,
     bool isMultipart = false,
+    Map<String, String>? headers,
   }) async {
     if (isMultipart) {
       _dio.options.headers["Content-Type"] = "multipart/form-data";
     }
-    return await _dio.post(endPoint, data: data, queryParameters: query);
+    return await _dio.post(
+      endPoint,
+      data: data,
+      queryParameters: query,
+      options: Options(headers: headers),
+    );
   }
 
   Future<Response> getData({

@@ -483,6 +483,9 @@ class EnLang {
     "confirmTopUp": "Confirm top-up",
     "confirmSubscription": "Confirm subscription",
     "enterValidAmount": "Please enter a valid amount",
+    "topUpAmountNotPositive": "Amount must be greater than zero",
+    "topUpAmountBelowMinimum": "Minimum top-up is {min} EGP",
+    "topUpAmountAboveMaximum": "Maximum top-up is {max} EGP",
     "topUpRejected":
         "The top-up was not confirmed by the server. Please review the receipt and try again",
     "subscriptionRejected":

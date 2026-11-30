@@ -7,6 +7,7 @@ import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/shared_widgets/image_source_sheet.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
+import 'package:by3ly/features/PaymentBalance/data/validators/top_up_amount.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/view_model/wallet_cubit.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/view_model/wallet_states.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
@@ -76,12 +77,17 @@ class _TransferViewState extends State<TransferView> {
       return;
     }
     final String? amount = topUpMode ? _amountController.text.trim() : null;
-    if (topUpMode && (amount!.isEmpty || double.tryParse(amount) == null)) {
-      Toast.showErrorToast(
-        msg: context.tr(LocaleKeys.enterValidAmount),
-        context: context,
-      );
-      return;
+    if (topUpMode) {
+      // Positive, bounded and at most 2 decimals. The cubit repeats this
+      // check before any network call, so this one is purely for UX.
+      final amountError = TopUpAmount.validate(amount);
+      if (amountError != null) {
+        Toast.showErrorToast(
+          msg: WalletCubit.amountErrorMessage(amountError),
+          context: context,
+        );
+        return;
+      }
     }
 
     final method = cubit.selectedMethod;

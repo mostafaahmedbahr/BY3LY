@@ -11,6 +11,7 @@ abstract class WalletRepos {
     required String amount,
     required String paymentMethod,
     required String receiptPath,
+    required String idempotencyKey,
     String? transferReference,
   });
 }

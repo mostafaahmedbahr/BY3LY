@@ -471,6 +471,9 @@ class ArLang {
     "confirmTopUp": "تأكيد الشحن",
     "confirmSubscription": "تأكيد الاشتراك",
     "enterValidAmount": "من فضلك أدخل المبلغ",
+    "topUpAmountNotPositive": "يجب أن يكون المبلغ أكبر من صفر",
+    "topUpAmountBelowMinimum": "الحد الأدنى للشحن {min} ج.م",
+    "topUpAmountAboveMaximum": "الحد الأقصى للشحن {max} ج.م",
     "topUpRejected":
         "لم يتم تأكيد الشحن من السيرفر، برجاء مراجعة الإيصال والمحاولة مرة أخرى",
     "subscriptionRejected":

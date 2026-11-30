@@ -458,6 +458,9 @@ abstract class LocaleKeys {
   static const confirmTopUp = "confirmTopUp";
   static const confirmSubscription = "confirmSubscription";
   static const enterValidAmount = "enterValidAmount";
+  static const topUpAmountNotPositive = "topUpAmountNotPositive";
+  static const topUpAmountBelowMinimum = "topUpAmountBelowMinimum";
+  static const topUpAmountAboveMaximum = "topUpAmountAboveMaximum";
   static const topUpRejected = "topUpRejected";
   static const subscriptionRejected = "subscriptionRejected";
   static const noPaymentMethodsAvailable = "noPaymentMethodsAvailable";

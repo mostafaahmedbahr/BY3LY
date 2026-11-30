@@ -1,11 +1,22 @@
+import 'dart:async';
+import 'dart:ui' show Locale;
+
 import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:by3ly/core/general_models/general_model.dart';
 import 'package:by3ly/features/PaymentBalance/data/models/wallet_history_model.dart';
 import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repos.dart';
+import 'package:by3ly/features/PaymentBalance/data/validators/top_up_amount.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/view_model/wallet_cubit.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/view_model/wallet_states.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
+// ignore: implementation_imports
+import 'package:easy_localization/src/localization.dart' show Localization;
+// ignore: implementation_imports
+import 'package:easy_localization/src/translations.dart' show Translations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeWalletRepos implements WalletRepos {
   int getHistoryCalls = 0;
@@ -13,9 +24,14 @@ class FakeWalletRepos implements WalletRepos {
 
   bool failGetHistory = false;
   bool failTopUp = false;
+  bool holdTopUp = false;
 
-  int? lastTopUpAmount;
+  String? lastTopUpAmount;
   String? lastTopUpMethod;
+  String? lastIdempotencyKey;
+  final List<String> idempotencyKeys = [];
+
+  Completer<Either<Failure, GeneralModel>>? topUpGate;
 
   @override
   Future<Either<Failure, WalletHistoryModel>> getHistory() async {
@@ -54,16 +70,83 @@ class FakeWalletRepos implements WalletRepos {
     required String amount,
     required String paymentMethod,
     required String receiptPath,
+    required String idempotencyKey,
     String? transferReference,
   }) async {
     topUpCalls++;
-    if (failTopUp) return Left(ServerFailure('rejected'));
+    lastTopUpAmount = amount;
     lastTopUpMethod = paymentMethod;
+    lastIdempotencyKey = idempotencyKey;
+    idempotencyKeys.add(idempotencyKey);
+    if (holdTopUp) {
+      topUpGate = Completer<Either<Failure, GeneralModel>>();
+      return topUpGate!.future;
+    }
+    if (failTopUp) return Left(ServerFailure('rejected'));
     return Right(GeneralModel(status: true, message: 'تم استلام طلب الشحن'));
+  }
+
+  void completeTopUp(Either<Failure, GeneralModel> result) {
+    topUpGate!.complete(result);
   }
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+    // The app supplies CodegenLoader through the EasyLocalization widget; in
+    // a pure cubit test there is no widget, so load the translations directly.
+    final ar = await const CodegenLoader().load('', const Locale('ar'));
+    Localization.load(const Locale('ar'), translations: Translations(ar));
+  });
+
+  group('TopUpAmount validation', () {
+    test('accepts bounded positive amounts with up to 2 decimals', () {
+      for (final value in ['1', '1.5', '100.00', '100000', '100000.00']) {
+        expect(TopUpAmount.validate(value), isNull, reason: value);
+      }
+    });
+
+    test('rejects zero, negative, tiny, unbounded and malformed amounts', () {
+      final rejected = <String, TopUpAmountError>{
+        '': TopUpAmountError.empty,
+        '-1': TopUpAmountError.invalid,
+        '0': TopUpAmountError.notPositive,
+        '0.0': TopUpAmountError.notPositive,
+        '0.5': TopUpAmountError.belowMinimum,
+        '0.001': TopUpAmountError.invalid,
+        '100000.01': TopUpAmountError.aboveMaximum,
+        '1e3': TopUpAmountError.invalid,
+        '1,000': TopUpAmountError.invalid,
+        'abc': TopUpAmountError.invalid,
+        'NaN': TopUpAmountError.invalid,
+        'Infinity': TopUpAmountError.invalid,
+      };
+      rejected.forEach((value, expected) {
+        expect(TopUpAmount.validate(value), expected, reason: value);
+      });
+    });
+
+    test('normalizes to a 2-decimal wire value', () {
+      expect(TopUpAmount.normalize('250'), '250.00');
+      expect(TopUpAmount.normalize('0.50'), '0.50');
+    });
+
+    test('localized messages include the configured bounds', () {
+      expect(
+        WalletCubit.amountErrorMessage(TopUpAmountError.belowMinimum),
+        contains('1.00'),
+      );
+      expect(
+        WalletCubit.amountErrorMessage(TopUpAmountError.aboveMaximum),
+        contains('100000.00'),
+      );
+    });
+  });
+
   group('WalletHistoryModel parsing', () {
     test('envelope list parses and status variants work', () {
       final model = WalletHistoryModel.fromJson({
@@ -160,6 +243,8 @@ void main() {
 
       expect(repo.topUpCalls, 1);
       expect(repo.lastTopUpMethod, 'instapay');
+      expect(repo.lastTopUpAmount, '250.00');
+      expect(repo.lastIdempotencyKey, isNotEmpty);
       expect(cubit.state, isA<TopUpSuccessState>());
     });
 
@@ -175,6 +260,101 @@ void main() {
 
       expect(cubit.state, isA<TopUpErrorState>());
       expect((cubit.state as TopUpErrorState).error, 'rejected');
+    });
+
+    test('invalid amounts are rejected before any request is made', () async {
+      for (final amount in ['-1', '0', '0.5', '0.001', '1e3', '100000.01']) {
+        final repo = FakeWalletRepos();
+        final cubit = WalletCubit(repo);
+
+        await cubit.topUp(
+          amount: amount,
+          paymentMethod: 'instapay',
+          receiptPath: '/tmp/r.jpg',
+        );
+
+        expect(repo.topUpCalls, 0, reason: amount);
+        expect(cubit.state, isA<TopUpErrorState>(), reason: amount);
+      }
+    });
+
+    test('a second call while one is in flight is ignored', () async {
+      final repo = FakeWalletRepos()..holdTopUp = true;
+      final cubit = WalletCubit(repo);
+
+      final first = cubit.topUp(
+        amount: '100',
+        paymentMethod: 'instapay',
+        receiptPath: '/tmp/r.jpg',
+      );
+      await cubit.topUp(
+        amount: '100',
+        paymentMethod: 'instapay',
+        receiptPath: '/tmp/r.jpg',
+      );
+
+      expect(repo.topUpCalls, 1);
+      expect(cubit.state, isA<TopUpLoadingState>());
+
+      repo.completeTopUp(Right(GeneralModel(status: true, message: 'ok')));
+      await first;
+
+      expect(repo.topUpCalls, 1);
+      expect(cubit.state, isA<TopUpSuccessState>());
+    });
+
+    test('retrying the same request reuses the idempotency key', () async {
+      final repo = FakeWalletRepos()..failTopUp = true;
+      final cubit = WalletCubit(repo);
+
+      for (var i = 0; i < 2; i++) {
+        await cubit.topUp(
+          amount: '100',
+          paymentMethod: 'instapay',
+          receiptPath: '/tmp/r.jpg',
+          transferReference: 'REF1',
+        );
+      }
+
+      expect(repo.topUpCalls, 2);
+      expect(repo.idempotencyKeys[0], repo.idempotencyKeys[1]);
+    });
+
+    test('a different amount gets a new idempotency key', () async {
+      final repo = FakeWalletRepos()..failTopUp = true;
+      final cubit = WalletCubit(repo);
+
+      await cubit.topUp(
+        amount: '100',
+        paymentMethod: 'instapay',
+        receiptPath: '/tmp/r.jpg',
+      );
+      await cubit.topUp(
+        amount: '200',
+        paymentMethod: 'instapay',
+        receiptPath: '/tmp/r.jpg',
+      );
+
+      expect(repo.idempotencyKeys[0], isNot(repo.idempotencyKeys[1]));
+    });
+
+    test('the next top-up after a success gets a new idempotency key', () async {
+      final repo = FakeWalletRepos();
+      final cubit = WalletCubit(repo);
+
+      await cubit.topUp(
+        amount: '100',
+        paymentMethod: 'instapay',
+        receiptPath: '/tmp/r.jpg',
+      );
+      await cubit.topUp(
+        amount: '100',
+        paymentMethod: 'instapay',
+        receiptPath: '/tmp/r.jpg',
+      );
+
+      expect(repo.topUpCalls, 2);
+      expect(repo.idempotencyKeys[0], isNot(repo.idempotencyKeys[1]));
     });
   });
 }

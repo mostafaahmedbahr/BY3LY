@@ -7,6 +7,7 @@ import '../../../../core/app_services/remote_services/end_points.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/general_models/general_model.dart';
 import '../models/wallet_history_model.dart';
+import '../validators/top_up_amount.dart';
 import 'wallet_repos.dart';
 
 class WalletRepoImpl implements WalletRepos {
@@ -39,12 +40,23 @@ class WalletRepoImpl implements WalletRepos {
     required String amount,
     required String paymentMethod,
     required String receiptPath,
+    required String idempotencyKey,
     String? transferReference,
   }) async {
+    // Last line of defence: this repo can be called from places other than the
+    // cubit/UI. Never post an unvalidated amount.
+    final amountError = TopUpAmount.validate(amount);
+    if (amountError != null) {
+      return left(ServerFailure(TopUpAmount.serverMessage(amountError)));
+    }
+
     try {
       final formData = FormData.fromMap({
-        'amount': amount,
+        'amount': TopUpAmount.normalize(amount),
         'payment_method': paymentMethod,
+        // Sent in both places so the backend can use either the standard
+        // header or a form field (see the server contract).
+        'idempotency_key': idempotencyKey,
         if (transferReference != null && transferReference.trim().isNotEmpty)
           'transfer_reference': transferReference.trim(),
       });
@@ -60,6 +72,7 @@ class WalletRepoImpl implements WalletRepos {
       var response = await apiService!.postData(
         endPoint: EndPoints.walletTopUp,
         data: formData,
+        headers: {'Idempotency-Key': idempotencyKey},
       );
       final result = GeneralModel.fromJson(response.data);
       return right(result);
