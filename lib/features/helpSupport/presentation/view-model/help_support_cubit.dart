@@ -23,6 +23,12 @@ class HelpSupportCubit extends Cubit<HelpSupportStates> {
   Future<bool> makePhoneCall() => _launch(HelpSupportConfig.buildTelUri());
 
   Future<bool> _launch(Uri uri) async {
+    // These actions must never be able to dial/call an arbitrary target:
+    // only the app-owned email/phone constants may be launched.
+    if (!_isTrustedLocalAction(uri)) {
+      logWarning('HelpSupportCubit: blocked untrusted launch target');
+      return false;
+    }
     try {
       if (!await canLaunchUrl(uri)) {
         logWarning('HelpSupportCubit: cannot launch $uri');
@@ -33,5 +39,15 @@ class HelpSupportCubit extends Cubit<HelpSupportStates> {
       logError('HelpSupportCubit: launch error for $uri — $e');
       return false;
     }
+  }
+
+  bool _isTrustedLocalAction(Uri uri) {
+    if (uri.scheme == 'mailto') {
+      return uri.userInfo.isEmpty && uri.path == HelpSupportConfig.email;
+    }
+    if (uri.scheme == 'tel') {
+      return uri.path == HelpSupportConfig.phoneE164;
+    }
+    return false;
   }
 }

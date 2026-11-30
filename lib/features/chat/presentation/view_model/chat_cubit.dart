@@ -1,4 +1,5 @@
 ﻿import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/utils/log_redactor.dart';
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -108,7 +109,9 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
         );
         for (var m in loaded) {
           logWarning(
-            '📥 LOADED MESSAGE: id=${m.id} type=${m.type} body=${m.body} image=${m.image} isMine=${m.isMine}',
+            '📥 LOADED MESSAGE: id=${m.id} type=${m.type} '
+            'bodyLength=${m.body?.length ?? 0} hasImage=${m.image?.isNotEmpty ?? false} '
+            'isMine=${m.isMine}',
           );
         }
         final changed = !ChatRules.sameMessageIds(messages, loaded);
@@ -272,10 +275,13 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
       (data) {
         final message = data.chatMessage;
         logWarning(
-          '💬 SEND RESPONSE: status=${data.status} message=${data.message}',
+          '💬 SEND RESPONSE: status=${data.status} message=${redact(data.message)}',
         );
         logWarning(
-          '💬 PARSED MESSAGE: id=${message?.id} type=${message?.type} body=${message?.body} image=${message?.image} isMine=${message?.isMine}',
+          '💬 PARSED MESSAGE: id=${message?.id} type=${message?.type} '
+          'bodyLength=${message?.body?.length ?? 0} '
+          'hasImage=${message?.image?.isNotEmpty ?? false} '
+          'isMine=${message?.isMine}',
         );
         if (data.status != true || message == null) {
           emit(ChatMessageSendError(data.message ?? 'Something went wrong'));
@@ -319,10 +325,13 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
       (data) {
         final message = data.chatMessage;
         logWarning(
-          '💬 SEND RESPONSE: status=${data.status} message=${data.message}',
+          '💬 SEND RESPONSE: status=${data.status} message=${redact(data.message)}',
         );
         logWarning(
-          '💬 PARSED MESSAGE: id=${message?.id} type=${message?.type} body=${message?.body} image=${message?.image} isMine=${message?.isMine}',
+          '💬 PARSED MESSAGE: id=${message?.id} type=${message?.type} '
+          'bodyLength=${message?.body?.length ?? 0} '
+          'hasImage=${message?.image?.isNotEmpty ?? false} '
+          'isMine=${message?.isMine}',
         );
         if (data.status != true || message == null) {
           emit(ChatMessageSendError(data.message ?? 'Something went wrong'));

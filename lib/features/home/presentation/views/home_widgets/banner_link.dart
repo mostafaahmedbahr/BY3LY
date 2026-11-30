@@ -1,20 +1,13 @@
+import 'package:by3ly/core/utils/external_link_guard.dart';
+
 /// Pure helpers for banner deep links — extracted for unit testing.
 class BannerLink {
   const BannerLink._();
 
-  /// Normalizes a raw link from the API into a launchable URI.
+  /// Normalizes a server-provided link into an allowlisted launchable URI.
   ///
-  /// Returns null when [raw] is null/blank or cannot be parsed, so callers
-  /// can silently skip broken banners instead of crashing.
-  static String? normalizeUrl(String? raw) {
-    final trimmed = raw?.trim();
-    if (trimmed == null || trimmed.isEmpty) return null;
-    var url = trimmed;
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      url = 'https://$url';
-    }
-    final uri = Uri.tryParse(url);
-    if (uri == null || (uri.host.isEmpty)) return null;
-    return url;
-  }
+  /// Returns null for blank input, non-HTTPS schemes, unknown hosts and user
+  /// info tricks, so callers silently skip unsafe/broken banners (F-10).
+  static String? normalizeUrl(String? raw) =>
+      ExternalLinkGuard.allow(raw)?.toString();
 }

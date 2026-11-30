@@ -16,6 +16,7 @@ export 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 export 'package:by3ly/core/shared_widgets/custom_drop_down.dart';
 export 'package:by3ly/core/errors/failure.dart';
 export 'package:by3ly/core/extensions/log.dart';
+export 'core/utils/log_redactor.dart';
 export 'package:flutter_screenutil/flutter_screenutil.dart';
 export 'package:by3ly/core/extensions/navigate.dart';
 export 'package:by3ly/core/routing/routes.dart';

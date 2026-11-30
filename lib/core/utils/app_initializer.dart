@@ -44,9 +44,9 @@ class AppInitializer {
       logWarning("🔥 First Run → Cache Cleared");
     }
 
-    // 🔹 دلوقتي بقى نقرأ التوكن
+    // 🔹 دلوقتي بقى نقرأ التوكن (مقنّع في اللوج فقط)
     String? token = await CacheTokenManger.getUserToken();
-    logSuccess("Retrieved token: $token");
+    logSuccess("Retrieved token: ${maskSecret(token)}");
 
     // 🔹 Localization
     await EasyLocalization.ensureInitialized();

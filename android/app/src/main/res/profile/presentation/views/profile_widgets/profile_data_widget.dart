@@ -16,8 +16,7 @@ class ProfileDataWidget extends StatelessWidget {
     return BlocConsumer<ProfileCubit , ProfileStates>(
       listener: (context , state ){},
       builder: (context , state ){
-        debugPrint(CacheTokenManger.userToken);
-        debugPrint("ProfileDataWidget");
+        // Never log CacheTokenManger.userToken (credential leakage).
         var profileCubit = ProfileCubit.get(context);
         if(state is GetProfileDataLoadingState){
           return const SimmerLoading(

@@ -3,6 +3,7 @@ import '../app_services/local_services/cache_helper.dart';
 import '../notifications/device_token_sync.dart';
 import '../utils/app_consts/storage_keys.dart';
 import 'package:by3ly/core/extensions/log.dart';
+import 'log_redactor.dart';
 import 'dart:io';
 
 /// Returns the cached FCM token, fetching it on demand if missing.
@@ -44,7 +45,7 @@ Future<void> getDeviceToken() async {
       }
 
       if (fcmToken != null && fcmToken.isNotEmpty) {
-        logSuccess("Android FCM Token: $fcmToken");
+        logSuccess("Android FCM Token: ${maskSecret(fcmToken)}");
         await CacheHelper.saveData(key: StorageKeys.fcmToken, value: fcmToken);
       } else {
         logError("Failed to get FCM token on Android");
@@ -64,7 +65,7 @@ Future<void> getDeviceToken() async {
       }
 
       if (apnsToken != null && apnsToken.isNotEmpty) {
-        logSuccess("APNS Token: $apnsToken");
+        logSuccess("APNS Token: ${maskSecret(apnsToken)}");
       } else {
         logWarning("APNS token not available yet");
       }
@@ -80,7 +81,7 @@ Future<void> getDeviceToken() async {
       }
 
       if (fcmToken != null && fcmToken.isNotEmpty) {
-        logSuccess("iOS FCM Token: $fcmToken");
+        logSuccess("iOS FCM Token: ${maskSecret(fcmToken)}");
         await CacheHelper.saveData(key: StorageKeys.fcmToken, value: fcmToken);
       } else {
         logError("Failed to get FCM token on iOS");

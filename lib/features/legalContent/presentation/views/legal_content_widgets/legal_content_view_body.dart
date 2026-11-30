@@ -4,6 +4,7 @@ import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/shared_widgets/last_updated_label.dart';
 import 'package:by3ly/core/shared_widgets/shimmer_loading.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/external_link_guard.dart';
 import 'package:by3ly/features/legalContent/data/models/legal_content_model.dart';
 import 'package:by3ly/features/legalContent/data/repos/legal_content_repos_imple.dart';
 import 'package:by3ly/features/legalContent/presentation/view_model/legal_content_cubit.dart';
@@ -86,10 +87,10 @@ class LegalContentViewBody extends StatelessWidget {
                     ),
                     child: Html(
                       data: data?.content ?? '',
-                      // Links inside the page open in the browser.
+                      // Links inside the page are server-controlled: only
+                      // allowlisted HTTPS domains open in the browser.
                       onLinkTap: (url, attributes, element) async {
-                        if (url == null || url.trim().isEmpty) return;
-                        final uri = Uri.tryParse(url);
+                        final uri = ExternalLinkGuard.allow(url);
                         if (uri == null) return;
                         try {
                           await launchUrl(

@@ -68,9 +68,11 @@ class _HomeBannerSliderState extends State<HomeBannerSlider> {
                 itemCount: banners.length,
                 itemBuilder: (context, index, realIndex) {
                   final banner = banners[index];
-                  final hasLink = (banner.link?.trim().isNotEmpty ?? false);
+                  // Only show/act on links that passed the allowlist.
+                  final link = BannerLink.normalizeUrl(banner.link);
+                  final hasLink = link != null;
                   return InkWell(
-                    onTap: () => _openLink(banner.link),
+                    onTap: () => _openLink(link),
                     borderRadius: BorderRadius.circular(22),
                     child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 4),

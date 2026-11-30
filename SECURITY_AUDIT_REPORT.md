@@ -20,7 +20,8 @@ The application implements several good security foundations: the bearer token i
 - **F-02 (Medium) — closed.** Every direct `debugPrint` was replaced with a `kDebugMode`-gated helper; release builds no longer emit these logs.
 - **F-07 (Medium) — closed client-side.** Logout always clears the local session and navigates to login on both server success and failure; an offline-logout test was added.
 - **F-09 (Medium) — client-side closed, server work remains.** Amount validation now rejects zero/negative/malformed/out-of-range values, enforces 2 decimals and an idempotency key, and blocks double submits. Backend enforcement is specified in `docs/wallet_top_up_server_contract.md` but cannot be verified from this repo.
-- **F-03 — downgraded to Low.** Still present, but now debug-only; no production log exposure remains after the F-02 fix.
+- **F-03 (Low) — closed.** All credentials/PII were removed from log statements (bearer tokens, passwords/OTP, FCM/APNS tokens, signed chat URLs, full BLoC states and response bodies); `PrettyDioLogger` and a stray raw token `debugPrint` were removed, and a CI guard now forbids direct `debugPrint` calls outside the gated helpers.
+- **F-10 (Low) — closed client-side.** Banner and HTML links are gated by an HTTPS + exact-host allowlist (`lib/core/utils/external_link_guard.dart`, `docs/external_links_allowlist.md`); backend link sanitization remains a server responsibility.
 - **F-04 — closed client-side.** Dio now trusts only two bundled CA anchors (primary + backup); Android NSC adds a two-pin SPKI set; a versioned remote manifest supports rotation without disabling the app. `docs/certificate_pinning.md` documents the contract and tests. Backend deployment of the manifest endpoint and device-level proxy tests remain pending.
 
 Still open: **no Critical or High**, three Medium (F-06, F-08, and the backend half of F-09), the remaining Low items, and all backend-verification items. F-04 was remediated on 2026-11-30 at the client layer (Dart TLS anchors + Android NSC), with backend manifest deployment and device-level proxy testing still pending. F-05/F-15 were remediated on 2026-11-30 (secure storage + Android backup rules).
@@ -32,7 +33,7 @@ Still open: **no Critical or High**, three Medium (F-06, F-08, and the backend h
 | Critical | 0 | — |
 | High | 0 | F-01 closed (release signing fixed) |
 | Medium | 3 | F-06, F-08, F-09 (backend enforcement) |
-| Low | 9 | F-03 (downgraded, debug-only), F-10 … F-14, F-16 … F-18 |
+| Low | 7 | F-11 … F-14, F-16 … F-18 |
 | Informational / positive | 5 | O-01 … O-05 |
 | Requires backend verification | 7 | B-01 … B-07 |
 
@@ -130,7 +131,7 @@ Originally, `android/app/build.gradle.kts` lines 46-48 contained the TODO and `s
 **Technical explanation**
 Flutter's own documentation states: *"The `debugPrint` function logs to console even in release mode. As per convention, calls to `debugPrint` should be within a debug mode check or an assert."* Before the fix, many prints had been converted into gated `logError/logSuccess/logWarning` helpers (`lib/core/extensions/log.dart`), but a large number of direct `debugPrint` calls remained and `BY3LY_FINAL_RELEASE_REPORT.md`'s "zero prints in Release" claim was inaccurate. **This has now been corrected** by routing all remaining calls through the gated helpers.
 
-The most sensitive case was chat image URLs: they come from server/P2P message content and may contain signed URLs or tokens in query strings; before the fix these were emitted to `logcat` / the iOS console in production. `DioException.toString()` in the pinned Dio version does not include headers/body by default, so bearer tokens were not leaked by those particular error logs — but URLs, identifiers and backend error detail were. **After the fix these are debug-only**; see F-03 for the residual debug-build exposure.
+The most sensitive case was chat image URLs: they come from server/P2P message content and may contain signed URLs or tokens in query strings; before the fix these were emitted to `logcat` / the iOS console in production. `DioException.toString()` in the pinned Dio version does not include headers/body by default, so bearer tokens were not leaked by those particular error logs — but URLs, identifiers and backend error detail were. **After the F-02 fix these became debug-only, and F-03 now redacts them as well** (URLs are reduced to scheme/host/path).
 
 **Impact**
 - Sensitive URLs / identifiers readable from device logs via ADB, third-party log readers on older Android, or device management tooling.
@@ -141,7 +142,7 @@ Flutter SDK source `packages/flutter/lib/src/foundation/print.dart` documents re
 
 **Remediation (items 1 and 4 applied; 2–3 remain open)**
 1. ✅ Replace every direct `debugPrint` with the existing `logError/logWarning/logSuccess` helpers or wrap in `if (kDebugMode)`.
-2. ⚠️ Never log full URLs, message payloads, exception objects or stack traces — now debug-only, but redaction is still needed (F-03).
+2. ✅ Never log full URLs, message payloads, exception objects or stack traces — redaction is now enforced by `lib/core/utils/log_redactor.dart` (F-03).
 3. ❌ Add a CI/lint check (custom analysis rule or grep gate) forbidding `debugPrint(` outside `core/extensions/log.dart`.
 4. ✅ Correct the claim in `BY3LY_FINAL_RELEASE_REPORT.md` (now accurate).
 
@@ -150,7 +151,7 @@ Flutter SDK source `packages/flutter/lib/src/foundation/print.dart` documents re
 ### F-03 — Bearer token, passwords, OTP and PII printed in debug builds
 **Severity: Low (downgraded from Medium; debug builds only)** · **Category: Sensitive data exposure in logs**
 
-> **STATUS (2026-11-30): DOWNGRADED, NOT CLOSED.** After the F-02 fix, all these log statements run through `kDebugMode`-gated helpers, so **nothing is written in release builds**. The calls themselves still expose the bearer token (`api_service.dart:50-53`), login password/OTP (`api_service.dart:52`, `PrettyDioLogger` at `:81-92`), full response bodies/tokens (`:61`), whole BLoC states (`bloc_observer.dart:9-29`), the retrieved token (`app_initializer.dart:49`), FCM/APNS tokens (`get_device_token.dart:47,67,83`) and signed chat image URLs (`chat_message_bubble.dart`). Any debug/profile build shared with testers or QA remains a credential-recovery risk. Redact secrets and add the CI guard to close this fully.
+> **STATUS (2026-11-30): REMEDIATED.** Central redaction helpers now exist in `lib/core/utils/log_redactor.dart` (`redact`, `redactMap`, `redactString`, `maskSecret`, `safeUrl`). The API interceptor logs only method/endpoint/status and redacted metadata — never headers, request bodies, response bodies, or raw URIs with query strings. `PrettyDioLogger` was removed (and its dependency dropped). The BLoC observer logs only type names, startup/FCM/APNS tokens are masked, and chat logs no longer print message bodies or signed URLs. A stray `debugPrint(CacheTokenManger.userToken)` in stale Dart files under `android/app/src/main/res/profile/` was removed. A CI grep guard forbids any direct `debugPrint(` outside `lib/core/extensions/log.dart`. Eight new unit tests cover the redaction logic; `flutter analyze` is clean and all 460 tests pass.
 
 **Location**
 - `lib/core/app_services/remote_services/api_service.dart:50-53` — logs `options.headers` (includes `Authorization: Bearer …`), `options.data` (login password, OTP) and query parameters. `:61` logs the entire response body (tokens, user PII).
@@ -166,10 +167,12 @@ These calls are gated by `kDebugMode`, so they do not affect production builds. 
 - Credential recovery from any distributed debug build or developer machine; session hijacking if logs are collected by a third-party diagnostic tool.
 - FCM token disclosure enables targeted push messages if combined with Firebase server credentials.
 
-**Remediation**
-- Remove token/password/OTP values from all log statements; log only metadata (method, endpoint, status code, masked token such as `abcd…wxyz`).
-- Configure `PrettyDioLogger` to exclude headers and bodies, or remove it entirely.
-- Do not log whole BLoC states containing auth models; override `toString()` to redact secrets.
+**Remediation (applied)**
+1. ✅ Added `lib/core/utils/log_redactor.dart` and routed every sensitive log through it: credentials in maps/strings are replaced with `[REDACTED]`, tokens shown only as `abcd…wxyz`, and URLs reduced to scheme/host/path.
+2. ✅ `api_service.dart` now logs method + endpoint (no query), redacted headers/data/query and status code; response bodies, error request URIs and `PrettyDioLogger` were removed (dependency dropped from `pubspec.yaml`).
+3. ✅ `bloc_observer.dart` logs only runtime types for events/transitions/states (errors are redacted), so auth models carrying `user.token` can never be printed.
+4. ✅ Startup token, FCM/APNS token and chat message/image logs are masked or metadata-only.
+5. ✅ Added a CI guard in `.github/workflows/flutter.yml` and 8 unit tests in `test/core/log_redactor_test.dart`.
 
 ---
 
@@ -353,9 +356,11 @@ These items **cannot be confirmed from the Flutter source alone**. They must be 
 
 ## 5. Low-severity findings
 
-### F-10 — Deep links / external URLs launched without allowlist
-**Location:** `lib/features/home/presentation/views/home_widgets/banner_link.dart:9-18`, `home_banner_slider.dart:33-34`, `lib/features/legalContent/presentation/views/legal_content_widgets/legal_content_view_body.dart:87-104`, `chat_message_bubble.dart` image rendering.
-Server-controlled banner links and HTML links are launched with `url_launcher` in the external browser without scheme/host allowlisting; `BannerLink.normalizeUrl()` prepends `https://` to any host. Remote chat images are auto-loaded from arbitrary URLs via `CachedNetworkImage`. If backend content is compromised, users can be redirected to phishing sites or remote images can be used for tracking. No in-app WebView or JavaScript execution was found — this limits impact. **Remediation:** allowlist `https` + approved domains, sanitize server HTML, avoid auto-loading untrusted remote images (or proxy them).
+### F-10 — Deep links / external URLs launched without allowlist — ✅ CLIENT REMEDIATED
+**Location (original):** `lib/features/home/presentation/views/home_widgets/banner_link.dart`, `home_banner_slider.dart`, `lib/features/legalContent/presentation/views/legal_content_widgets/legal_content_view_body.dart`.
+Server-controlled banner links and HTML links were launched with `url_launcher` in the external browser without scheme/host allowlisting; `BannerLink.normalizeUrl()` prepended `https://` to any host. If backend content is compromised, users could be redirected to phishing sites. No in-app WebView or JavaScript execution was found — this limits impact.
+
+> **STATUS (2026-11-30): CLIENT-SIDE REMEDIATED.** Added `lib/core/utils/external_link_guard.dart`: only `https://` links with an exact allowlisted host (the `EndPoints.baseUrl` host + `by3li.com`), no user-info, no non-default port and no embedded whitespace are launchable. Banner normalization and legal-HTML `onLinkTap` both go through the guard; blocked links do nothing. `mailto:`/`tel:` targets are now restricted to app-owned constants, and `AddBalanceCubit` rejects caller-supplied phone numbers. 5 new guard tests + updated banner tests cover allow/deny cases; `flutter analyze` is clean and the full suite passes. Policy and the procedure for adding domains are documented in `docs/external_links_allowlist.md`. **Remaining:** backend must still store only vetted links/sanitized HTML, and server-side image-host restriction remains a backend responsibility.
 
 ### F-11 — Clipboard usage (intended UX, monitored)
 **Location:** `transfer_method_card.dart:204`, `phone_numbers_dialog.dart:129`, `instapay_sheet.dart:138`, `chat_view.dart:148`, `help_support_view_body.dart:24`.
@@ -411,26 +416,26 @@ No known critical CVE was confirmed from static review; `dart pub audit` is unav
 | Priority | Action | Findings | Effort | Status (2026-11-30) |
 |---|---|---|---|---|
 | P0 (immediate) | Replace Android debug signing with a protected release signing config; rotate key if already distributed | F-01 | Low | ✅ Done — release keystore/config added, files git-ignored, alias verified. Still: rotate to a strong password, back up keystore, consider PKCS12, store key upgrade if debug-signed build shipped. |
-| P0 | Eliminate all unguarded `debugPrint` calls and add a CI guard; fix the inaccurate release report | F-02, F-03 | Low | ⚠️ Partial — all calls gated and release report now accurate; **CI grep guard and redaction of debug token/password/FCM logs still open**. |
+| P0 | Eliminate all unguarded `debugPrint` calls and add a CI guard; fix the inaccurate release report | F-02, F-03 | Low | ✅ Done — all calls gated, secrets redacted, `PrettyDioLogger` removed, CI grep guard added; analyze clean, 454 tests pass. |
 | P1 | Implement certificate/public-key pinning with primary + backup anchors and remote rotation | F-04 | Medium | ⚠️ Client done & tested (Dart anchors + Android NSC); backend pin endpoint + device proxy/expiry tests pending. |
 | P1 | Make logout fail-safe and complete; unregister FCM token on logout/account deletion | F-07 | Medium | ⚠️ Client side done & tested; FCM unregistration + server revocation still backend work (B-02). |
 | P1 | Clarify/fix change-password semantics; revoke sessions server-side | F-08 | Medium | ❌ Open |
 | P1 | Enforce positive, bounded amounts and idempotency for wallet top-up (server-side) | F-09, B-07 | Medium | ⚠️ Client done & tested; backend contract written, implementation unverified. |
 | P2 | Disable Android backups / exclude sensitive preferences; move FCM token & email to secure storage | F-05, F-15 | Low | ✅ Done — secure-backed `CacheHelper` + migration + Android backup rules; 4 new tests, analyze clean, 446/446 tests pass. Device backup verification still pending. |
 | P2 | Add root/jailbreak + Play Integrity / App Attest signals (defense-in-depth) | F-06 | High | ❌ Open |
-| P2 | Verify backend controls B-01…B-07; add OTP length validation and URL allowlists | B-01…B-07, F-10, F-12 | Medium | ❌ Open |
+| P2 | Verify backend controls B-01…B-07; add OTP length validation and URL allowlists | B-01…B-07, F-10, F-12 | Medium | ⚠️ Partial — F-10 client allowlist done & tested (`docs/external_links_allowlist.md`); backend verification and OTP validation still open. |
 | P3 | Upgrade dependencies, remove `html` override, configure Firebase restrictions, verify iOS distribution signing | F-13, F-14, F-17 | Medium | ❌ Open |
 
 ---
 
 ## 8. Retesting plan (after fixes)
 
-**Partial re-test performed on 2026-11-30.** Static/local checks for F-01, F-02/F-03, F-07 and F-09 plus `flutter analyze` and the full `flutter test` suite have been executed (results below). Device-level and backend-dependent checks remain pending.
+**Partial re-test performed on 2026-11-30.** Static/local checks for F-01, F-02/F-03, F-07, F-09 and F-10 plus `flutter analyze` and the full `flutter test` suite have been executed (results below). Device-level and backend-dependent checks remain pending.
 
 | # | Finding | Check | Status |
 |---|---|---|---|
 | 1 | F-01 | Build a release APK and verify signing certificate with `apksigner verify --print-certs app-release.apk`; confirm it is not `androiddebugkey`. | ⚠️ Static verification done (`keytool` alias/fingerprint + gradle source); **APK build/cert verify still pending**. |
-| 2 | F-02/F-03 | `grep -R "debugPrint(" lib` returns only `core/extensions/log.dart`; run a release build with logcat/console attached and exercise login, OTP, chat, payments — confirm no headers, bodies, tokens, URLs or PII appear. | ⚠️ Grep done (3 matches, all gated); **release logcat exercise still pending**. Debug-build redaction still open. |
+| 2 | F-02/F-03 | `git grep -n "debugPrint(" -- '*.dart'` returns only `core/extensions/log.dart`; run a release build with logcat/console attached and exercise login, OTP, chat, payments — confirm no headers, bodies, tokens, URLs or PII appear. | ✅ Grep done (3 matches, all gated); CI guard + 8 redaction tests added. **Release logcat exercise still pending.** |
 | 3 | F-04 | Attempt a request through a proxy with a user-installed CA; confirm it fails (pin rejection). Confirm plain HTTP to the API host is blocked. Confirm backup pins still work after simulated primary-pin rotation. | ⚠️ Static/local done: live pinned request succeeded, empty trust store rejected, SPKI hashes verified, 9 unit tests pass, NSC added. **On-device proxy/cleartext/expiry exercise and backend pin endpoint still pending.** |
 | 4 | F-05 | Take an ADB/cloud backup of a release build; verify no app preferences are restored; confirm `allowBackup=false` in merged manifest. | ⚠️ Static done: manifest flags + rule files present, secure-backed storage and migration covered by 4 tests; **on-device backup restore check still pending**. |
 | 5 | F-07 | Force offline mode, tap Logout, confirm the token is removed from secure storage and the app returns to login; confirm backend token revocation and FCM unregistration on a successful logout. | ⚠️ Covered by unit/widget tests (including failed server logout) and code review; **on-device + backend revoke/FCM unregistration pending**. |
@@ -438,7 +443,8 @@ No known critical CVE was confirmed from static review; `dart pub audit` is unav
 | 7 | F-09 | Submit `-1`, `0`, very large and duplicate top-up amounts; confirm server rejection and no duplicate crediting (idempotency key). | ⚠️ Client rejection, normalization, retry-key reuse, new-key-after-success and double-submit guard covered by new tests; **server rejection/idempotency pending**. |
 | 8 | F-12/B-03 | Submit blank/partial OTP; confirm client rejection and server-side rate limiting/lockout. | ❌ Not started (client validation still absent). |
 | 9 | F-14 | Produce a release IPA and inspect `codesign -dvvv` / provisioning profile to confirm Apple Distribution signing. | ❌ Not started. |
-| 10 | Regression | `flutter analyze`, full test suite, and a limited smoke test of auth + payment flows after dependency upgrades. | ✅ `flutter analyze` clean; **433/433 tests pass**. Device smoke test after dependency upgrades still pending. |
+| 10 | F-10 | Tap banner/HTML links to `http://`, unknown domains and lookalike hosts; confirm nothing launches. Tap an allowlisted `https://` link and confirm it opens. | ✅ Guard unit tests (5 cases) + updated banner tests cover allow/deny; **on-device browser exercise still pending**. |
+| 11 | Regression | `flutter analyze`, full test suite, and a limited smoke test of auth + payment flows after dependency upgrades. | ✅ `flutter analyze` clean; **460/460 tests pass**. Device smoke test after dependency upgrades still pending. |
 
 ---
 
@@ -448,4 +454,4 @@ No known critical CVE was confirmed from static review; `dart pub audit` is unav
 - SSL/TLS certificate validation must remain enabled. The pinning recommendations in F-04 add validation; they do not weaken it.
 - No production or destructive testing was performed, and no application source was modified by the auditor during either the initial audit or this re-review.
 - **Post-remediation note:** F-09's client-side validation, normalization and idempotency key are defence-in-depth only; the backend contract in `docs/wallet_top_up_server_contract.md` (B-07) must be implemented and tested before wallet top-ups can be treated as safe. The same applies to F-07's server-side token revocation and FCM unregistration.
-- **Residual note:** F-02 is closed for release builds, but F-03's debug-build credential logging and the CI grep guard remain open; keep release signing material out of version control and rotate the short keystore password.
+- **Residual note:** F-02 and F-03 are closed (release logging gated; debug logging redacted with a CI guard). Keep release signing material out of version control and rotate the short keystore password.

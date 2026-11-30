@@ -23,6 +23,12 @@ class AddBalanceCubit extends Cubit<AddBalanceStates> {
   Future<void> makePhoneCall(String number, BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final errorMsg = context.tr(LocaleKeys.couldNotOpenPhone);
+    // Only app-owned support numbers may be dialed — never caller-supplied
+    // input (e.g. a tampered server payload).
+    if (!AddBalanceConfig.supportPhoneNumbers.contains(number)) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMsg)));
+      return;
+    }
     final Uri phoneUri = Uri(scheme: 'tel', path: number);
     try {
       final canLaunch = await canLaunchUrl(phoneUri);

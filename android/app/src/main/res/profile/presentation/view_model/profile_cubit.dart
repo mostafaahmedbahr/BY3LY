@@ -23,7 +23,6 @@ class ProfileCubit extends Cubit<ProfileStates> {
     //   type: FileType.custom,
     // );
     // file = File(result?.files.single.path ?? "");
-    // debugPrint("---------- upload is done ------------");
     // if(file!.path !=""){
     //   emit(UploadImageInProfileSuccessState());
     // }

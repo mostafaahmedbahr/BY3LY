@@ -157,17 +157,27 @@ void main() {
     });
   });
 
-  group('BannerLink', () {
-    test('bare domain gets https:// prefix', () {
-      expect(BannerLink.normalizeUrl('example.com'), 'https://example.com');
+  group('BannerLink (allowlist)', () {
+    test('allowlisted bare domain gets https:// prefix', () {
+      expect(BannerLink.normalizeUrl('by3li.com'), 'https://by3li.com');
     });
 
-    test('fully formed URLs stay untouched', () {
+    test('allowlisted HTTPS URLs stay untouched', () {
       expect(
-        BannerLink.normalizeUrl('https://by3ly.com/page'),
-        'https://by3ly.com/page',
+        BannerLink.normalizeUrl('https://by3li.com/page'),
+        'https://by3li.com/page',
       );
-      expect(BannerLink.normalizeUrl('http://by3ly.com'), 'http://by3ly.com');
+      expect(
+        BannerLink.normalizeUrl('https://by3li.axeviadigital.com/x'),
+        'https://by3li.axeviadigital.com/x',
+      );
+    });
+
+    test('unknown domains and non-HTTPS schemes are rejected', () {
+      expect(BannerLink.normalizeUrl('example.com'), isNull);
+      expect(BannerLink.normalizeUrl('http://by3li.com'), isNull);
+      expect(BannerLink.normalizeUrl('https://by3li.com.evil.test'), isNull);
+      expect(BannerLink.normalizeUrl('javascript:alert(1)'), isNull);
     });
 
     test('blank/garbage input returns null', () {
@@ -176,10 +186,10 @@ void main() {
       expect(BannerLink.normalizeUrl('   '), isNull);
     });
 
-    test('whitespace around URL is trimmed', () {
+    test('whitespace around an allowed URL is trimmed', () {
       expect(
-        BannerLink.normalizeUrl('  https://by3ly.com/x  '),
-        'https://by3ly.com/x',
+        BannerLink.normalizeUrl('  https://by3li.com/x  '),
+        'https://by3li.com/x',
       );
     });
   });

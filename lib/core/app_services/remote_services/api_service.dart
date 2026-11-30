@@ -3,13 +3,12 @@ import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../../features/layout/presentation/view_model/layout_cubit.dart';
 import '../../errors/failure.dart';
 import '../../security/pin_rotation_manager.dart';
 import '../../extensions/log.dart';
+import '../../utils/log_redactor.dart';
 import '../../routing/app_router.dart';
 import '../../routing/routes.dart';
 import '../../utils/app_consts/storage_keys.dart';
@@ -48,26 +47,34 @@ class ApiService {
                 "Bearer ${CacheTokenManger.userToken}";
           }
 
-          logWarning('➡️ [REQUEST] ${options.method} ${options.uri}');
-          logWarning('Headers: ${options.headers}');
-          logWarning('Data: ${options.data}');
-          logWarning('Query: ${options.queryParameters}');
+          // Never log the raw URI/headers/body: they carry bearer tokens,
+          // passwords, OTPs and signed URLs. Log metadata only.
+          logWarning(
+            '➡️ [REQUEST] ${options.method} ${safeEndpoint(options.uri)}',
+          );
+          logWarning('Headers: ${redact(options.headers)}');
+          logWarning('Data: ${redact(options.data)}');
+          logWarning('Query: ${redact(options.queryParameters)}');
 
           return handler.next(options); // continue
         },
         onResponse: (response, handler) {
           logSuccess(
-            '✅ [RESPONSE] [${response.statusCode}] ${response.requestOptions.uri}',
+            '✅ [RESPONSE] [${response.statusCode}] '
+            '${safeEndpoint(response.requestOptions.uri)}',
           );
-          logSuccess('Response Data: ${response.data}');
+          // Response bodies contain tokens and PII; intentionally omitted.
           return handler.next(response); // continue
         },
         onError: (DioException error, handler) async {
-          logError('❌ [ERROR] ${error.message}');
-          logError('Request: ${error.requestOptions.uri}');
+          logError('❌ [ERROR] ${redact(error.message)}');
+          logError(
+            'Request: ${error.requestOptions.method} '
+            '${safeEndpoint(error.requestOptions.uri)}',
+          );
           // Example: handle token expiration (401 Unauthorized)
           final failure = ServerFailure.fromDioError(error);
-          logError('❌ [ERROR] ${failure.errMessage}');
+          logError('❌ [ERROR] ${redact(failure.errMessage)}');
           if (error.response?.statusCode == 401) {
             // for some reasons the token can be invalidated before it is expired by the backend.
             // then we should navigate the user back to login page
@@ -78,20 +85,9 @@ class ApiService {
       ),
     );
 
-    // كل شيء يظهر كاملًا في Debug فقط — ولا شيء في Release.
-    if (kDebugMode) {
-      _dio.interceptors.add(
-        PrettyDioLogger(
-          requestHeader: true,
-          requestBody: true,
-          responseBody: true,
-          responseHeader: false,
-          error: true,
-          compact: true,
-          maxWidth: 90,
-        ),
-      );
-    }
+    // PrettyDioLogger was removed: even in debug it printed full headers,
+    // request bodies and response bodies (bearer tokens, passwords, OTPs,
+    // PII). The interceptor above logs redacted metadata instead.
   }
 
   /// Refreshes the trusted certificate anchors from the API host.

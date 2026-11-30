@@ -199,13 +199,15 @@ String _resolveImageUrl(String? raw) {
     return '';
   }
   if (raw.startsWith('http://') || raw.startsWith('https://')) {
-    logSuccess('🖼️ RESOLVE IMAGE: already absolute -> $raw');
+    logSuccess('🖼️ RESOLVE IMAGE: already absolute -> ${safeUrl(raw)}');
     return raw;
   }
   final base = EndPoints.baseUrl;
   final cleanBase = base.endsWith('/') ? base : '$base/';
   final cleanRaw = raw.startsWith('/') ? raw.substring(1) : raw;
   final resolved = '$cleanBase$cleanRaw';
-  logSuccess('🖼️ RESOLVE IMAGE: relative "$raw" -> resolved "$resolved"');
+  logSuccess(
+    '🖼️ RESOLVE IMAGE: relative "${safeUrl(raw)}" -> resolved "${safeUrl(resolved)}"',
+  );
   return resolved;
 }

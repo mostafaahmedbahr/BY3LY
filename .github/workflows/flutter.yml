@@ -31,5 +31,17 @@ jobs:
       - name: Static analysis
         run: flutter analyze
 
+      - name: No direct debugPrint calls (use gated log helpers)
+        shell: bash
+        run: |
+          matches=$(git ls-files '*.dart' \
+            | grep -v '^lib/core/extensions/log.dart$' \
+            | xargs grep -n 'debugPrint(' || true)
+          if [ -n "$matches" ]; then
+            echo "::error::Direct debugPrint() is only allowed in lib/core/extensions/log.dart"
+            echo "$matches"
+            exit 1
+          fi
+
       - name: Run tests
         run: flutter test
