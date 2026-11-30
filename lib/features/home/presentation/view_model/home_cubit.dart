@@ -1,4 +1,4 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -37,6 +37,7 @@ class HomeCubit extends Cubit<HomeStates> {
         logWarning(
           'HomeCubit getHome: categories=${payload?.categories?.length ?? 0}, '
           'bestView=${payload?.bestView?.length ?? 0}, '
+          'latest=${payload?.latest?.length ?? 0}, '
           'ads=${payload?.ads?.length ?? 0}',
         );
         emit(GetHomeDataSuccess(data));

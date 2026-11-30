@@ -121,6 +121,44 @@ void main() {
     test('envelope without data is null, not a crash', () {
       expect(HomeModel.fromJson({'status': true}).data, isNull);
     });
+
+    test('latest section parses mixed types and skips junk entries', () {
+      final model = HomeModel.fromJson({
+        'status': '1',
+        'data': {
+          'latest': [
+            'junk',
+            {
+              'id': '7',
+              'name': 'New phone',
+              'price': 1200,
+              'rate': '4',
+              'is_urgent': 1,
+              'isFavourite': 'true',
+              'status': '3',
+              'reviews_count': '12',
+              'images': [
+                'one.jpg',
+                {'id': 2, 'image': 'two.jpg'},
+              ],
+            },
+          ],
+        },
+      });
+      final item = model.data!.latest!.single;
+      expect(model.status, isTrue);
+      expect(item.id, 7);
+      expect(item.price, '1200');
+      expect(item.isUrgent, isTrue);
+      expect(item.isFavourite, isTrue);
+      expect(item.status, 3);
+      expect(item.reviewsCount, 12);
+      expect(item.images!.map((e) => e.image), ['one.jpg', 'two.jpg']);
+    });
+
+    test('latest is null when the endpoint omits it', () {
+      expect(HomeModel.fromJson({'data': {}}).data?.latest, isNull);
+    });
   });
 
   group('BannersModel parsing', () {

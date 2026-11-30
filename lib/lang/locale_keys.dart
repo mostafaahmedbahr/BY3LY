@@ -206,6 +206,7 @@ abstract class LocaleKeys {
   static const bannerTitle = 'bannerTitle';
   static const bannerDescription = 'bannerDescription';
   static const bestView = 'bestView';
+  static const latest = 'latest';
   static const memberFrom = 'memberFrom';
   static const messageValidate = "messageValidate";
   static const nameValidate = "nameValidate";

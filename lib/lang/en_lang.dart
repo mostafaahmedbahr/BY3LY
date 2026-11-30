@@ -203,6 +203,7 @@ class EnLang {
     "bannerDescription":
         "By3ly is an app where you can buy and sell products easily and quickly",
     "bestView": "Best View",
+    "latest": "Latest",
     "memberFrom": "Member From",
     "phoneValidate": "Please enter a phone number",
     "phoneValidate2": "phone number must be at least 11 numbers long",

@@ -205,6 +205,7 @@ class ArLang {
     "bannerDescription":
         "بيعلي هو تطبيق يمكنك من خلاله بيع وشراء المنتجات بطريقه سهله وسريعه",
     'bestView': "الاكثر مشاهدة",
+    "latest": "الأحدث",
     "memberFrom": "عضو منذ",
     "phoneValidate": "يرجى إدخال رقم الهاتف",
     "phoneValidate2": "يجب أن يتكون رقم الهاتف من 11 رقمًا",
@@ -520,7 +521,7 @@ class ArLang {
     "brandSlogan": "هنا تبيع وتشتري",
     "noChangesToSave": "مفيش تغييرات لتحفظها",
     "ok": "حسناً",
-    "categoryUnavailableTitle": "متاح قريباً",
+    "categoryUnavailableTitle": "قريباً",
     "categoryUnavailableMessage": "هذا القسم سوف يكون متاح قريباً",
   };
 }

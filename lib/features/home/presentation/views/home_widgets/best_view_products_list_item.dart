@@ -23,7 +23,7 @@ class BestViewProductsListItem extends StatelessWidget {
       initialIsFavourite: bestView.isFavourite == true,
       isUrgent: bestView.isUrgent == true,
       featured: isFeatured(bestView.status),
-      views: bestView.views,
+      views: bestView.reviewsCount,
       onTap: () {
         context.pushNamed(
           Routes.productDetailsView,

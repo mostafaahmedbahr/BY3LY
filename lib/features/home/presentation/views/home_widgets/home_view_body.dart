@@ -4,8 +4,10 @@ import 'package:by3ly/features/home/presentation/view_model/home_states.dart';
 import 'package:by3ly/features/home/presentation/views/home_widgets/banner_to_login.dart';
 import 'package:by3ly/features/home/presentation/views/home_widgets/best_view_products.dart';
 import 'package:by3ly/features/home/presentation/views/home_widgets/categories_list.dart';
+import 'package:by3ly/features/home/presentation/views/home_widgets/home_ads_strip.dart';
 import 'package:by3ly/features/home/presentation/views/home_widgets/home_banner_slider.dart';
 import 'package:by3ly/features/home/presentation/views/home_widgets/home_loading_widget.dart';
+import 'package:by3ly/features/home/presentation/views/home_widgets/latest_products.dart';
 import '../../../../../core/shared_widgets/container_search_widget.dart';
 import '../../../../../main_importants.dart';
 
@@ -34,7 +36,10 @@ class HomeViewBody extends StatelessWidget {
         if (!hasData) {
           return const HomeLoadingWidget();
         }
-        final bestView = homeCubit.homeModel?.data?.bestView ?? [];
+        final data = homeCubit.homeModel?.data;
+        final bestView = data?.bestView ?? [];
+        final latest = data?.latest ?? [];
+        final ads = data?.ads ?? [];
         return RefreshIndicator(
           color: AppColors.accent,
           backgroundColor: AppColors.surface,
@@ -66,8 +71,6 @@ class HomeViewBody extends StatelessWidget {
 
               /// CategoriesList (title + horizontal, first 5).
               const SliverToBoxAdapter(child: CategoriesList()),
-              // /// Sponsored ads strip (first image of available ads).
-              // if (ads.isNotEmpty) HomeAdsStrip(ads: ads),
 
               ///BannerToLogin
               const SliverToBoxAdapter(child: BannerToLogin()),
@@ -75,6 +78,13 @@ class HomeViewBody extends StatelessWidget {
 
               /// BestView grid — a SliverGrid, so only visible cards build.
               if (bestView.isNotEmpty) BestViewProducts(bestView: bestView),
+
+              /// Latest arrivals — same lazy grid as best-view.
+              if (latest.isNotEmpty) LatestProducts(latest: latest),
+
+              /// Sponsored ads strip (first image of available ads).
+              if (ads.isNotEmpty)
+                SliverToBoxAdapter(child: HomeAdsStrip(ads: ads)),
             ],
           ),
         );
