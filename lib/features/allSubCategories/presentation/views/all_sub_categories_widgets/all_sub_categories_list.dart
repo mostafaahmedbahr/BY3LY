@@ -1,3 +1,4 @@
+import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -36,6 +37,7 @@ class AllSubCategoriesList extends StatelessWidget {
       itemCount: allSubCategoriesList.length,
       itemBuilder: (context, index) {
         final item = allSubCategoriesList[index];
+        final locked = !isCategoryAvailable(item.isAvailable);
         final isEmpty = (item.productsCount ?? 0) == 0;
 
         return Material(
@@ -43,6 +45,10 @@ class AllSubCategoriesList extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(22.r),
             onTap: () {
+              if (locked) {
+                showCategoryUnavailableDialog(context);
+                return;
+              }
               if (isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -157,6 +163,7 @@ class AllSubCategoriesList extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (locked) const CategoryLockOverlay(radius: 17),
                         ],
                       ),
                     ),
@@ -181,11 +188,18 @@ class AllSubCategoriesList extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 4.w),
-                          const Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            size: 12,
-                            color: AppColors.mainColor,
-                          ),
+                          if (locked)
+                            const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 12,
+                              color: AppColors.mainColor,
+                            )
+                          else
+                            const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 12,
+                              color: AppColors.mainColor,
+                            ),
                         ],
                       ),
                     ),

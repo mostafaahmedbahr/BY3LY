@@ -1,3 +1,4 @@
+import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repos_imple.dart';
@@ -16,14 +17,19 @@ class AllSubCategoriesViewBody extends StatelessWidget {
     required this.mainCategoryId,
     required this.mainCategoryName,
     required this.mainCategoryImage,
+    this.mainCategoryIsAvailable = true,
   });
 
   final int mainCategoryId;
   final String mainCategoryName;
   final String mainCategoryImage;
+  final bool mainCategoryIsAvailable;
 
   @override
   Widget build(BuildContext context) {
+    if (!mainCategoryIsAvailable) {
+      return const CategoryUnavailablePlaceholder();
+    }
     return BlocProvider(
       create: (context) =>
           AllSubCategoriesCubit(getIt.get<AllSubCategoriesRepoImpl>())

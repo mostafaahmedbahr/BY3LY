@@ -1,5 +1,6 @@
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -12,22 +13,31 @@ class CategoriesListItem extends StatelessWidget {
     required this.id,
     required this.image,
     required this.name,
+    this.isAvailable,
   });
 
   final int id;
   final String image;
   final String name;
+  final int? isAvailable;
 
   @override
   Widget build(BuildContext context) {
+    final locked = !isCategoryAvailable(isAvailable);
+
     return InkWell(
       onTap: () {
+        if (locked) {
+          showCategoryUnavailableDialog(context);
+          return;
+        }
         context.pushNamed(
           Routes.allSubCategoriesView,
           arguments: {
             'mainCategoryId': id,
             'mainCategoryName': name,
             'mainCategoryImage': image,
+            'mainCategoryIsAvailable': true,
           },
         );
       },
@@ -37,29 +47,34 @@ class CategoriesListItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 68,
-              height: 54,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border, width: 1),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+            Stack(
+              children: [
+                Container(
+                  width: 68,
+                  height: 54,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border, width: 1),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: CustomNetWorkImage(
-                imageUrl: image,
-                raduis: 12,
-                height: 46,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
+                  child: CustomNetWorkImage(
+                    imageUrl: image,
+                    raduis: 12,
+                    height: 46,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                if (locked) const CategoryLockOverlay(radius: 16),
+              ],
             ),
             const SizedBox(height: 6),
             Text(

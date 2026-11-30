@@ -532,5 +532,8 @@ class EnLang {
     "viewAll": "View all",
     "brandSlogan": "Here you buy and sell",
     "noChangesToSave": "No changes to save",
+    "ok": "OK",
+    "categoryUnavailableTitle": "Available soon",
+    "categoryUnavailableMessage": "This section will be available soon.",
   };
 }

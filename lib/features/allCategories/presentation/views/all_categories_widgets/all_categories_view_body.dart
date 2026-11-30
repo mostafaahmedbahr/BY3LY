@@ -1,3 +1,4 @@
+import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_cubit.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_states.dart';
@@ -44,6 +45,7 @@ class AllCategoriesViewBody extends StatelessWidget {
               itemCount: categories.length,
               itemBuilder: (context, index) {
                 final category = categories[index];
+                final locked = !isCategoryAvailable(category.isAvailable);
 
                 return AnimationConfiguration.staggeredList(
                   position: index,
@@ -58,13 +60,19 @@ class AllCategoriesViewBody extends StatelessWidget {
                         image: category.image.toString(),
                         svg: false,
                         style: ProfileItemStyle.premium,
+                        locked: locked,
                         onTap: () {
+                          if (locked) {
+                            showCategoryUnavailableDialog(context);
+                            return;
+                          }
                           context.pushNamed(
                             Routes.allSubCategoriesView,
                             arguments: {
                               "mainCategoryName": category.name.toString(),
                               "mainCategoryId": category.id,
                               "mainCategoryImage": category.image.toString(),
+                              "mainCategoryIsAvailable": true,
                             },
                           );
                         },

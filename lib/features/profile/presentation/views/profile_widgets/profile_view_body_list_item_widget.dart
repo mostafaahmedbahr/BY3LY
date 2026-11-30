@@ -1,3 +1,5 @@
+import 'package:by3ly/core/shared_widgets/category_availability.dart';
+
 import '../../../../../main_importants.dart';
 
 enum ProfileItemStyle { premium, classic }
@@ -8,6 +10,7 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
   final String? subtitle;
   final IconData? icon;
   final bool svg;
+  final bool locked;
   final VoidCallback onTap;
   final ProfileItemStyle style;
 
@@ -19,6 +22,7 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
     this.subtitle,
     this.icon,
     this.svg = false,
+    this.locked = false,
     this.style = ProfileItemStyle.premium,
   });
 
@@ -61,7 +65,13 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             child: Row(
               children: [
-                _buildLeading(context, width: 82.w, height: 78.h, radius: 15.r),
+                _buildLeading(
+                  context,
+                  width: 82.w,
+                  height: 78.h,
+                  radius: 15.r,
+                  locked: locked,
+                ),
 
                 SizedBox(width: 16.w),
 
@@ -119,7 +129,14 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
 
                 SizedBox(width: 8.w),
 
-                _buildArrow(circle: true),
+                if (locked)
+                  Icon(
+                    Icons.lock_outline_rounded,
+                    size: 18.sp,
+                    color: AppColors.textSecondary,
+                  )
+                else
+                  _buildArrow(circle: true),
               ],
             ),
           ),
@@ -159,6 +176,7 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
                         width: 30.w,
                         height: 30.h,
                         radius: 8.r,
+                        locked: locked,
                       ),
                     ),
                   ),
@@ -181,14 +199,23 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
 
                   SizedBox(width: 8.w),
 
-                  // السهم
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 15.sp,
-                    color: isDark
-                        ? AppColors.whiteColor.withValues(alpha: 0.7)
-                        : AppColors.blackColor.withValues(alpha: 0.6),
-                  ),
+                  // السهم أو القفل للأقسام غير المتاحة
+                  if (locked)
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 15.sp,
+                      color: isDark
+                          ? AppColors.whiteColor.withValues(alpha: 0.7)
+                          : AppColors.blackColor.withValues(alpha: 0.6),
+                    )
+                  else
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 15.sp,
+                      color: isDark
+                          ? AppColors.whiteColor.withValues(alpha: 0.7)
+                          : AppColors.blackColor.withValues(alpha: 0.6),
+                    ),
                 ],
               ),
             ),
@@ -205,36 +232,48 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
     required double width,
     required double height,
     required double radius,
+    bool locked = false,
   }) {
     final hasImage = image != null && image!.isNotEmpty;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: hasImage
-            ? Hero(
-                tag: 'category_$image',
-                child: CustomNetWorkImage(
-                  imageUrl: image!,
-                  height: height,
-                  width: width,
-                  raduis: radius,
-                  fit: BoxFit.cover,
-                ),
-              )
-            : Container(
-                color: AppColors.mainColor.withValues(alpha: 0.09),
-                alignment: Alignment.center,
-                child: Icon(
-                  icon ?? Icons.category_rounded,
-                  size: style == ProfileItemStyle.premium ? 34.sp : 22.sp,
-                  color: isDark ? AppColors.whiteColor : AppColors.mainColor,
-                ),
-              ),
-      ),
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: hasImage
+                ? Hero(
+                    tag: 'category_$image',
+                    child: CustomNetWorkImage(
+                      imageUrl: image!,
+                      height: height,
+                      width: width,
+                      raduis: radius,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : Container(
+                    color: AppColors.mainColor.withValues(alpha: 0.09),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      icon ?? Icons.category_rounded,
+                      size: style == ProfileItemStyle.premium ? 34.sp : 22.sp,
+                      color: isDark
+                          ? AppColors.whiteColor
+                          : AppColors.mainColor,
+                    ),
+                  ),
+          ),
+        ),
+        if (locked)
+          CategoryLockOverlay(
+            radius: radius,
+            iconSize: style == ProfileItemStyle.premium ? 22 : 15,
+          ),
+      ],
     );
   }
 

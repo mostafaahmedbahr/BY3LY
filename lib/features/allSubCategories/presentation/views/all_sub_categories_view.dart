@@ -9,11 +9,13 @@ class AllSubCategoriesView extends StatelessWidget {
     required this.mainCategoryName,
     required this.mainCategoryId,
     required this.mainCategoryImage,
+    this.mainCategoryIsAvailable = true,
   });
 
   final String mainCategoryName;
   final String mainCategoryImage;
   final int mainCategoryId;
+  final bool mainCategoryIsAvailable;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +54,7 @@ class AllSubCategoriesView extends StatelessWidget {
         mainCategoryId: mainCategoryId,
         mainCategoryName: mainCategoryName,
         mainCategoryImage: mainCategoryImage,
+        mainCategoryIsAvailable: mainCategoryIsAvailable,
       ),
     );
   }

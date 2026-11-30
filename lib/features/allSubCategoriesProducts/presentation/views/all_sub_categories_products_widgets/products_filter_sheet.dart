@@ -12,6 +12,7 @@ import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_loc
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_states.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
+import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -105,6 +106,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
   bool _loadingCats = false;
   bool _loadingSubs = false;
   String? _catsError;
+  int _rejectVersion = 0;
 
   List<Centers> _centersForCity(List<Cities> cities, int? cityId) {
     if (cityId == null) return const [];
@@ -164,10 +166,18 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     final cachedCats = AllCategoriesCubit.cachedModel?.data?.categories ?? [];
     if (cachedCats.isNotEmpty) {
       if (!mounted) return;
+      final preselected = cachedCats.firstWhere(
+        (c) => c.id == _categoryId,
+        orElse: () => cats.Categories(),
+      );
       setState(() {
         _loadingCats = false;
         _catsError = null;
         _categories = cachedCats;
+        if (!isCategoryAvailable(preselected.isAvailable)) {
+          _categoryId = null;
+          _subCategoryId = null;
+        }
       });
       if (_categoryId != null) _loadSubCategories(_categoryId!);
       return;
@@ -192,9 +202,17 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     final cubit = context.read<AllCategoriesCubit>();
     final list = cubit.allCategoriesList;
     final state = cubit.state;
+    final preselected = list.firstWhere(
+      (c) => c.id == _categoryId,
+      orElse: () => cats.Categories(),
+    );
     setState(() {
       _loadingCats = false;
       _categories = list;
+      if (!isCategoryAvailable(preselected.isAvailable)) {
+        _categoryId = null;
+        _subCategoryId = null;
+      }
       _catsError = list.isEmpty && state is GetAllCategoriesError
           ? state.message
           : null;
@@ -242,7 +260,20 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     });
   }
 
-  void _onCategoryChanged(int? value) {
+  Future<void> _onCategoryChanged(int? value) async {
+    if (value != null) {
+      final selected = _categories.firstWhere(
+        (c) => c.id == value,
+        orElse: () => cats.Categories(),
+      );
+      if (!isCategoryAvailable(selected.isAvailable)) {
+        await showCategoryUnavailableDialog(context);
+        if (!mounted) return;
+        // Rebuild the field so the rejected value does not stay selected.
+        setState(() => _rejectVersion++);
+        return;
+      }
+    }
     setState(() {
       _categoryId = value;
       // Reset dependent sub-category when the category changes.
@@ -318,16 +349,22 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
         ],
       );
     }
-    final ids = _categories.map((c) => c.id).toSet();
+    final ids = _categories
+        .where((c) => isCategoryAvailable(c.isAvailable))
+        .map((c) => c.id)
+        .toSet();
     final safeCat = ids.contains(_categoryId) ? _categoryId : null;
     return DropdownButtonFormField<int>(
-      key: ValueKey('filter_cat_$safeCat'),
+      key: ValueKey('filter_cat_${safeCat}_$_rejectVersion'),
       initialValue: safeCat,
       isExpanded: true,
       items: _categories.map((c) {
         return DropdownMenuItem<int>(
           value: c.id,
-          child: Text(c.name ?? '', overflow: TextOverflow.ellipsis),
+          child: categoryDropdownLabel(
+            c.name,
+            locked: !isCategoryAvailable(c.isAvailable),
+          ),
         );
       }).toList(),
       onChanged: _onCategoryChanged,

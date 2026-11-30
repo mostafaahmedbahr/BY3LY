@@ -639,13 +639,15 @@ class Categories {
   int? id;
   String? name;
   String? image;
+  int? isAvailable;
 
-  Categories({this.id, this.name, this.image});
+  Categories({this.id, this.name, this.image, this.isAvailable});
 
   Categories.fromJson(Map<String, dynamic> json) {
     id = _asInt(json["id"]);
     name = _asString(json["name"]);
     image = _asString(json["image"]);
+    isAvailable = _asInt(json["is_available"]);
   }
 
   Map<String, dynamic> toJson() {
@@ -653,6 +655,7 @@ class Categories {
     jsonData["id"] = id;
     jsonData["name"] = name;
     jsonData["image"] = image;
+    jsonData["is_available"] = isAvailable;
     return jsonData;
   }
 }

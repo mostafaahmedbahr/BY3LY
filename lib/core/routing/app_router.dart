@@ -96,6 +96,8 @@ class AppRouter {
               mainCategoryName: args["mainCategoryName"],
               mainCategoryId: args["mainCategoryId"],
               mainCategoryImage: args["mainCategoryImage"],
+              mainCategoryIsAvailable:
+                  (args["mainCategoryIsAvailable"] as bool?) ?? true,
             ),
           ),
         );

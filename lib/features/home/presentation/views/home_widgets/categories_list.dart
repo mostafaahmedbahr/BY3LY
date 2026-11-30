@@ -43,6 +43,7 @@ class CategoriesList extends StatelessWidget {
                   id: visible[index].id ?? 0,
                   image: visible[index].image ?? '',
                   name: visible[index].name ?? '',
+                  isAvailable: visible[index].isAvailable,
                 ),
                 separatorBuilder: (context, index) => const Gap(14),
                 itemCount: visible.length,

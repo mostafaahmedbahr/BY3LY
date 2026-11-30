@@ -80,14 +80,22 @@ class SubCategories {
   String? name;
   String? image;
   int? productsCount;
+  int? isAvailable;
 
-  SubCategories({this.id, this.name, this.image, this.productsCount});
+  SubCategories({
+    this.id,
+    this.name,
+    this.image,
+    this.productsCount,
+    this.isAvailable,
+  });
 
   SubCategories.fromJson(Map<String, dynamic> json) {
     id = _asInt(json["id"]);
     name = _asString(json["name"]);
     image = _asString(json["image"]);
     productsCount = _asInt(json["products_count"]);
+    isAvailable = _asInt(json["is_available"]);
   }
 
   Map<String, dynamic> toJson() {
@@ -96,6 +104,7 @@ class SubCategories {
     jsonData["name"] = name;
     jsonData["image"] = image;
     jsonData["products_count"] = productsCount;
+    jsonData["is_available"] = isAvailable;
     return jsonData;
   }
 }

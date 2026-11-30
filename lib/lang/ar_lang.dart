@@ -519,5 +519,8 @@ class ArLang {
     "viewAll": "مشاهدة الكل",
     "brandSlogan": "هنا تبيع وتشتري",
     "noChangesToSave": "مفيش تغييرات لتحفظها",
+    "ok": "حسناً",
+    "categoryUnavailableTitle": "متاح قريباً",
+    "categoryUnavailableMessage": "هذا القسم سوف يكون متاح قريباً",
   };
 }

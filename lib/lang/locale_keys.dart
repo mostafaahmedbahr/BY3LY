@@ -504,4 +504,7 @@ abstract class LocaleKeys {
   static const viewAll = "viewAll";
   static const brandSlogan = "brandSlogan";
   static const noChangesToSave = "noChangesToSave";
+  static const ok = "ok";
+  static const categoryUnavailableTitle = "categoryUnavailableTitle";
+  static const categoryUnavailableMessage = "categoryUnavailableMessage";
 }
