@@ -1,5 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'secure_cache.dart';
+
 class SecureStorageService {
   // Create a private constructor for singleton
   SecureStorageService._();
@@ -28,5 +30,7 @@ class SecureStorageService {
   // Method to delete all data
   Future<void> deleteAllData() async {
     await _secureStorage.deleteAll();
+    // Keep the synchronous mirror in step with the wiped keystore.
+    SecureCache.instance.clearInMemory();
   }
 }

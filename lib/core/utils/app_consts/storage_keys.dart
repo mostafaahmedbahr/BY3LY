@@ -9,6 +9,11 @@ class StorageKeys {
   static const String userPhone = 'userPhone';
   static const String userId = 'userId';
   static const String userEmail = 'userEmail';
+
+  /// Account email is written under this key by the auth cubits.
+  static const String email = 'email';
+  static const String isActive = 'isActive';
+  static const String requiresOtp = 'requiresOtp';
   static const String userFirstName = 'userFirstName';
   static const String userLastName = 'userLastName';
   static const String userName = 'userName';

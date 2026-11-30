@@ -23,7 +23,7 @@ The application implements several good security foundations: the bearer token i
 - **F-03 — downgraded to Low.** Still present, but now debug-only; no production log exposure remains after the F-02 fix.
 - **F-04 — closed client-side.** Dio now trusts only two bundled CA anchors (primary + backup); Android NSC adds a two-pin SPKI set; a versioned remote manifest supports rotation without disabling the app. `docs/certificate_pinning.md` documents the contract and tests. Backend deployment of the manifest endpoint and device-level proxy tests remain pending.
 
-Still open: **no Critical or High**, four Medium (F-05, F-06, F-08, and the backend half of F-09), the Low items, and all backend-verification items. F-04 was remediated on 2026-11-30 at the client layer (Dart TLS anchors + Android NSC), with backend manifest deployment and device-level proxy testing still pending.
+Still open: **no Critical or High**, three Medium (F-06, F-08, and the backend half of F-09), the remaining Low items, and all backend-verification items. F-04 was remediated on 2026-11-30 at the client layer (Dart TLS anchors + Android NSC), with backend manifest deployment and device-level proxy testing still pending. F-05/F-15 were remediated on 2026-11-30 (secure storage + Android backup rules).
 
 ### Severity summary (open items after re-review)
 
@@ -31,8 +31,8 @@ Still open: **no Critical or High**, four Medium (F-05, F-06, F-08, and the back
 |---|---|---|
 | Critical | 0 | — |
 | High | 0 | F-01 closed (release signing fixed) |
-| Medium | 4 | F-05, F-06, F-08, F-09 (backend enforcement) |
-| Low | 10 | F-03 (downgraded, debug-only), F-10 … F-18 |
+| Medium | 3 | F-06, F-08, F-09 (backend enforcement) |
+| Low | 9 | F-03 (downgraded, debug-only), F-10 … F-14, F-16 … F-18 |
 | Informational / positive | 5 | O-01 … O-05 |
 | Requires backend verification | 7 | B-01 … B-07 |
 
@@ -71,6 +71,15 @@ Still open: **no Critical or High**, four Medium (F-05, F-06, F-08, and the back
 | `git check-ignore -v android/key.properties android/app/by3ly-keystore.jks` | Both ignored via `android/.gitignore` (lines 12 and 14); neither is committed |
 | `flutter analyze --no-fatal-infos --no-fatal-warnings` | **No issues found** (6.6s) |
 | `flutter test` | **All 433 tests passed**, including new offline-logout, amount-validation and idempotency-key tests |
+
+### Second re-review verification (F-05 / F-15, 2026-11-30)
+
+| Check / command | Result |
+|---|---|
+| `flutter analyze --no-fatal-infos --no-fatal-warnings` | **No issues found** |
+| `flutter test` | **All 446 tests passed**, including 4 new secure-storage/migration tests |
+| Review of `CacheHelper` / `SecureCache` | All sensitive keys routed to `FlutterSecureStorage`; `SharedPreferences` keeps only non-sensitive preferences; legacy plaintext copied to secure store then deleted |
+| Review of `AndroidManifest.xml` + `res/xml/*` | `allowBackup=false`, `fullBackupContent` and `dataExtractionRules` exclude all app-data domains |
 
 ### Limitations
 - **Backend source/code is not in scope/repository.** All statements about token expiration, revocation, OTP generation, rate limiting, payment confirmation, idempotency and authorization are marked as "requires backend verification".
@@ -202,11 +211,13 @@ HTTPS is used and certificate validation is **not** disabled (good), but the app
 
 ---
 
-### F-05 — Android backup not disabled; SharedPreferences can be extracted
-**Severity: Medium** · **Category: Secure local storage / Android**
+### F-05 — Android backup not disabled; SharedPreferences can be extracted — ✅ REMEDIATED
+**Severity: Medium (original) / Closed** · **Category: Secure local storage / Android**
 
-**Location**
-- `android/app/src/main/AndroidManifest.xml:7-10` — `<application>` has no `android:allowBackup="false"`, no `android:dataExtractionRules`, no `android:fullBackupContent`.
+> **STATUS (2026-11-30): REMEDIATED.** `CacheHelper` now routes email, FCM token and auth-state flags through `SecureCache` (FlutterSecureStorage + in-memory mirror), with one-time migration that deletes plaintext copies from SharedPreferences. The manifest sets `android:allowBackup="false"` plus `fullBackupContent` / `dataExtractionRules` that exclude every app-data domain for both cloud backup and device-to-device transfer. Four new tests cover secure writes, migration, cleanup and non-sensitive preferences; `flutter analyze` is clean and the full suite passes (446 tests). Device-level backup verification remains in the retesting plan.
+
+**Location (original finding; now changed)**
+- `android/app/src/main/AndroidManifest.xml:7-10` — `<application>` previously had no `android:allowBackup="false"`, no `android:dataExtractionRules`, no `android:fullBackupContent`.
 
 **Technical explanation**
 `android:allowBackup` defaults to `true`. On Android 12+ `dataExtractionRules` governs cloud/device-to-device transfer; on older versions `allowBackup` governs ADB backup. The app's `SharedPreferences` (`CacheHelper`) stores `fcmToken`, `fcmTokenSynced`, `email`, `isGuest`, `isActive`, `requiresOtp`, `language`, `firstRun` in plaintext XML. The live bearer token is correctly in `FlutterSecureStorage` (Android Keystore-backed), so it is not in this backup — but the FCM token and PII are.
@@ -215,10 +226,10 @@ HTTPS is used and certificate validation is **not** disabled (good), but the app
 - A backup restored to another device (or ADB backup on older devices) exposes the user's email and FCM registration token.
 - Combined with F-15 and a leaked Firebase server key, this enables targeted notification phishing.
 
-**Remediation**
-1. Set `android:allowBackup="false"` and `android:dataExtractionRules` / `fullBackupContent` excluding app data.
-2. Move `fcmToken`, `email` and other account data into `FlutterSecureStorage` (see F-15).
-3. Verify by taking a local backup of a release build and confirming no app data is included.
+**Remediation (1–2 applied; 3 remains a device-level check)**
+1. ✅ Set `android:allowBackup="false"` and added `android:dataExtractionRules` / `android:fullBackupContent` files excluding `root`, `database`, `sharedpref` and `external` for cloud backup and device transfer.
+2. ✅ Moved `email`, `fcmToken`, `fcmTokenSynced`, `isGuest`, `isActive`, `requiresOtp` (and legacy PII keys) into `FlutterSecureStorage` via `lib/core/app_services/local_services/secure_cache.dart` (see F-15).
+3. ⚠️ Verify by taking a local backup of a release build and confirming no app data is included.
 
 ---
 
@@ -362,9 +373,11 @@ These contain Firebase **public** API keys/project identifiers and a Shorebird `
 **Location:** `ios/Runner.xcodeproj/project.pbxproj:471,597,655` (`"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer"` at project level), target Release config (`97C14707`) does not override identity/style. `Release.xcconfig` includes no signing override.
 **Impact:** possible release-IPA signing with a development certificate instead of Apple Distribution. **Remediation:** verify the actual archive in CI; set `CODE_SIGN_IDENTITY = "Apple Distribution"` and `CODE_SIGN_STYLE = Manual` with a production provisioning profile for Release/Profile, or confirm that `flutter build ipa --export-options-plist` overrides it.
 
-### F-15 — FCM token and user email stored unencrypted in SharedPreferences
-**Location:** `get_device_token.dart:48,84`, `device_token_sync.dart:66,91`, `login_cubit.dart:63`, `otp_cubit.dart:56`, `register_cubit.dart:100`.
-`SharedPreferences` is unencrypted XML/plist. The auth token is correctly in `FlutterSecureStorage`; FCM token and email are not. Combined with F-05 these values can be backed up. **Remediation:** move them into `FlutterSecureStorage` or encrypt before persisting.
+### F-15 — FCM token and user email stored unencrypted in SharedPreferences — ✅ REMEDIATED
+**STATUS (2026-11-30): REMEDIATED.** These call sites still use `CacheHelper`, but `CacheHelper` now routes the sensitive keys (`email`, `fcmToken`, `fcmTokenSynced`, `isGuest`, `isActive`, `requiresOtp`, plus legacy PII keys) to `SecureCache` → `FlutterSecureStorage`. Non-sensitive preferences (`language`, `firstRun`, `isDarkMode`) remain in `SharedPreferences`. Startup migration deletes legacy plaintext copies.
+
+**Location:** `get_device_token.dart:48,84`, `device_token_sync.dart:66,91`, `login_cubit.dart:63`, `otp_cubit.dart:56`, `register_cubit.dart:100` — unchanged, now backed by secure storage.
+`SharedPreferences` is unencrypted XML/plist. The auth token was already in `FlutterSecureStorage`; FCM token and email are now too, so neither can be extracted from a backup (see F-05). **Residual:** the values are still logged in debug builds (F-03) and can be read from device memory on a compromised device (F-06).
 
 ### F-16 — No explicit `android:exported="false"` review needed, but manifest lacks hardening flags
 **Location:** `android/app/src/main/AndroidManifest.xml`.
@@ -403,7 +416,7 @@ No known critical CVE was confirmed from static review; `dart pub audit` is unav
 | P1 | Make logout fail-safe and complete; unregister FCM token on logout/account deletion | F-07 | Medium | ⚠️ Client side done & tested; FCM unregistration + server revocation still backend work (B-02). |
 | P1 | Clarify/fix change-password semantics; revoke sessions server-side | F-08 | Medium | ❌ Open |
 | P1 | Enforce positive, bounded amounts and idempotency for wallet top-up (server-side) | F-09, B-07 | Medium | ⚠️ Client done & tested; backend contract written, implementation unverified. |
-| P2 | Disable Android backups / exclude sensitive preferences; move FCM token & email to secure storage | F-05, F-15 | Low | ❌ Open |
+| P2 | Disable Android backups / exclude sensitive preferences; move FCM token & email to secure storage | F-05, F-15 | Low | ✅ Done — secure-backed `CacheHelper` + migration + Android backup rules; 4 new tests, analyze clean, 446/446 tests pass. Device backup verification still pending. |
 | P2 | Add root/jailbreak + Play Integrity / App Attest signals (defense-in-depth) | F-06 | High | ❌ Open |
 | P2 | Verify backend controls B-01…B-07; add OTP length validation and URL allowlists | B-01…B-07, F-10, F-12 | Medium | ❌ Open |
 | P3 | Upgrade dependencies, remove `html` override, configure Firebase restrictions, verify iOS distribution signing | F-13, F-14, F-17 | Medium | ❌ Open |
@@ -419,7 +432,7 @@ No known critical CVE was confirmed from static review; `dart pub audit` is unav
 | 1 | F-01 | Build a release APK and verify signing certificate with `apksigner verify --print-certs app-release.apk`; confirm it is not `androiddebugkey`. | ⚠️ Static verification done (`keytool` alias/fingerprint + gradle source); **APK build/cert verify still pending**. |
 | 2 | F-02/F-03 | `grep -R "debugPrint(" lib` returns only `core/extensions/log.dart`; run a release build with logcat/console attached and exercise login, OTP, chat, payments — confirm no headers, bodies, tokens, URLs or PII appear. | ⚠️ Grep done (3 matches, all gated); **release logcat exercise still pending**. Debug-build redaction still open. |
 | 3 | F-04 | Attempt a request through a proxy with a user-installed CA; confirm it fails (pin rejection). Confirm plain HTTP to the API host is blocked. Confirm backup pins still work after simulated primary-pin rotation. | ⚠️ Static/local done: live pinned request succeeded, empty trust store rejected, SPKI hashes verified, 9 unit tests pass, NSC added. **On-device proxy/cleartext/expiry exercise and backend pin endpoint still pending.** |
-| 4 | F-05 | Take an ADB/cloud backup of a release build; verify no app preferences are restored; confirm `allowBackup=false` in merged manifest. | ❌ Not started. |
+| 4 | F-05 | Take an ADB/cloud backup of a release build; verify no app preferences are restored; confirm `allowBackup=false` in merged manifest. | ⚠️ Static done: manifest flags + rule files present, secure-backed storage and migration covered by 4 tests; **on-device backup restore check still pending**. |
 | 5 | F-07 | Force offline mode, tap Logout, confirm the token is removed from secure storage and the app returns to login; confirm backend token revocation and FCM unregistration on a successful logout. | ⚠️ Covered by unit/widget tests (including failed server logout) and code review; **on-device + backend revoke/FCM unregistration pending**. |
 | 6 | F-08 | Change password with an incorrect old password; confirm the server rejects it (if old-password verification is adopted) and that all other sessions are invalidated. | ❌ Not started (code unchanged). |
 | 7 | F-09 | Submit `-1`, `0`, very large and duplicate top-up amounts; confirm server rejection and no duplicate crediting (idempotency key). | ⚠️ Client rejection, normalization, retry-key reuse, new-key-after-success and double-submit guard covered by new tests; **server rejection/idempotency pending**. |

@@ -14,6 +14,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -103,6 +104,13 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await CacheHelper.init();
+    // RegisterCubit persists the email via FlutterSecureStorage; widget tests
+    // need a channel stub or the awaited platform call never returns.
+    const secureChannel = MethodChannel(
+      'plugins.it_nomads.com/flutter_secure_storage',
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(secureChannel, (call) async => null);
   });
 
   group('RegisterModel parsing', () {
