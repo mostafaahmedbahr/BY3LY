@@ -46,11 +46,11 @@ class ProfileListItemsWidgets extends StatelessWidget {
                 label: LocaleKeys.favorite.tr(),
                 onTap: () => _push(context, const FavView()),
               ),
-              _QuickAction(
-                icon: CupertinoIcons.chart_bar_fill,
-                label: LocaleKeys.statistics.tr(),
-                onTap: () => _push(context, const StatisticsView()),
-              ),
+              // _QuickAction(
+              //   icon: CupertinoIcons.chart_bar_fill,
+              //   label: LocaleKeys.statistics.tr(),
+              //   onTap: () => _push(context, const StatisticsView()),
+              // ),
               _QuickAction(
                 icon: CupertinoIcons.square_split_2x2_fill,
                 label: LocaleKeys.comparison.tr(),
