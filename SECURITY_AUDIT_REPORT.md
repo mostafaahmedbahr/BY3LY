@@ -228,6 +228,8 @@ For an app handling payments, account credentials and PII, MASVS-RESILIENCE cont
 3. Unsubscribe from FCM topics / call backend to unregister the device token on logout and account deletion.
 4. Ensure the server revokes the token (see B-02).
 
+**Status — client-side remediated (2026-11-30):** `ProfileCubit.logout()` still attempts `POST /logout`, but now clears the local session before emitting a terminal state whether the server succeeds, fails, or throws. `_clearSession()` deletes all secure-storage entries and the auth/OTP/FCM flags, and `logout_dialog.dart` navigates to login on both `LogoutSuccessState` and `LogoutErrorState`. Items 3–4 remain backend work: there is no device-token unregistration endpoint in the client and token revocation is server-side (B-02).
+
 ---
 
 ### F-08 — Change-password flow uses the access token as `reset_token` and ignores the old password

@@ -1,6 +1,8 @@
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import 'package:by3ly/core/app_services/local_services/cache_token.dart';
 import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
 import 'package:by3ly/features/deleteAccount/data/models/delete_account_model.dart'
     as delete_model;
 import 'package:by3ly/features/profile/data/models/logout_model.dart';
@@ -98,9 +100,19 @@ class FakeProfileRepos implements ProfileRepos {
   }
 }
 
+/// Simulates an unexpected throw from the data layer (e.g. a network error
+/// that escapes the repo's error folding). Logout must still clear locally.
+class ThrowingLogoutRepos extends FakeProfileRepos {
+  @override
+  Future<Either<Failure, LogoutModel>> logout() async {
+    throw Exception('offline');
+  }
+}
+
 Widget _harness({
   required Widget child,
   List<BlocProvider> providers = const [],
+  Map<String, WidgetBuilder> routes = const {},
 }) {
   return ThemeProvider(
     initTheme: AppThemes.light,
@@ -124,6 +136,7 @@ Widget _harness({
               localizationsDelegates: context.localizationDelegates,
               theme: theme,
               home: Scaffold(body: child),
+              routes: routes,
             );
             return providers.isEmpty
                 ? app
@@ -319,6 +332,8 @@ void main() {
 
     test('logout success clears token and cache and emits Success', () async {
       await CacheHelper.saveData(key: 'email', value: 'ahmed@mail.com');
+      await CacheHelper.saveData(key: StorageKeys.fcmToken, value: 'fcm-token');
+      await CacheHelper.saveData(key: 'isActive', value: true);
       CacheTokenManger.userToken = 'tok';
 
       final repo = FakeProfileRepos();
@@ -336,23 +351,56 @@ void main() {
       expect(events.last, isA<LogoutSuccessState>());
       expect(CacheTokenManger.userToken, isNull);
       expect(CacheHelper.getData(key: 'email'), isNull);
+      expect(CacheHelper.getData(key: StorageKeys.fcmToken), isNull);
+      expect(CacheHelper.getData(key: 'isActive'), isNull);
       expect(cubit.profileModel, isNull);
       await sub.cancel();
       await cubit.close();
     });
 
-    test('logout failure keeps the session and emits Error', () async {
+    test('logout failure still clears the session and emits Error', () async {
+      await CacheHelper.saveData(key: 'email', value: 'ahmed@mail.com');
+      await CacheHelper.saveData(key: StorageKeys.isGuest, value: true);
       CacheTokenManger.userToken = 'tok';
-      final repo = FakeProfileRepos()..shouldFail = true;
+      final repo = FakeProfileRepos();
       final cubit = ProfileCubit(repo);
+      await cubit.getProfile();
+      expect(cubit.profileModel, isNotNull);
+      // Fail only the server logout, not the profile fetch above.
+      repo.shouldFail = true;
+
       final events = <ProfileStates>[];
       final sub = cubit.stream.listen(events.add);
 
       await cubit.logout();
       await Future<void>.delayed(Duration.zero);
 
+      // The server call is still attempted, but failure must not keep the
+      // user signed in locally.
+      expect(repo.logoutCalls, 1);
+      expect(events.first, isA<LogoutLoadingState>());
+      expect(events.last, isA<LogoutErrorState>());
       expect((events.last as LogoutErrorState).error, 'logout failed');
-      expect(CacheTokenManger.userToken, 'tok');
+      expect(CacheTokenManger.userToken, isNull);
+      expect(CacheHelper.getData(key: 'email'), isNull);
+      expect(CacheHelper.getData(key: StorageKeys.isGuest), isNull);
+      expect(cubit.profileModel, isNull);
+      await sub.cancel();
+      await cubit.close();
+    });
+
+    test('logout clears the session even if the server call throws', () async {
+      CacheTokenManger.userToken = 'tok';
+      final cubit = ProfileCubit(ThrowingLogoutRepos());
+      final events = <ProfileStates>[];
+      final sub = cubit.stream.listen(events.add);
+
+      await cubit.logout();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(events.first, isA<LogoutLoadingState>());
+      expect(events.last, isA<LogoutErrorState>());
+      expect(CacheTokenManger.userToken, isNull);
       await sub.cancel();
       await cubit.close();
     });
@@ -428,6 +476,45 @@ void main() {
       await _settle(tester);
 
       expect(find.text('تأكيد تسجيل الخروج'), findsNothing);
+    });
+
+    testWidgets('failed server logout still navigates to login', (tester) async {
+      tester.view.physicalSize = const Size(390, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final repo = FakeProfileRepos();
+      final cubit = ProfileCubit(repo);
+      await cubit.getProfile();
+      CacheTokenManger.userToken = 'tok';
+
+      await tester.pumpWidget(
+        _harness(
+          providers: [BlocProvider<ProfileCubit>.value(value: cubit)],
+          routes: {
+            Routes.loginView: (_) =>
+                const Scaffold(body: Text('LOGIN_REACHED')),
+          },
+          child: const ProfileViewBody(),
+        ),
+      );
+      await _settle(tester);
+
+      await tester.tap(find.text('تسجيل الخروج').first);
+      await _settle(tester);
+      expect(find.text('تأكيد تسجيل الخروج'), findsOneWidget);
+
+      // Simulate an unreachable server when confirming the logout.
+      repo.shouldFail = true;
+      await tester.tap(find.text('تسجيل الخروج').last);
+      await _settle(tester);
+
+      expect(repo.logoutCalls, 1);
+      expect(CacheTokenManger.userToken, isNull);
+      expect(find.text('LOGIN_REACHED'), findsOneWidget);
     });
 
     testWidgets('guest mode shows the guest placeholder', (tester) async {

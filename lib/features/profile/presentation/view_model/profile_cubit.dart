@@ -1,6 +1,7 @@
 import 'package:by3ly/core/extensions/log.dart';
 import 'dart:io';
 
+import 'package:by3ly/core/app_services/local_services/secure_storage_service.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_states.dart';
@@ -76,20 +77,36 @@ class ProfileCubit extends Cubit<ProfileStates> {
 
   LogoutModel? logoutModel;
 
+  /// Server logout is best-effort: the request is attempted, but the local
+  /// session is always cleared, even when the server is offline or returns an
+  /// error. A terminal state is emitted only after cleanup is complete.
   Future<void> logout() async {
     emit(LogoutLoadingState());
-    var result = await profileRepos.logout();
-    return result.fold(
-      (failure) {
-        emit(LogoutErrorState(failure.errMessage));
-      },
-      (data) async {
-        logoutModel = data;
-        // Clear everything BEFORE emitting success so no stale data remains.
-        await _clearSession();
-        emit(LogoutSuccessState(data));
-      },
-    );
+
+    LogoutModel? serverResult;
+    String? serverError;
+    try {
+      final result = await profileRepos.logout();
+      result.fold(
+        (failure) => serverError = failure.errMessage,
+        (data) => serverResult = data,
+      );
+    } catch (e) {
+      // The repo normally folds errors into `Left`, but never let an
+      // unexpected throw keep the user signed in.
+      serverError = e.toString();
+    }
+
+    // Clear the session BEFORE emitting a terminal state so the UI never
+    // observes a logged-in state after the user asked to log out.
+    await _clearSession();
+
+    if (serverResult != null) {
+      logoutModel = serverResult;
+      emit(LogoutSuccessState(serverResult!));
+    } else {
+      emit(LogoutErrorState(serverError ?? 'Logout failed'));
+    }
   }
 
   DeleteAccountModel? deleteAccountModel;
@@ -109,12 +126,24 @@ class ProfileCubit extends Cubit<ProfileStates> {
     );
   }
 
+  /// Remove every locally held piece of session state. Called on logout and
+  /// account deletion; must never depend on a successful server response.
   Future<void> _clearSession() async {
     profileModel = null;
     file = null;
+    logoutModel = null;
+
     CacheTokenManger.userToken = null;
     await CacheTokenManger.clearUserToken();
+    // Wipe any other app-owned secure entries, not just the bearer token.
+    await SecureStorageService.instance.deleteAllData();
+
+    await CacheHelper.clearUserData();
     await CacheHelper.removeData(key: StorageKeys.isGuest);
     await CacheHelper.removeData(key: 'email');
+    await CacheHelper.removeData(key: 'isActive');
+    await CacheHelper.removeData(key: 'requiresOtp');
+    await CacheHelper.removeData(key: StorageKeys.fcmToken);
+    await CacheHelper.removeData(key: StorageKeys.fcmTokenSynced);
   }
 }

@@ -11,25 +11,34 @@ void showLogoutDialog(BuildContext context) {
     context: context,
     builder: (dialogContext) => BlocConsumer<ProfileCubit, ProfileStates>(
       listener: (context, state) {
+        if (state is! LogoutSuccessState && state is! LogoutErrorState) return;
+
+        // The cubit clears the local session on BOTH paths (server success or
+        // failure), so always sync auth state, reset nav and go to login.
+        try {
+          context.read<AuthCubit>().logout();
+        } catch (_) {}
+        try {
+          context.read<ProfileCubit>().clearProfile();
+        } catch (_) {}
+        CacheTokenManger.userToken = null;
+
         if (state is LogoutSuccessState) {
-          // Cubit already cleared token + profileModel + CacheHelper.
-          // Sync Auth state + reset nav, then go to login.
-          try {
-            context.read<AuthCubit>().logout();
-          } catch (_) {}
-          try {
-            context.read<ProfileCubit>().clearProfile();
-          } catch (_) {}
-          CacheTokenManger.userToken = null;
           Toast.showSuccessToast(
             msg: state.logoutModel.message!,
             context: context,
           );
-          LayoutCubit.pageIndex = 0;
-          context.pushNamedAndRemoveAll(Routes.loginView);
-        } else if (state is LogoutErrorState) {
-          Toast.showErrorToast(msg: state.error.toString(), context: context);
+        } else {
+          // Server logout failed (offline/timeout/5xx): the user is still
+          // logged out locally; the server may revoke the token on expiry.
+          Toast.showErrorToast(
+            msg: LocaleKeys.youLoggedOutPleaseLoginAgain.tr(),
+            context: context,
+          );
         }
+
+        LayoutCubit.pageIndex = 0;
+        context.pushNamedAndRemoveAll(Routes.loginView);
       },
       builder: (context, state) {
         var profileCubit = context.read<ProfileCubit>();
