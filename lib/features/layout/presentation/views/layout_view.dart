@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:by3ly/core/notifications/app_notifications.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
+import 'package:by3ly/features/addAdvertisements/presentation/views/add_new_ad_view.dart';
 import 'package:by3ly/features/chat/presentation/view_model/chat_unread_cubit.dart';
 import 'package:by3ly/features/chat/presentation/view_model/chat_states.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
@@ -27,6 +28,25 @@ class LayoutView extends StatefulWidget {
 class LayoutViewState extends State<LayoutView> {
   // Variable to track the time of the last back press
   DateTime? _lastPressed;
+
+  /// Bumped after an ad is published so the ads tab (if open) is rebuilt
+  /// and refetches "my ads".
+  int _adsTabVersion = 0;
+
+  Future<void> _openAddAd() async {
+    if (!await GuestGuard.requireLogin(context)) return;
+    if (!mounted) return;
+    final created = await Navigator.push(
+      context,
+      PageTransition(
+        type: PageTransitionType.fade,
+        child: const AddNewAdView(),
+      ),
+    );
+    if (created == true && mounted) {
+      setState(() => _adsTabVersion++);
+    }
+  }
 
   @override
   void initState() {
@@ -82,7 +102,26 @@ class LayoutViewState extends State<LayoutView> {
           canPop: false,
           onPopInvokedWithResult: (didPop, _) => _onPopInvoked(didPop),
           child: Scaffold(
-            body: layoutCubit.screens[LayoutCubit.pageIndex],
+            body: LayoutCubit.pageIndex == 3
+                ? KeyedSubtree(
+                    key: ValueKey('ads_$_adsTabVersion'),
+                    child: layoutCubit.screens[LayoutCubit.pageIndex],
+                  )
+                : layoutCubit.screens[LayoutCubit.pageIndex],
+            // Add-ad button floating just above the bar, over the search
+            // tab (the middle one) without covering it. Hidden while the
+            // keyboard is open so it doesn't sit over text fields.
+            floatingActionButtonLocation: const _LoweredCenterFloat(),
+            floatingActionButton: MediaQuery.viewInsetsOf(context).bottom > 0
+                ? null
+                : FloatingActionButton(
+                    heroTag: 'layout_add_ad',
+                    onPressed: _openAddAd,
+                    backgroundColor: AppColors.mainColor,
+                    shape: const CircleBorder(),
+                    tooltip: context.tr(LocaleKeys.addNewAd),
+                    child: const Icon(Icons.add, color: AppColors.whiteColor),
+                  ),
             bottomNavigationBar: FlashyTabBar(
               selectedIndex: LayoutCubit.pageIndex,
               backgroundColor: AppColors.surface,
@@ -170,5 +209,21 @@ class LayoutViewState extends State<LayoutView> {
       // Second press within 2 seconds: close the app
       SystemNavigator.pop(); // Close the app
     }
+  }
+}
+
+/// Same as [FloatingActionButtonLocation.centerFloat] but sits closer to
+/// the bottom bar ([_drop] px lower), still above the search tab icon.
+class _LoweredCenterFloat extends FloatingActionButtonLocation {
+  const _LoweredCenterFloat();
+
+  static const double _drop = 30;
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
+    final offset = FloatingActionButtonLocation.centerFloat.getOffset(
+      scaffoldGeometry,
+    );
+    return Offset(offset.dx, offset.dy + _drop);
   }
 }

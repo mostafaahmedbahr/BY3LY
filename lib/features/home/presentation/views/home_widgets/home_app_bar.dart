@@ -54,9 +54,12 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
 
-      title: Row(
-        children: [
-          Container(
+      // The actions (location pill + bell) can leave the title very little
+      // width on narrow phones / large font scale, so the title adapts:
+      // logo + name → logo only → logo scaled down. Never overflows.
+      title: LayoutBuilder(
+        builder: (context, constraints) {
+          final logo = Container(
             width: 34.w,
             height: 34.h,
             decoration: BoxDecoration(
@@ -69,22 +72,40 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
               width: 22.w,
               height: 22.h,
             ),
-          ),
-          Gap(12.w),
-          Flexible(
-            child: Text(
-              context.tr(LocaleKeys.appName),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColors.accent,
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
+          );
+          final maxWidth = constraints.maxWidth;
+
+          // Not even room for the logo → shrink it to fit.
+          if (maxWidth < 34.w) {
+            return Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FittedBox(fit: BoxFit.scaleDown, child: logo),
+            );
+          }
+
+          // Room for the logo but not a readable name → logo only.
+          if (maxWidth < 34.w + 12.w + 40.w) return logo;
+
+          return Row(
+            children: [
+              logo,
+              Gap(12.w),
+              Flexible(
+                child: Text(
+                  context.tr(LocaleKeys.appName),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.accent,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
 
       actions: [

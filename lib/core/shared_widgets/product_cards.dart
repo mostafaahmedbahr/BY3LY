@@ -1,14 +1,9 @@
-import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/shared_widgets/fav_heart_button.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_states.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import '../../main_importants.dart';
 
 // ---------------------------------------------------------------------------
 // Modern unified product identity used in EVERY place products appear.
@@ -203,115 +198,127 @@ class ProductRowCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.fromBorderSide(_cardBorder),
           boxShadow: _cardShadow,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // The image fills the card's full height (min 96) instead of
+        // leaving a gap under it when the details are taller. The details
+        // decide the height; the image is pinned beside them.
+        child: Stack(
           children: [
-            CustomNetWorkImage(
-              imageUrl: imageUrl,
-              raduis: 12,
-              fit: BoxFit.cover,
-              width: 104,
-              height: 116,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.text,
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 92 + 10),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 96),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.text,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  if (isUrgent || featured) ...[
-                    ProductBadges(
-                      isUrgent: isUrgent,
-                      featured: featured,
-                      elevated: false,
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                  locationRow(location),
-                  const SizedBox(height: 4),
-                  Text(
-                    [type, model]
-                        .where((e) => (e?.trim().isNotEmpty ?? false))
-                        .join('  •  '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          price ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.text,
-                          ),
+                    const SizedBox(height: 3),
+                    if (isUrgent || featured) ...[
+                      ProductBadges(
+                        isUrgent: isUrgent,
+                        featured: featured,
+                        elevated: false,
+                      ),
+                      const SizedBox(height: 3),
+                    ],
+                    locationRow(location),
+                    // Type/model line only takes space when it has text.
+                    if (_hasValue(type) || _hasValue(model)) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        [type, model]
+                            .where((e) => (e?.trim().isNotEmpty ?? false))
+                            .join('  •  '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      if (_hasValue(rating) && rating != '-')
-                        ratingChip(rating!),
-                      if (productId != null) ...[
-                        const SizedBox(width: 8),
-                        MinimalHeart(
-                          productId: productId,
-                          initialIsFavourite: initialIsFavourite,
-                          size: 34,
-                          iconSize: 19,
-                        ),
-                      ],
                     ],
-                  ),
-                  if (_hasValue(date) || (views ?? 0) > 0) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
-                        if (_hasValue(date))
-                          Expanded(
-                            child: Text(
-                              date!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: AppColors.textSecondary,
-                              ),
+                        Expanded(
+                          child: Text(
+                            price ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.text,
                             ),
                           ),
-                        if ((views ?? 0) > 0) ProductViewsLabel(views: views),
+                        ),
+                        if (_hasValue(rating) && rating != '-')
+                          ratingChip(rating!),
+                        if (productId != null) ...[
+                          const SizedBox(width: 8),
+                          MinimalHeart(
+                            productId: productId,
+                            initialIsFavourite: initialIsFavourite,
+                            size: 30,
+                            iconSize: 17,
+                          ),
+                        ],
                       ],
                     ),
+                    if (_hasValue(date) || (views ?? 0) > 0) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          if (_hasValue(date))
+                            Expanded(
+                              child: Text(
+                                date!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          if ((views ?? 0) > 0) ProductViewsLabel(views: views),
+                        ],
+                      ),
+                    ],
+                    if (bottomWidget != null) ...[
+                      const SizedBox(height: 4),
+                      bottomWidget!,
+                    ],
                   ],
-                  if (bottomWidget != null) ...[
-                    const SizedBox(height: 6),
-                    bottomWidget!,
-                  ],
-                ],
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: 92,
+              child: CustomNetWorkImage(
+                imageUrl: imageUrl,
+                raduis: 12,
+                fit: BoxFit.cover,
               ),
             ),
           ],
@@ -379,120 +386,141 @@ class ProductGridCard extends StatelessWidget {
           border: Border.fromBorderSide(_cardBorder),
           boxShadow: _cardShadow,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(16),
-                  ),
-                  child: CustomNetWorkImage(
-                    imageUrl: imageUrl,
-                    raduis: 0,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: imageHeight,
-                  ),
-                ),
-                if (productId != null)
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: MinimalHeart(
-                      productId: productId,
-                      initialIsFavourite: initialIsFavourite,
-                    ),
-                  ),
-                if (isUrgent || featured)
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    // Leave room for the heart so pills wrap instead of
-                    // sliding underneath it.
-                    right: productId != null ? 52 : 8,
-                    child: ProductBadges(
-                      isUrgent: isUrgent,
-                      featured: featured,
-                    ),
-                  ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Fixed title height (2 lines) so all cards stay equal,
-                  // no jitter / no extra space when title is short.
-                  SizedBox(
-                    height: 32,
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.3,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.text,
+        // Grid cells have a fixed height (mainAxisExtent 235). When the
+        // details (location + price + date, or large font scale) need more
+        // room, the image gives up height instead of the card overflowing.
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _shrinkableImage(
+                bounded: constraints.hasBoundedHeight,
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(8.0.r),
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(16),
+                          bottom: Radius.circular(16),
+                        ),
+                        child: CustomNetWorkImage(
+                          imageUrl: imageUrl,
+                          raduis: 0,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: imageHeight,
+                        ),
                       ),
                     ),
-                  ),
-                  // Location takes space ONLY when it exists.
-                  if (_hasValue(location)) ...[
-                    const SizedBox(height: 3),
-                    locationRow(location),
-                  ],
-                  const SizedBox(height: 4),
-                  if (_hasValue(price) || (_hasValue(rating) && rating != '-'))
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            price ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.text,
-                            ),
-                          ),
+                    if (productId != null)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: MinimalHeart(
+                          productId: productId,
+                          initialIsFavourite: initialIsFavourite,
                         ),
-                        if (_hasValue(rating) && rating != '-')
-                          ratingChip(rating!),
-                      ],
+                      ),
+                    if (isUrgent || featured)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        // Leave room for the heart so pills wrap instead of
+                        // sliding underneath it.
+                        right: productId != null ? 52 : 8,
+                        child: ProductBadges(
+                          isUrgent: isUrgent,
+                          featured: featured,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Fixed title height (2 lines) so all cards stay equal,
+                    // no jitter / no extra space when title is short.
+                    SizedBox(
+                      height: 32,
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.3,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.text,
+                        ),
+                      ),
                     ),
-                  if (_hasValue(date) || (views ?? 0) > 0) ...[
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        if (_hasValue(date))
+                    // Location takes space ONLY when it exists.
+                    if (_hasValue(location)) ...[
+                      const SizedBox(height: 3),
+                      locationRow(location),
+                    ],
+                    const SizedBox(height: 4),
+                    if (_hasValue(price) ||
+                        (_hasValue(rating) && rating != '-'))
+                      Row(
+                        children: [
                           Expanded(
                             child: Text(
-                              date!,
+                              price ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 10,
-                                color: AppColors.textSecondary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.text,
                               ),
                             ),
                           ),
-                        if ((views ?? 0) > 0) ProductViewsLabel(views: views),
-                      ],
-                    ),
+                          if (_hasValue(rating) && rating != '-')
+                            ratingChip(rating!),
+                        ],
+                      ),
+                    if (_hasValue(date) || (views ?? 0) > 0) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          if (_hasValue(date))
+                            Expanded(
+                              child: Text(
+                                date!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          if ((views ?? 0) > 0) ProductViewsLabel(views: views),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// Keeps the image at [imageHeight] when it fits; inside a fixed-height
+  /// cell it may shrink so the details below always fit. Unbounded parents
+  /// (no fixed height) get the image as-is, since Flexible needs a bound.
+  static Widget _shrinkableImage({
+    required bool bounded,
+    required Widget child,
+  }) => bounded ? Flexible(child: child) : child;
 }
