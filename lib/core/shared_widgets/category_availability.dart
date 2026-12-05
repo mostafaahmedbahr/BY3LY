@@ -69,7 +69,11 @@ class CategoryLockOverlay extends StatelessWidget {
         child: Container(
           color: Colors.black.withValues(alpha: 0.42),
           alignment: Alignment.center,
-          child: Icon(Icons.lock_rounded, color: Colors.white, size: iconSize),
+          child: Icon(
+            Icons.lock_outline_rounded,
+            color: Colors.white,
+            size: iconSize,
+          ),
         ),
       ),
     );
