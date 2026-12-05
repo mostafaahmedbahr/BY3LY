@@ -4,6 +4,8 @@ import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_states.dart';
 import 'package:by3ly/features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
+import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
+import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_states.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -88,6 +90,13 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
     super.initState();
     final cubit = AddNewAdCubit.get(context);
     final user = ProfileCubit.get(context).profileModel?.data?.user;
+    // Governorates load at app start; refetch only if that failed
+    // (e.g. no internet then) so the dropdowns never stay empty.
+    final locationCubit = ChooseLocationCubit.get(context);
+    if (locationCubit.allCitiesList.isEmpty &&
+        locationCubit.state is! GetAllCitiesAndCentersLoading) {
+      locationCubit.getAllCitiesAndCenters();
+    }
     final ad = widget.adToEdit;
     if (ad != null) {
       cubit.fillForEdit(

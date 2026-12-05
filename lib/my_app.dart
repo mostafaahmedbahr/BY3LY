@@ -75,8 +75,11 @@ class MyApp extends StatelessWidget {
           create: (context) => SearchCubit(getIt.get<SearchReposImpl>()),
         ),
         BlocProvider(
+          // Loaded once at startup: shared by add-ad and products filter.
+          lazy: false,
           create: (context) =>
-              ChooseLocationCubit(getIt.get<ChooseLocationReposImpl>()),
+              ChooseLocationCubit(getIt.get<ChooseLocationReposImpl>())
+                ..getAllCitiesAndCenters(),
         ),
         BlocProvider(create: (context) => LanguageCubit()),
         BlocProvider(
