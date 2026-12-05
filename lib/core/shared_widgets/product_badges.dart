@@ -117,7 +117,7 @@ class FeaturedBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProductBadge(
       label: LocaleKeys.distinguished.tr(),
-      icon: Icons.workspace_premium_rounded,
+      icon: Icons.auto_awesome_rounded,
       color: _background,
       foreground: _foreground,
       elevated: elevated,

@@ -425,7 +425,7 @@ class ProductGridCard extends StatelessWidget {
                       ),
                     if (isUrgent || featured)
                       Positioned(
-                        top: 8,
+                        top: 16,
                         left: 8,
                         // Leave room for the heart so pills wrap instead of
                         // sliding underneath it.
