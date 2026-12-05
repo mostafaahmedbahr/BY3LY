@@ -5,7 +5,6 @@ import 'package:flutter/cupertino.dart';
 
 import '../../../../../main_importants.dart';
 import '../../../../fav/presentation/views/fav_view.dart';
-import '../../../../statistics/presentation/views/statistics_view.dart';
 import '../../view_model/profile_cubit.dart';
 import '../../view_model/profile_states.dart';
 
