@@ -442,13 +442,14 @@ void main() {
       expect(find.text('01012345678'), findsOneWidget);
     });
 
-    testWidgets('quick actions row renders the four shortcuts', (tester) async {
+    testWidgets('quick actions row renders the three shortcuts', (tester) async {
       await tester.pumpWidget(await bodyWithProfile());
       await _settle(tester);
 
       expect(find.text('الدفع والرصيد'), findsOneWidget);
       expect(find.text('المفضلة'), findsOneWidget);
-      expect(find.text('إحصائيات'), findsOneWidget);
+      // Statistics is paused for now (hidden from the quick actions row).
+      expect(find.text('إحصائيات'), findsNothing);
       expect(find.text('المقارنة'), findsOneWidget);
     });
 
