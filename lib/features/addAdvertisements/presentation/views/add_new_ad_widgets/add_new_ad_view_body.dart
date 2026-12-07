@@ -645,11 +645,14 @@ class _BottomBar extends StatelessWidget {
               ? context.tr(LocaleKeys.editAd)
               : context.tr(LocaleKeys.publishAd))
         : context.tr(LocaleKeys.next);
+    // "Next" points toward the end of the reading direction: left in RTL,
+    // right in LTR. Must mirror the Back button (which points the opposite
+    // way), otherwise both arrows end up pointing in the same direction.
     final ctaIcon = isLastStep
         ? (isEditMode ? Icons.edit_rounded : Icons.rocket_launch_rounded)
         : (isRtl
-              ? Icons.arrow_forward_ios_rounded
-              : Icons.arrow_back_ios_new_rounded);
+              ? Icons.arrow_back_ios_new_rounded
+              : Icons.arrow_forward_ios_rounded);
     return Container(
       padding: EdgeInsets.fromLTRB(
         16,
