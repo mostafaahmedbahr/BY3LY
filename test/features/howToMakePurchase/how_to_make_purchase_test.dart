@@ -13,6 +13,49 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class FakeArticleHowToMakePurchaseRepo extends HowToMakePurchaseRepoImpl {
+  FakeArticleHowToMakePurchaseRepo() : super(null);
+
+  @override
+  Future<Either<Failure, HowToMakePurchaseModel>>
+  getHowToMakePurchaseData() async {
+    return Right(
+      HowToMakePurchaseModel.fromJson({
+        'status': true,
+        'message': 'ok',
+        'data': {
+          'id': 1,
+          'title': 'كيف تتم عملية الشراء؟',
+          'html': '''
+<article lang="ar" dir="rtl" style="padding:24px;background:#ffffff;color:#1e293b">
+  <header style="padding:24px;background:#eff6ff">
+    <h1 style="color:#1d4ed8">كيف تتم عملية الشراء؟</h1>
+    <p>مقدمة قصيرة عن الشراء.</p>
+  </header>
+  <section style="padding:20px;border:1px solid #e2e8f0">
+    <h2>١. اختر المنتج المناسب</h2>
+    <p>راجع الإعلان قبل الدفع.</p>
+    <ul><li>تأكد من حالة المنتج.</li></ul>
+  </section>
+  <aside style="padding:20px;background:#fffbeb">
+    <h2>قبل أن تؤكد الاتفاق</h2>
+    <p>حدّد طريقة الدفع.</p>
+  </aside>
+  <section style="padding:20px;background:#f0fdf4">
+    <h2>قائمة مراجعة سريعة</h2>
+    <ul><li>راجعت الإعلان.</li></ul>
+  </section>
+</article>
+''',
+          'language': 'ar',
+          'direction': 'rtl',
+          'updated_at': '2026-11-06 10:00:00',
+        },
+      }),
+    );
+  }
+}
+
 class FakeHowToMakePurchaseRepo extends HowToMakePurchaseRepoImpl {
   FakeHowToMakePurchaseRepo({this.succeed = true, this.message = 'ok'})
     : super(null);
@@ -151,6 +194,29 @@ void main() {
       expect(find.text('خطوة بخطوة'), findsOneWidget);
       expect(find.textContaining('تواصل مع الدعم'), findsOneWidget);
       expect(repo.calls, greaterThanOrEqualTo(1));
+    });
+
+    testWidgets('splits the article into themed cards without duplicating '
+        'the title', (tester) async {
+      final repo = FakeArticleHowToMakePurchaseRepo();
+      if (getIt.isRegistered<HowToMakePurchaseRepoImpl>()) {
+        await getIt.unregister<HowToMakePurchaseRepoImpl>();
+      }
+      getIt.registerSingleton<HowToMakePurchaseRepoImpl>(repo);
+
+      await tester.pumpWidget(_testApp());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      // The page title appears once in the app bar and once in the hero — the
+      // HTML's own duplicate <h1> has been removed.
+      expect(find.text('كيف تتم عملية الشراء؟'), findsNWidgets(2));
+      expect(find.text('مقدمة قصيرة عن الشراء.'), findsOneWidget);
+      expect(find.text('اختر المنتج المناسب'), findsOneWidget);
+      expect(find.text('١. اختر المنتج المناسب'), findsNothing);
+      expect(find.text('قبل أن تؤكد الاتفاق'), findsOneWidget);
+      expect(find.text('قائمة مراجعة سريعة'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
     });
 
     testWidgets('error payload shows the error widget with a retry', (
