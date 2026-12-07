@@ -508,4 +508,7 @@ abstract class LocaleKeys {
   static const ok = "ok";
   static const categoryUnavailableTitle = "categoryUnavailableTitle";
   static const categoryUnavailableMessage = "categoryUnavailableMessage";
+  static const forceUpdateTitle = "forceUpdateTitle";
+  static const forceUpdateMessage = "forceUpdateMessage";
+  static const updateNow = "updateNow";
 }

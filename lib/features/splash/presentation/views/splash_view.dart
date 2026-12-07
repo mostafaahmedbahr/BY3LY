@@ -1,6 +1,8 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
+import 'package:by3ly/core/app_services/remote_services/force_update_service.dart';
+import 'package:by3ly/features/forceUpdate/presentation/views/force_update_view.dart';
 import 'package:by3ly/features/layout/presentation/views/layout_view.dart';
 import 'package:by3ly/features/onBoarding/presentation/views/on_boarding_view.dart';
 import 'package:by3ly/core/app_services/local_services/cache_token.dart';
@@ -23,9 +25,13 @@ class _SplashViewState extends State<SplashView>
   late final Animation<Offset> _slide;
   late final Animation<double> _scale;
 
+  /// Started with the intro animation so the version check adds no delay.
+  late final Future<ForceUpdateResult> _updateCheck;
+
   @override
   void initState() {
     super.initState();
+    _updateCheck = ForceUpdateService.check();
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1600),
       vsync: this,
@@ -50,10 +56,12 @@ class _SplashViewState extends State<SplashView>
     );
   }
 
-  void _goNext() {
+  Future<void> _goNext() async {
+    final update = await _updateCheck;
     if (!mounted) return;
-    final Widget next =
-        (CacheTokenManger.userToken != null || GuestGuard.isGuest)
+    final Widget next = update.isRequired
+        ? ForceUpdateView(storeUrl: update.storeUrl)
+        : (CacheTokenManger.userToken != null || GuestGuard.isGuest)
         ? const LayoutView()
         : const OnBoardingView();
     Navigator.of(context).pushReplacement(

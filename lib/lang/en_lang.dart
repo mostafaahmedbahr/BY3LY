@@ -536,5 +536,9 @@ class EnLang {
     "ok": "OK",
     "categoryUnavailableTitle": "Available soon",
     "categoryUnavailableMessage": "This section will be available soon.",
+    "forceUpdateTitle": "Update required",
+    "forceUpdateMessage":
+        "A new version of BY3LY is available with important improvements. Please update the app to continue.",
+    "updateNow": "Update now",
   };
 }

@@ -523,5 +523,9 @@ class ArLang {
     "ok": "حسناً",
     "categoryUnavailableTitle": "قريباً",
     "categoryUnavailableMessage": "هذا القسم سوف يكون متاح قريباً",
+    "forceUpdateTitle": "تحديث مطلوب",
+    "forceUpdateMessage":
+        "يتوفر إصدار جديد من بيعلي يتضمن تحسينات مهمة. يرجى تحديث التطبيق للمتابعة.",
+    "updateNow": "تحديث الآن",
   };
 }
