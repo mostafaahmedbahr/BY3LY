@@ -41,6 +41,7 @@ class LayoutViewState extends State<LayoutView> {
       PageTransition(
         type: PageTransitionType.fade,
         child: const AddNewAdView(),
+
       ),
     );
     if (created == true && mounted) {
