@@ -39,7 +39,11 @@ class DurationTabs extends StatelessWidget {
             final selected = cubit.selectedDurationIndex == index;
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(right: index == 0 ? 0 : 8),
+                // Directional gap: on the left in LTR, on the right in RTL,
+                // so the tabs stay evenly spaced in both languages.
+                padding: EdgeInsetsDirectional.only(
+                  start: index == 0 ? 0 : 8,
+                ),
                 child: InkWell(
                   onTap: () => cubit.changeDuration(index),
                   borderRadius: BorderRadius.circular(14),
