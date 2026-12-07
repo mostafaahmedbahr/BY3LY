@@ -18,3 +18,4 @@ class RegisterView extends StatelessWidget {
     );
   }
 }
+
