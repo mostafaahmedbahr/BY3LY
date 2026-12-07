@@ -647,14 +647,14 @@ class _BottomBar extends StatelessWidget {
               ? context.tr(LocaleKeys.editAd)
               : context.tr(LocaleKeys.publishAd))
         : context.tr(LocaleKeys.next);
-    // "Next" points toward the end of the reading direction: left in RTL,
-    // right in LTR. Must mirror the Back button (which points the opposite
-    // way), otherwise both arrows end up pointing in the same direction.
+    // "Next" points toward the end of the reading direction. The chevron
+    // icons already mirror themselves in RTL (`matchTextDirection: true`),
+    // so we pass a single forward icon and let Flutter flip it — swapping
+    // the icon by locale as well would mirror it twice and put it on the
+    // wrong side of the label.
     final ctaIcon = isLastStep
         ? (isEditMode ? Icons.edit_rounded : Icons.rocket_launch_rounded)
-        : (isRtl
-              ? Icons.arrow_back_ios_new_rounded
-              : Icons.arrow_forward_ios_rounded);
+        : Icons.arrow_forward_ios_rounded;
     return Container(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -687,10 +687,8 @@ class _BottomBar extends StatelessWidget {
                 width: 116,
                 child: OutlinedButton.icon(
                   onPressed: submitting ? null : onBack,
-                  icon: Icon(
-                    isRtl
-                        ? Icons.arrow_forward_ios_rounded
-                        : Icons.arrow_back_ios_new_rounded,
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
                     size: 14,
                   ),
                   label: Text(context.tr(LocaleKeys.back)),
