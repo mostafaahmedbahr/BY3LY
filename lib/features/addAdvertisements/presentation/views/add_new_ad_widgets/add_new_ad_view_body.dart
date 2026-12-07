@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:by3ly/core/extensions/lang.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -673,47 +675,53 @@ class _BottomBar extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        children: [
-          if (showBack) ...[
-            SizedBox(
-              width: 116,
-              child: OutlinedButton.icon(
-                onPressed: submitting ? null : onBack,
-                icon: Icon(
-                  isRtl
-                      ? Icons.arrow_forward_ios_rounded
-                      : Icons.arrow_back_ios_new_rounded,
-                  size: 14,
-                ),
-                label: Text(context.tr(LocaleKeys.back)),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.text,
-                  side: BorderSide(
-                    color: AppColors.border.withValues(alpha: 0.9),
+      // Force the bar's direction from the same isRtl that picks the arrow
+      // icons, so the order (label/icon, back/next) and the arrow direction
+      // can never disagree.
+      child: Directionality(
+        textDirection: isRtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+        child: Row(
+          children: [
+            if (showBack) ...[
+              SizedBox(
+                width: 116,
+                child: OutlinedButton.icon(
+                  onPressed: submitting ? null : onBack,
+                  icon: Icon(
+                    isRtl
+                        ? Icons.arrow_forward_ios_rounded
+                        : Icons.arrow_back_ios_new_rounded,
+                    size: 14,
                   ),
-                  minimumSize: const Size(0, 54),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  label: Text(context.tr(LocaleKeys.back)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.text,
+                    side: BorderSide(
+                      color: AppColors.border.withValues(alpha: 0.9),
+                    ),
+                    minimumSize: const Size(0, 54),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: PremiumCtaButton(
+                submitting: submitting,
+                label: ctaLabel,
+                icon: ctaIcon,
+                onPressed: onNextOrSubmit,
+              ),
             ),
-            const SizedBox(width: 12),
           ],
-          Expanded(
-            child: PremiumCtaButton(
-              submitting: submitting,
-              label: ctaLabel,
-              icon: ctaIcon,
-              onPressed: onNextOrSubmit,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -34,8 +34,7 @@ class CompactSettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = tintColor ?? AppColors.mainColor;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
+    // final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -65,9 +64,7 @@ class CompactSettingsTile extends StatelessWidget {
                   trailing!
                 else
                   Icon(
-                    isRtl
-                        ? Icons.arrow_back_ios_rounded
-                        : Icons.arrow_forward_ios_rounded,
+                    Icons.arrow_forward_ios_rounded,
                     size: 14,
                     color: AppColors.textSecondary,
                   ),

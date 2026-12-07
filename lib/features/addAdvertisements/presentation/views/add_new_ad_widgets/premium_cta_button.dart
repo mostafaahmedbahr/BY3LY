@@ -63,6 +63,9 @@ class PremiumCtaButton extends StatelessWidget {
                       const _LightSweep(),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
+                        // Row follows the ambient Directionality: the label
+                        // sits at the start and the icon at the end, so in
+                        // LTR it reads "Next >" and in RTL "< التالي".
                         children: [
                           Text(
                             label,

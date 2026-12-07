@@ -136,7 +136,7 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
                     color: AppColors.textSecondary,
                   )
                 else
-                  _buildArrow(circle: true),
+                  _buildArrow(context, circle: true),
               ],
             ),
           ),
@@ -210,7 +210,9 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
                     )
                   else
                     Icon(
-                      Icons.arrow_forward_ios_rounded,
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.arrow_back_ios_rounded
+                          : Icons.arrow_forward_ios_rounded,
                       size: 15.sp,
                       color: isDark
                           ? AppColors.whiteColor.withValues(alpha: 0.7)
@@ -279,10 +281,13 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
 
   // ================= ARROW =================
 
-  Widget _buildArrow({bool circle = false}) {
+  Widget _buildArrow(BuildContext context, {bool circle = false}) {
+    final icon = Directionality.of(context) == TextDirection.rtl
+        ? Icons.arrow_back_ios_rounded
+        : Icons.arrow_forward_ios_rounded;
     if (!circle) {
       return Icon(
-        Icons.arrow_forward_ios_rounded,
+        icon,
         color: AppColors.mainColor,
         size: 16.sp,
       );
@@ -296,7 +301,7 @@ class ProfileViewBodyListItemWidget extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Icon(
-        Icons.arrow_forward_ios_rounded,
+        icon,
         color: AppColors.mainColor,
         size: 14.sp,
       ),
