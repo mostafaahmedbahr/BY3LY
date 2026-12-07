@@ -128,11 +128,13 @@ class ChangeLangSheet extends StatelessWidget {
       Navigator.pop(context);
       return;
     }
-    context.read<LanguageCubit>().changeLanguage(context, locale);
-    // Saved first, so the Dio interceptor now sends the new language.
-    // Re-run all initial fetches immediately.
+    // Persist the locale + clear language-scoped caches, then re-run all
+    // initial fetches once the new locale is active so the requests go out
+    // with the new Accept-Language header.
+    await context.read<LanguageCubit>().changeLanguage(context, locale);
+    if (!context.mounted) return;
     refreshAllData(context);
-    if (context.mounted) Navigator.pop(context);
+    Navigator.pop(context);
   }
 
   @override

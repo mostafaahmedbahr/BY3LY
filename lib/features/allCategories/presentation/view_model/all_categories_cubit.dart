@@ -26,6 +26,14 @@ class AllCategoriesCubit extends Cubit<AllCategoriesStates> {
   /// it instead of firing duplicate network calls.
   static Future<Either<Failure, AllCategoriesModel>>? _inFlight;
 
+  /// Drops the session-wide cache so the list is fetched again in the
+  /// currently selected language (category names come from the API and
+  /// are localized through the `Accept-Language` header).
+  static void clearCache() {
+    cachedModel = null;
+    _inFlight = null;
+  }
+
   Future<void> getAllCategories({bool forceRefresh = false}) async {
     if (!forceRefresh) {
       final cached = cachedModel ?? allCategoriesModel;

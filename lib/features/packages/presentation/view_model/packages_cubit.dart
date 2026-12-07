@@ -123,6 +123,12 @@ class PackagesCubit extends Cubit<PackagesStates> {
   /// once, later opens reuse it unless [forceRefresh] is true.
   static PaymentMethodsModel? cachedMethods;
 
+  /// Drops the cached payment methods so they are fetched again in the
+  /// currently selected language after a language change.
+  static void clearCache() {
+    cachedMethods = null;
+  }
+
   Future<void> getPaymentMethods({bool forceRefresh = false}) async {
     final cached = cachedMethods ?? paymentMethodsModel;
     if (!forceRefresh && cached != null) {

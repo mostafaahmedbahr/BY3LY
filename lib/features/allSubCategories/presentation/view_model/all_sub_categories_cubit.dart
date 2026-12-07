@@ -30,8 +30,9 @@ class AllSubCategoriesCubit extends Cubit<AllSubCategoriesStates> {
   /// Cached sub-categories for [categoryId], if already fetched.
   static AllSubCategoriesModel? cachedFor(int categoryId) => _cache[categoryId];
 
-  /// Test-only helper: resets the static cache between tests.
-  @visibleForTesting
+  /// Drops the session-wide cache so sub-categories are fetched again in
+  /// the currently selected language. Also resets the static cache between
+  /// tests.
   static void clearCache() {
     _cache.clear();
     _inFlight.clear();
