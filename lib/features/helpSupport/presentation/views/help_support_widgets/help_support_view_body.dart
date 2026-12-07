@@ -1,9 +1,9 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:by3ly/features/helpSupport/presentation/view-model/help_support_config.dart';
 import 'package:by3ly/features/helpSupport/presentation/view-model/help_support_cubit.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/views/help_support_chat_view.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,12 +26,10 @@ class HelpSupportViewBody extends StatelessWidget {
       // Clipboard is best-effort.
     }
     if (!context.mounted) return;
-    CherryToast.success(
-      title: Text(
-        context.tr(LocaleKeys.copiedToClipboard),
-        style: const TextStyle(color: AppColors.mainColor),
-      ),
-    ).show(context);
+    Toast.showSuccessToast(
+      context: context,
+      msg: context.tr(LocaleKeys.copiedToClipboard),
+    );
   }
 
   Future<void> _openChat(BuildContext context) async {

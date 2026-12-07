@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'dart:ui' as ui;
 
 import 'package:by3ly/core/extensions/lang.dart';
@@ -11,7 +12,6 @@ import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_loc
 import 'package:by3ly/features/packages/presentation/view_model/packages_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -213,14 +213,12 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
           if (!context.read<AddNewAdCubit>().isEditMode) {
             context.read<PackagesCubit>().getPackages();
           }
-          CherryToast.success(
-            title: Text(
-              (state.message?.trim().isNotEmpty ?? false)
-                  ? state.message!
-                  : context.tr(LocaleKeys.publishAd),
-              style: const TextStyle(color: AppColors.mainColor),
-            ),
-          ).show(context);
+          Toast.showSuccessToast(
+            context: context,
+            msg: (state.message?.trim().isNotEmpty ?? false)
+                ? state.message!
+                : context.tr(LocaleKeys.publishAd),
+          );
           if (_paymentSheetOpen) {
             // The payment sheet closes itself on success; wait until it is
             // gone before popping this page (see _openPaymentSheet).
@@ -687,10 +685,7 @@ class _BottomBar extends StatelessWidget {
                 width: 116,
                 child: OutlinedButton.icon(
                   onPressed: submitting ? null : onBack,
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    size: 14,
-                  ),
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 14),
                   label: Text(context.tr(LocaleKeys.back)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.text,

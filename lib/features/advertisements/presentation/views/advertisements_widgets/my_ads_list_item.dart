@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
@@ -11,7 +12,6 @@ import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:page_transition/page_transition.dart';
 
@@ -175,14 +175,12 @@ class MyAdsListItem extends StatelessWidget {
                 // appears once per visible card).
                 if (state is DeleteAdSuccessState &&
                     state.adId == adsProduct.id) {
-                  CherryToast.success(
-                    title: Text(
-                      (state.message?.trim().isNotEmpty ?? false)
-                          ? state.message!
-                          : context.tr(LocaleKeys.deleteAd),
-                      style: const TextStyle(color: AppColors.mainColor),
-                    ),
-                  ).show(context);
+                  Toast.showSuccessToast(
+                    context: context,
+                    msg: (state.message?.trim().isNotEmpty ?? false)
+                        ? state.message!
+                        : context.tr(LocaleKeys.deleteAd),
+                  );
                   // Reload so the page reflects the server state after the
                   // deletion (counts, statuses and remaining ads).
                   AdvertisementsCubit.get(context).fetchMyAds();
@@ -196,14 +194,12 @@ class MyAdsListItem extends StatelessWidget {
                   final fallback = context.tr(
                     state.isPaused ? LocaleKeys.pauseAd : LocaleKeys.resumeAd,
                   );
-                  CherryToast.success(
-                    title: Text(
-                      (state.message?.trim().isNotEmpty ?? false)
-                          ? state.message!
-                          : fallback,
-                      style: const TextStyle(color: AppColors.mainColor),
-                    ),
-                  ).show(context);
+                  Toast.showSuccessToast(
+                    context: context,
+                    msg: (state.message?.trim().isNotEmpty ?? false)
+                        ? state.message!
+                        : fallback,
+                  );
                 } else if (state is PauseResumeAdErrorState &&
                     state.adId == adsProduct.id) {
                   ScaffoldMessenger.of(

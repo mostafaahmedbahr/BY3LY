@@ -1,7 +1,7 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:by3ly/features/fav/data/models/fav_model.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_states.dart';
@@ -94,12 +94,7 @@ class _FavViewBodyState extends State<FavViewBody> {
                           false)
                       ? state.removeProductFromFavModel.message!
                       : context.tr(LocaleKeys.removedFromFav);
-                  CherryToast.success(
-                    title: Text(
-                      msg,
-                      style: const TextStyle(color: AppColors.mainColor),
-                    ),
-                  ).show(context);
+                  Toast.showSuccessToast(context: context, msg: msg);
                 } else if (state is RemoveProductFromFavError ||
                     state is FavToggleError) {
                   ScaffoldMessenger.of(context).showSnackBar(

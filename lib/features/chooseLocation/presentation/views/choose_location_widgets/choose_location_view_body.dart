@@ -1,10 +1,10 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/utils/app_nav/new_app_nav.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,22 +28,18 @@ class ChooseLocationViewBody extends StatelessWidget {
       listener: (context, state) {
         if (state is AddLocationCitiesAndCentersSuccess &&
             state.chooseLocationModel.status == false) {
-          CherryToast.success(
-            title: Text(
-              state.chooseLocationModel.message!,
-              style: const TextStyle(color: Colors.black),
-            ),
-          ).show(context);
+          Toast.showSuccessToast(
+            context: context,
+            msg: state.chooseLocationModel.message!,
+          );
           context.read<ProfileCubit>().getProfile();
           return;
         }
         if (state is AddLocationCitiesAndCentersSuccess) {
-          CherryToast.success(
-            title: Text(
-              state.chooseLocationModel.message!,
-              style: const TextStyle(color: Colors.black),
-            ),
-          ).show(context);
+          Toast.showSuccessToast(
+            context: context,
+            msg: state.chooseLocationModel.message!,
+          );
           NewAppNav.customNavigator(
             context: context,
             screen: const LayoutView(),
@@ -53,12 +49,7 @@ class ChooseLocationViewBody extends StatelessWidget {
           return;
         }
         if (state is AddLocationCitiesAndCentersError) {
-          CherryToast.error(
-            title: Text(
-              state.message,
-              style: const TextStyle(color: Colors.black),
-            ),
-          ).show(context);
+          Toast.showErrorToast(context: context, msg: state.message);
         }
       },
       builder: (context, state) {

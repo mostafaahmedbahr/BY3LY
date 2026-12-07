@@ -1,8 +1,8 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,20 +41,17 @@ class DeleteAccountButton extends StatelessWidget {
             Routes.loginView,
             (route) => false,
           );
-          CherryToast.success(
-            title: Text(
-              state.deleteAccountModel.message ??
-                  context.tr(LocaleKeys.deleteAccount),
-              style: const TextStyle(color: AppColors.mainColor),
-            ),
-          ).show(context);
+          Toast.showSuccessToast(
+            context: context,
+            msg:
+                state.deleteAccountModel.message ??
+                context.tr(LocaleKeys.deleteAccount),
+          );
         } else if (state is DeleteAccountError) {
-          CherryToast.error(
-            title: Text(
-              state.message ?? context.tr(LocaleKeys.deleteAccountFailed),
-              style: const TextStyle(color: AppColors.redColor),
-            ),
-          ).show(context);
+          Toast.showErrorToast(
+            context: context,
+            msg: state.message ?? context.tr(LocaleKeys.deleteAccountFailed),
+          );
         }
       },
       builder: (context, state) {

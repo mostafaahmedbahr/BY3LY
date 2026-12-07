@@ -93,19 +93,15 @@ class ChooseLocationButton extends StatelessWidget {
 
   void _showHint(BuildContext context, ChooseLocationCubit cubit) {
     if (cubit.selectedCity.isEmpty) {
-      CherryToast.info(
-        title: Text(
-          context.tr(LocaleKeys.selectGovernorate),
-          style: const TextStyle(color: Colors.black),
-        ),
-      ).show(context);
+      Toast.showInfoToast(
+        context: context,
+        msg: context.tr(LocaleKeys.selectGovernorate),
+      );
       return;
     }
-    CherryToast.info(
-      title: Text(
-        context.tr(LocaleKeys.chooseCenter),
-        style: const TextStyle(color: Colors.black),
-      ),
-    ).show(context);
+    Toast.showInfoToast(
+      context: context,
+      msg: context.tr(LocaleKeys.chooseCenter),
+    );
   }
 }

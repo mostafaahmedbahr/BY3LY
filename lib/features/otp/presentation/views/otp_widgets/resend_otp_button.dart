@@ -1,6 +1,6 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,21 +27,15 @@ class ResendOtpButton extends StatelessWidget {
     return BlocConsumer<OtpCubit, OtpStates>(
       listener: (context, state) {
         if (state is ResendOtpSuccessState) {
-          CherryToast.success(
-            toastDuration: const Duration(seconds: 8),
-            title: Text(
-              '${state.resendOtpModel.message} ${state.resendOtpModel.data?.code ?? ''}'
-                  .trim(),
-              style: const TextStyle(color: AppColors.mainColor),
-            ),
-          ).show(context);
+          Toast.showSuccessToast(
+            context: context,
+            msg:
+                '${state.resendOtpModel.message} ${state.resendOtpModel.data?.code ?? ''}'
+                    .trim(),
+            duration: const Duration(seconds: 8),
+          );
         } else if (state is ResendOtpErrorState) {
-          CherryToast.error(
-            title: Text(
-              state.error,
-              style: const TextStyle(color: AppColors.redColor),
-            ),
-          ).show(context);
+          Toast.showErrorToast(context: context, msg: state.error);
         }
       },
       builder: (context, state) {

@@ -79,9 +79,7 @@ class _FavHeartButtonState extends State<FavHeartButton> {
         : (isNowFavourite
               ? context.tr(LocaleKeys.addedToFav)
               : context.tr(LocaleKeys.removedFromFav));
-    CherryToast.success(
-      title: Text(msg, style: const TextStyle(color: AppColors.mainColor)),
-    ).show(context);
+    Toast.showSuccessToast(context: context, msg: msg);
   }
 
   @override

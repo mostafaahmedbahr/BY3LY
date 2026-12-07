@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/shared_widgets/full_screen_gallery.dart';
@@ -13,7 +14,6 @@ import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart
 import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_cubit.dart';
 import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_states.dart';
 import 'package:by3ly/lang/locale_keys.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -102,14 +102,12 @@ class _AdDetailsViewBodyState extends State<AdDetailsViewBody> {
     return BlocListener<AdvertisementsCubit, AdvertisementsStates>(
       listener: (context, state) {
         if (state is DeleteAdSuccessState) {
-          CherryToast.success(
-            title: Text(
-              (state.message?.trim().isNotEmpty ?? false)
-                  ? state.message!
-                  : context.tr(LocaleKeys.deleteAd),
-              style: TextStyle(color: AppColors.accent),
-            ),
-          ).show(context);
+          Toast.showSuccessToast(
+            context: context,
+            msg: (state.message?.trim().isNotEmpty ?? false)
+                ? state.message!
+                : context.tr(LocaleKeys.deleteAd),
+          );
           Navigator.pop(context, true);
         } else if (state is DeleteAdErrorState) {
           ScaffoldMessenger.of(
@@ -120,14 +118,12 @@ class _AdDetailsViewBodyState extends State<AdDetailsViewBody> {
           final fallback = context.tr(
             state.isPaused ? LocaleKeys.pauseAd : LocaleKeys.resumeAd,
           );
-          CherryToast.success(
-            title: Text(
-              (state.message?.trim().isNotEmpty ?? false)
-                  ? state.message!
-                  : fallback,
-              style: TextStyle(color: AppColors.accent),
-            ),
-          ).show(context);
+          Toast.showSuccessToast(
+            context: context,
+            msg: (state.message?.trim().isNotEmpty ?? false)
+                ? state.message!
+                : fallback,
+          );
           // The status changed (نشط ↔ غير نشط). Close with `true` so the
           // my-ads list refreshes and shows the new status from the server.
           widget.ad.isPaused = state.isPaused;

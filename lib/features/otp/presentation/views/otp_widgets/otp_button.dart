@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
@@ -6,7 +7,6 @@ import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
 import 'package:by3ly/core/shared_cubits/auth_cubit/auth_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
-import 'package:cherry_toast/cherry_toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,21 +46,11 @@ class OtpButton extends StatelessWidget {
           final msg = state.otpModel.message?.trim().isNotEmpty == true
               ? state.otpModel.message!
               : context.tr(LocaleKeys.loginSuccess);
-          CherryToast.success(
-            title: Text(
-              msg,
-              style: const TextStyle(color: AppColors.mainColor),
-            ),
-          ).show(context);
+          Toast.showSuccessToast(context: context, msg: msg);
           FocusScope.of(context).unfocus();
           context.pushNamedAndRemoveAll(Routes.chooseLocationView);
         } else if (state is VerifyOtpErrorState) {
-          CherryToast.error(
-            title: Text(
-              state.error,
-              style: const TextStyle(color: AppColors.redColor),
-            ),
-          ).show(context);
+          Toast.showErrorToast(context: context, msg: state.error);
         }
       },
       builder: (context, state) {
