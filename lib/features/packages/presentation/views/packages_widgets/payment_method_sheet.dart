@@ -109,7 +109,7 @@ class PaymentMethodSheet extends StatelessWidget {
                   icon: Icons.account_balance_wallet_outlined,
                   title: context.tr(LocaleKeys.wallet),
                   subtitle:
-                      '${context.tr(LocaleKeys.availableBalance)}: ${_formatBalance(balance)} ج.م',
+                      '${context.tr(LocaleKeys.availableBalance)}: ${_formatBalance(balance)} ${context.tr(LocaleKeys.currencyEgp)}',
                   trailing: paying
                       ? const SizedBox(
                           width: 24,

@@ -118,7 +118,7 @@ class WalletBalanceCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Text(
-                      'ج.م',
+                      context.tr(LocaleKeys.currencyEgp),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.85),
                         fontSize: 13,

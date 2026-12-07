@@ -163,6 +163,9 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
     final user = context.read<ProfileCubit>().profileModel?.data?.user;
     final balance = user?.walletBalance;
     final fee = _settings?.price ?? 0;
+    // Currency label follows the selected language ("ج.م" / "EGP").
+    final currencyLabel = context.tr(LocaleKeys.currencyEgp);
+    final feeLabel = '${_formatBalance(fee)} $currencyLabel';
     final walletCoversFee = (balance ?? 0) >= fee;
     return BlocListener<AddNewAdCubit, AddNewAdStates>(
       listener: (context, state) {
@@ -298,9 +301,9 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                     // Publishing fee + wallet balance (same info the
                     // website shows above its payment section).
                     PaymentFeeCard(
-                      feeLabel: _settings?.priceLabel ?? '0 ج.م',
+                      feeLabel: feeLabel,
                       balanceLabel:
-                          '${_formatBalance(balance)} ${_settings?.currencyLabel ?? 'ج.م'}',
+                          '${_formatBalance(balance)} $currencyLabel',
                     ),
                     const SizedBox(height: 16),
                     BlocBuilder<AddNewAdCubit, AddNewAdStates>(
