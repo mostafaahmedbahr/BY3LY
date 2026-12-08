@@ -20,4 +20,9 @@ class StorageKeys {
   static const String fcmToken = 'fcmToken';
   static const String fcmTokenSynced = 'fcmTokenSynced';
   static const String isDarkMode = 'isDarkMode';
+
+  /// Email of an account that has just registered and hasn't seen the
+  /// "you have free ads" welcome dialog yet. Cleared once it's shown, so the
+  /// dialog appears only once and only for new accounts.
+  static const String pendingFreeAdsWelcome = 'pendingFreeAdsWelcome';
 }

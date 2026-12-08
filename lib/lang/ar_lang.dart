@@ -529,5 +529,12 @@ class ArLang {
     "remainingAdsLabel": "متبقي لك {} إعلان",
     "noRemainingAds": "انتهت إعلاناتك المتاحة، سيتم طلب الدفع عند نشر إعلان جديد",
     "updateNow": "تحديث الآن",
+    "freeAdsWelcomeTitle": "مبروك! 🎉",
+    "freeAdsWelcomeSubtitle": "حسابك جاهز، وعندك هدية ترحيب",
+    "freeAdsWelcomeCountLabel": "إعلان مجاني",
+    "freeAdsWelcomeMessage": "انشر إعلاناتك دلوقتي من غير أي دفع",
+    "freeAdsValidUntil": "صالحة حتى {}",
+    "publishFirstAd": "انشر إعلانك الأول",
+    "later": "لاحقًا",
   };
 }

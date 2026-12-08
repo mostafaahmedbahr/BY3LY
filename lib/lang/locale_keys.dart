@@ -513,4 +513,11 @@ abstract class LocaleKeys {
   static const updateNow = "updateNow";
   static const remainingAdsLabel = "remainingAdsLabel";
   static const noRemainingAds = "noRemainingAds";
+  static const freeAdsWelcomeTitle = "freeAdsWelcomeTitle";
+  static const freeAdsWelcomeSubtitle = "freeAdsWelcomeSubtitle";
+  static const freeAdsWelcomeCountLabel = "freeAdsWelcomeCountLabel";
+  static const freeAdsWelcomeMessage = "freeAdsWelcomeMessage";
+  static const freeAdsValidUntil = "freeAdsValidUntil";
+  static const publishFirstAd = "publishFirstAd";
+  static const later = "later";
 }

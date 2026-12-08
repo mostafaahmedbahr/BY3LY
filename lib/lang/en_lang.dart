@@ -542,5 +542,12 @@ class EnLang {
     "remainingAdsLabel": "You have {} ads left",
     "noRemainingAds": "No ads left — publishing a new ad will require payment",
     "updateNow": "Update now",
+    "freeAdsWelcomeTitle": "Congratulations! 🎉",
+    "freeAdsWelcomeSubtitle": "Your account is ready, and there's a welcome gift for you",
+    "freeAdsWelcomeCountLabel": "free ads",
+    "freeAdsWelcomeMessage": "Publish your ads now without paying anything",
+    "freeAdsValidUntil": "Valid until {}",
+    "publishFirstAd": "Publish your first ad",
+    "later": "Later",
   };
 }

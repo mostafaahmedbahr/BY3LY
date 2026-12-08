@@ -1,6 +1,8 @@
+import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/features/register/presentation/view_model/register_cubit.dart';
@@ -41,6 +43,12 @@ class RegisterButtons extends StatelessWidget {
           // Close the keyboard BEFORE navigating so the focus manager
           // doesn't try to highlight widgets that are about to deactivate.
           FocusScope.of(context).unfocus();
+          // Mark this account as new so home shows the free-ads welcome
+          // dialog once, after OTP activation and the first profile load.
+          CacheHelper.saveData(
+            key: StorageKeys.pendingFreeAdsWelcome,
+            value: email.trim().toLowerCase(),
+          );
           context.pushNamed(Routes.otpView, arguments: email);
           context.read<RegisterCubit>().clearData();
         } else if (state is SignUpError) {
