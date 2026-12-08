@@ -87,6 +87,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
         "center_id": 1,
         "city_id": 1,
         "age": age,
+        "registration_source": "app",
       }),
     );
     return result.fold(
