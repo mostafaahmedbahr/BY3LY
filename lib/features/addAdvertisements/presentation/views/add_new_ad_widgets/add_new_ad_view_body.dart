@@ -204,9 +204,8 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
     return BlocConsumer<AddNewAdCubit, AddNewAdStates>(
       listener: (context, state) {
         if (state is AddNewAdSuccess) {
-          // A wallet-funded publish deducts the fee on the server. Refresh the
-          // shared profile so the wallet balance is never shown stale.
-          context.read<ProfileCubit>().getProfile();
+          // The profile (wallet balance + ads_limit) refreshes itself through
+          // AdsChanges, fired by the cubit on success.
           // A package-funded publish deducts one from `remaining_ads` on the
           // server — refetch the packages so the counter isn't shown stale.
           // Editing doesn't consume an ad (and has no PackagesCubit scope).
@@ -575,39 +574,20 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
       cubit.submit();
       return;
     }
-    // Publish straight away while the subscribed package still has ads
-    // (remaining_ads > 0) and ends_at hasn't arrived yet — the ad is then
-    // deducted from the package, never from the wallet / balance.
-    // Captured before the awaits so no BuildContext is used across them.
+    // Publish straight away while the profile's `ads_limit` > 0; otherwise
+    // open the payment step.
+    // Captured before the await so no BuildContext is used across it.
     final profileCubit = context.read<ProfileCubit>();
-    final packagesCubit = context.read<PackagesCubit>();
     setState(() => _checkingPackage = true);
 
-    // Refetch the packages before deciding: the list carries
-    // is_subscriped + remaining_ads + ends_at, so it must be fresh.
-    await packagesCubit.getPackages();
+    // Refetch the profile so ads_limit is fresh (it drops after every ad).
+    // On failure the last loaded profile is used.
+    try {
+      await profileCubit.getProfile();
+    } catch (_) {}
     if (!mounted) return;
-    bool covered = packagesCubit.hasActivePackageWithAds;
-    if (!covered) {
-      // The current subscription is the second gate (it can also cover
-      // publishing through free ads outside a listed package).
-      final coverage = await cubit.isPublishingCovered();
-      if (!mounted) return;
-      if (coverage != null) {
-        covered = coverage;
-      } else {
-        // Both checks failed (offline, etc.) → fall back to
-        // the profile package instead of demanding a
-        // payment the server may still not need.
-        try {
-          await profileCubit.getProfile();
-        } catch (_) {}
-        if (!mounted) return;
-        covered =
-            profileCubit.profileModel?.data?.user?.subscriptionPackage != null;
-      }
-    }
-    if (!mounted) return;
+    final covered =
+        profileCubit.profileModel?.data?.user?.canPublishFree ?? false;
     setState(() => _checkingPackage = false);
     if (covered) {
       cubit.submit();

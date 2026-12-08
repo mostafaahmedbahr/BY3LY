@@ -1,5 +1,8 @@
 import 'package:by3ly/core/extensions/log.dart';
+import 'dart:async';
 import 'dart:io';
+
+import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 
 import 'package:by3ly/core/app_services/local_services/secure_storage_service.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
@@ -16,7 +19,22 @@ import '../../../deleteAccount/data/models/delete_account_model.dart';
 import '../../data/models/logout_model.dart';
 
 class ProfileCubit extends Cubit<ProfileStates> {
-  ProfileCubit(this.profileRepos) : super(ProfileInitState());
+  ProfileCubit(this.profileRepos) : super(ProfileInitState()) {
+    // Publishing / deleting / pausing an ad changes `ads_limit` on the
+    // server → refresh the profile quietly so the remaining-ads count is
+    // always current.
+    _adsChangesSub = AdsChanges.stream.listen((_) {
+      if (profileModel != null) refreshProfileSilently();
+    });
+  }
+
+  late final StreamSubscription<void> _adsChangesSub;
+
+  @override
+  Future<void> close() {
+    _adsChangesSub.cancel();
+    return super.close();
+  }
 
   static ProfileCubit get(BuildContext context) =>
       BlocProvider.of<ProfileCubit>(context);
@@ -73,6 +91,18 @@ class ProfileCubit extends Cubit<ProfileStates> {
         emit(GetProfileDataSuccessState(data));
       },
     );
+  }
+
+  /// Same as [getProfile] but without the loading state, so screens that
+  /// already show the profile don't flash a loader. Failures keep the
+  /// last loaded profile.
+  Future<void> refreshProfileSilently() async {
+    final result = await profileRepos.getProfileData();
+    if (isClosed) return;
+    result.fold((_) {}, (data) {
+      profileModel = data;
+      emit(GetProfileDataSuccessState(data));
+    });
   }
 
   LogoutModel? logoutModel;

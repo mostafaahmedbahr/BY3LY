@@ -526,6 +526,8 @@ class ArLang {
     "forceUpdateTitle": "تحديث مطلوب",
     "forceUpdateMessage":
         "يتوفر إصدار جديد من بيعلي يتضمن تحسينات مهمة. يرجى تحديث التطبيق للمتابعة.",
+    "remainingAdsLabel": "متبقي لك {} إعلان",
+    "noRemainingAds": "انتهت إعلاناتك المتاحة، سيتم طلب الدفع عند نشر إعلان جديد",
     "updateNow": "تحديث الآن",
   };
 }

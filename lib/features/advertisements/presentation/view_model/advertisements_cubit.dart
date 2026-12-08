@@ -1,4 +1,5 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
+﻿import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -99,6 +100,7 @@ class AdvertisementsCubit extends Cubit<AdvertisementsStates> {
         if (data.status == true) {
           allMyAdsList.removeWhere((ad) => ad.id == adId);
           emit(DeleteAdSuccessState(adId, data.message));
+          AdsChanges.notify();
         } else {
           emit(
             DeleteAdErrorState(
@@ -165,6 +167,7 @@ class AdvertisementsCubit extends Cubit<AdvertisementsStates> {
         final isPaused = data.data?.isPaused ?? pause;
         _applyPauseState(adId: adId, isPaused: isPaused);
         emit(PauseResumeAdSuccessState(adId, isPaused, data.message));
+        AdsChanges.notify();
       },
     );
   }

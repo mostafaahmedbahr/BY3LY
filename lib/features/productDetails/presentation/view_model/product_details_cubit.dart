@@ -1,3 +1,4 @@
+import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/features/productDetails/data/models/add_product_to_compare_model.dart';
 import 'package:by3ly/features/productDetails/data/models/pause_resume_ad_model.dart'
@@ -142,6 +143,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsStates> {
             product.isPaused = isPaused;
           }
           emit(PauseResumeAdSuccessState(data));
+          AdsChanges.notify();
         } else {
           emit(PauseResumeAdErrorState(data.message ?? 'Something went wrong'));
         }

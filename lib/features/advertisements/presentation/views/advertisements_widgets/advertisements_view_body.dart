@@ -8,6 +8,7 @@ import 'add_bundle_button.dart';
 import 'ads_types.dart';
 import 'my_ads_list_item.dart';
 import 'my_ads_loading.dart';
+import 'remaining_ads_banner.dart';
 
 class AdvertisementsViewBody extends StatefulWidget {
   const AdvertisementsViewBody({super.key});
@@ -71,8 +72,10 @@ class _AdvertisementsViewBodyState extends State<AdvertisementsViewBody> {
               // Packages/bundles are hidden with the server payment flag.
               if (context.watch<ProfileCubit>().paymentsEnabled) ...[
                 const AddBundleButton(),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
               ],
+              const RemainingAdsBanner(),
+              const SizedBox(height: 16),
               CustomTextFormField(
                 controller: _searchController,
                 keyboardType: TextInputType.text,

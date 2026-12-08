@@ -539,6 +539,8 @@ class EnLang {
     "forceUpdateTitle": "Update required",
     "forceUpdateMessage":
         "A new version of BY3LY is available with important improvements. Please update the app to continue.",
+    "remainingAdsLabel": "You have {} ads left",
+    "noRemainingAds": "No ads left — publishing a new ad will require payment",
     "updateNow": "Update now",
   };
 }

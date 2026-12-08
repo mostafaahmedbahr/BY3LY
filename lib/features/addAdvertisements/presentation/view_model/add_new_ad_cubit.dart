@@ -1,4 +1,5 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
+﻿import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'dart:io';
 
 import 'package:by3ly/core/errors/failure.dart';
@@ -293,6 +294,7 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
       (data) {
         if (data.status == true) {
           emit(AddNewAdSuccess(data.message));
+          AdsChanges.notify();
         } else {
           emit(AddNewAdError(data.message ?? 'Something went wrong'));
         }
@@ -349,6 +351,7 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
       (data) {
         if (data.status == true) {
           emit(AddNewAdSuccess(data.message));
+          AdsChanges.notify();
         } else {
           emit(AddNewAdError(data.message ?? 'Something went wrong'));
         }

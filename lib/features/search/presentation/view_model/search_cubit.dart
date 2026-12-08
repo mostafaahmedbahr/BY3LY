@@ -1,4 +1,7 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
+﻿import 'dart:async';
+
+import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_widgets/products_filter.dart';
 import 'package:by3ly/features/search/presentation/view_model/search_states.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +11,21 @@ import '../../data/models/all_products_search_model.dart';
 import '../../data/repos/search_repos.dart';
 
 class SearchCubit extends Cubit<SearchStates> {
-  SearchCubit(this.searchRepos) : super(SearchInitState());
+  SearchCubit(this.searchRepos) : super(SearchInitState()) {
+    // An ad was deleted / paused / resumed / published → reload the
+    // search list so it never shows stale ads.
+    _adsChangesSub = AdsChanges.stream.listen((_) {
+      if (allProductsSearchModel != null) getAllProductsForSearch();
+    });
+  }
+
+  late final StreamSubscription<void> _adsChangesSub;
+
+  @override
+  Future<void> close() {
+    _adsChangesSub.cancel();
+    return super.close();
+  }
 
   static SearchCubit get(BuildContext context) =>
       BlocProvider.of<SearchCubit>(context);

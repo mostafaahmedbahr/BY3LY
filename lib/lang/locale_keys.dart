@@ -511,4 +511,6 @@ abstract class LocaleKeys {
   static const forceUpdateTitle = "forceUpdateTitle";
   static const forceUpdateMessage = "forceUpdateMessage";
   static const updateNow = "updateNow";
+  static const remainingAdsLabel = "remainingAdsLabel";
+  static const noRemainingAds = "noRemainingAds";
 }
