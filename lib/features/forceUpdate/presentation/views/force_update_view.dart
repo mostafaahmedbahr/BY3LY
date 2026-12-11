@@ -1,5 +1,4 @@
 import 'dart:io' show Platform;
-import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -12,23 +11,18 @@ import '../../../../main_importants.dart';
 /// the only action opens the store listing.
 ///
 /// Layout: brand gradient hero (logo + pulsing update badge) on top, a
-/// rounded sheet below with the message, version chips and the store button.
+/// rounded sheet below with the message, the backend message and the store button.
 class ForceUpdateView extends StatefulWidget {
   const ForceUpdateView({
     super.key,
     this.storeUrl,
     this.message,
-    this.currentVersion,
-    this.requiredVersion,
   });
 
   final String? storeUrl;
 
-  /// Backend `update_message`; falls back to the localized default text.
+  /// Backend `update_message`, shown under the localized default text.
   final String? message;
-
-  final String? currentVersion;
-  final String? requiredVersion;
 
   @override
   State<ForceUpdateView> createState() => _ForceUpdateViewState();
@@ -195,8 +189,7 @@ class _ForceUpdateViewState extends State<ForceUpdateView>
                           _reveal(
                             begin: 0.32,
                             child: Text(
-                              widget.message ??
-                                  LocaleKeys.forceUpdateMessage.tr(),
+                              LocaleKeys.forceUpdateMessage.tr(),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 14.5.sp,
@@ -205,14 +198,11 @@ class _ForceUpdateViewState extends State<ForceUpdateView>
                               ),
                             ),
                           ),
-                          if (widget.requiredVersion != null) ...[
-                            Gap(22.h),
+                          if (widget.message != null) ...[
+                            Gap(18.h),
                             _reveal(
                               begin: 0.4,
-                              child: _VersionRow(
-                                current: widget.currentVersion,
-                                required: widget.requiredVersion!,
-                              ),
+                              child: _ApiMessage(text: widget.message!),
                             ),
                           ],
                           const Spacer(),
@@ -326,64 +316,30 @@ class _UpdateBadge extends StatelessWidget {
   }
 }
 
-/// `1.1.1  →  2.0.0` — the installed version faded, the new one highlighted.
-class _VersionRow extends StatelessWidget {
-  const _VersionRow({required this.current, required this.required});
+/// Backend `update_message`, shown under the default text in a soft card.
+class _ApiMessage extends StatelessWidget {
+  const _ApiMessage({required this.text});
 
-  final String? current;
-  final String required;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: ui.TextDirection.ltr,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(color: context.appBorder.withValues(alpha: 0.5)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (current != null) ...[
-              _chip(context, 'v$current', highlighted: false),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                child: Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 18.r,
-                  color: context.appTextSecondary,
-                ),
-              ),
-            ],
-            _chip(context, 'v$required', highlighted: true),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chip(BuildContext context, String text, {required bool highlighted}) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12.r),
-        gradient: highlighted
-            ? const LinearGradient(
-                colors: [AppColors.mainColor, AppColors.secondColor],
-              )
-            : null,
+        color: AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: context.appBorder.withValues(alpha: 0.5)),
       ),
       child: Text(
         text,
+        textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 14.sp,
-          fontWeight: highlighted ? FontWeight.w800 : FontWeight.w500,
-          color: highlighted ? Colors.white : context.appTextSecondary,
-          decoration: highlighted ? null : TextDecoration.lineThrough,
-          decorationColor: context.appTextSecondary,
+          height: 1.6,
+          fontWeight: FontWeight.w600,
+          color: context.appText,
         ),
       ),
     );

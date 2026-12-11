@@ -63,8 +63,6 @@ class _SplashViewState extends State<SplashView>
         ? ForceUpdateView(
             storeUrl: update.storeUrl,
             message: update.message,
-            currentVersion: update.currentVersion,
-            requiredVersion: update.requiredVersion,
           )
         : (CacheTokenManger.userToken != null || GuestGuard.isGuest)
         ? const LayoutView()
