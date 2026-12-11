@@ -74,6 +74,8 @@ class LayoutViewState extends State<LayoutView> {
 
     final freeAds = user.adsLimit ?? 0;
     if (freeAds <= 0 || !mounted) return;
+    // Ad quotas belong to the payment side: hidden while payments are off.
+    if (!context.read<ProfileCubit>().paymentsEnabled) return;
 
     final expiresAt = DateTime.tryParse(user.monthlyFreeAds?.expiresAt ?? '');
     final publishNow = await FreeAdsWelcomeDialog.show(

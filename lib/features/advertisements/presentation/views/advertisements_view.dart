@@ -4,6 +4,7 @@ import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:by3ly/features/advertisements/data/repos/advertisements_repos_imple.dart';
 import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_cubit.dart';
+import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,7 +26,11 @@ class AdvertisementsView extends StatelessWidget {
             shadowColor: AppColors.mainColor,
             surfaceTintColor: AppColors.mainColor,
             title: Text(
-              context.tr(LocaleKeys.adsAndPackages),
+              context.tr(
+                context.watch<ProfileCubit>().paymentsEnabled
+                    ? LocaleKeys.adsAndPackages
+                    : LocaleKeys.ads,
+              ),
               style: TextStyle(
                 color: AppColors.mainColor,
                 fontWeight: FontWeight.bold,

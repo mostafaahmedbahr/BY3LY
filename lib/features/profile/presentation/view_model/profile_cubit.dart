@@ -1,3 +1,4 @@
+import 'package:by3ly/core/app_services/remote_services/force_update_service.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'dart:async';
 import 'dart:io';
@@ -68,9 +69,12 @@ class ProfileCubit extends Cubit<ProfileStates> {
   ProfileModel? profileModel;
 
   /// Server-controlled payment switch, shared by all payment entry points.
+  /// Off when the backend platform version differs from the installed one
+  /// ([AppVersionGate]) or the profile's `payment_available` is false.
   /// Defaults to true while the profile is not loaded yet / field is absent.
   bool get paymentsEnabled =>
-      profileModel?.data?.user?.isPaymentAvailable ?? true;
+      AppVersionGate.paymentsAllowed &&
+      (profileModel?.data?.user?.isPaymentAvailable ?? true);
 
   /// Clear cached profile (call on logout / before fresh login).
   void clearProfile() {

@@ -62,8 +62,7 @@ class AppInitializer {
       // Refresh certificate pin anchors over the already-pinned connection.
       // Failures (offline / backend not deployed yet) are safely ignored.
       // ignore: unawaited_futures
-      getIt<ApiService>().refreshCertificatePins();
-    });
+      getIt<ApiService>().refreshCertificatePins();    });
 
     // 🔹 Bloc Observer
     Bloc.observer = SimpleBlocObserver();

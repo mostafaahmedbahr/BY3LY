@@ -6,6 +6,9 @@ class EndPoints {
   /// GET: certificate pin manifest used for remote anchor rotation.
   /// Contract: docs/certificate_pinning.md
   static const certificatePins = "security/pins";
+
+  /// GET: latest app version + store links (startup check).
+  static const appVersion = "app-version";
   static const viewAllCategories = "viewAllCategories";
   static const register = "register";
   static const home = "home";

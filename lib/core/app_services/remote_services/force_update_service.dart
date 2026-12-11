@@ -1,103 +1,143 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'app_version_service.dart';
+
 /// Result of the startup version check.
 class ForceUpdateResult {
-  const ForceUpdateResult({required this.isRequired, this.storeUrl});
+  const ForceUpdateResult({
+    required this.isRequired,
+    this.storeUrl,
+    this.message,
+    this.currentVersion,
+    this.requiredVersion,
+  });
 
   /// No update needed (or the check could not run): continue normally.
   static const none = ForceUpdateResult(isRequired: false);
 
   final bool isRequired;
   final String? storeUrl;
+
+  /// Optional text from the backend (`update_message`); empty = default text.
+  final String? message;
+
+  /// Installed `x.y.z` and the version the backend asks for.
+  final String? currentVersion;
+  final String? requiredVersion;
 }
 
-/// Blocks outdated builds using Firebase Remote Config.
+/// Version-driven switches read across the app.
+class AppVersionGate {
+  const AppVersionGate._();
+
+  /// False when the backend `android` / `ios` version is not equal to the
+  /// installed version: every payment entry point (packages, wallet, balance,
+  /// paid ads) is hidden and the rest of the app works normally.
+  /// Set by [ForceUpdateService.check] during splash; true until then and
+  /// when the check fails.
+  static bool paymentsAllowed = true;
+}
+
+/// Startup check against the backend `app-version` endpoint.
 ///
-/// Remote Config keys (all strings, set from the Firebase console):
-/// * `min_version_android` / `min_version_ios`: lowest allowed version, e.g.
-///   `1.0.3` or `1.0.3+5` (build number optional). Empty = no force update.
-/// * `android_store_url` / `ios_store_url`: optional store links that
-///   override the defaults below.
+/// * Force update: if the installed version (`x.y.z`, build number ignored)
+///   is not equal to `data.version`, the update screen is shown and sends the
+///   user to Google Play or the App Store.
+/// * Payments: sets [AppVersionGate.paymentsAllowed] from `data.android` /
+///   `data.ios` for the current platform.
 ///
 /// Fails open: any error, timeout or missing value lets the app continue, so
-/// users are never locked out because of network or config problems.
+/// users are never locked out because of network or backend problems.
 class ForceUpdateService {
   const ForceUpdateService._();
 
-  static const String _androidPackage = 'com.zerobugs.by3ly';
+  static const String _appId = 'com.zerobugs.by3ly';
 
-  static const String defaultAndroidStoreUrl =
-      'https://play.google.com/store/apps/details?id=$_androidPackage';
+  static const String androidStoreUrl =
+      'https://play.google.com/store/apps/details?id=$_appId';
 
-  // TODO: put the real App Store id here (or set `ios_store_url` in
-  // Remote Config), e.g. https://apps.apple.com/app/id1234567890
-  static const String defaultIosStoreUrl = '';
+  /// Set this once the app is live, e.g. https://apps.apple.com/app/id1234567890
+  /// While empty, the link is looked up from the bundle id at runtime.
+  static const String iosStoreUrl = '';
 
   static Future<ForceUpdateResult> check({
-    Duration timeout = const Duration(seconds: 4),
+    Duration timeout = const Duration(seconds: 6),
   }) async {
     if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) {
       return ForceUpdateResult.none;
     }
     try {
       return await _check().timeout(timeout);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('🔴 [ForceUpdate] check skipped: $e');
       return ForceUpdateResult.none;
     }
   }
 
   static Future<ForceUpdateResult> _check() async {
-    final remoteConfig = FirebaseRemoteConfig.instance;
-    await remoteConfig.setConfigSettings(
-      RemoteConfigSettings(
-        fetchTimeout: const Duration(seconds: 4),
-        // Short interval so a raised minimum reaches users quickly.
-        minimumFetchInterval: kDebugMode
-            ? Duration.zero
-            : const Duration(minutes: 15),
-      ),
-    );
-    await remoteConfig.setDefaults(const {
-      'min_version_android': '',
-      'min_version_ios': '',
-      'android_store_url': '',
-      'ios_store_url': '',
-    });
-
-    try {
-      await remoteConfig.fetchAndActivate();
-    } catch (_) {
-      // Offline: fall back to the last activated (cached) values.
-    }
+    final model = await AppVersionService.fetch();
+    if (model == null || !model.status) return ForceUpdateResult.none;
 
     final isAndroid = Platform.isAndroid;
-    final minVersion = remoteConfig
-        .getString(isAndroid ? 'min_version_android' : 'min_version_ios')
-        .trim();
-    if (minVersion.isEmpty) return ForceUpdateResult.none;
-
     final info = await PackageInfo.fromPlatform();
-    final current = '${info.version}+${info.buildNumber}';
-    if (compareVersions(current, minVersion) >= 0) {
-      return ForceUpdateResult.none;
-    }
+    final current = info.version; // x.y.z without the build number
 
-    final remoteUrl = remoteConfig
-        .getString(isAndroid ? 'android_store_url' : 'ios_store_url')
-        .trim();
-    final storeUrl = remoteUrl.isNotEmpty
-        ? remoteUrl
-        : (isAndroid ? defaultAndroidStoreUrl : defaultIosStoreUrl);
+    // Payments: shown only when the platform version equals the installed one.
+    final platformVersion =
+        (isAndroid ? model.data.android : model.data.ios).trim();
+    AppVersionGate.paymentsAllowed =
+        platformVersion.isEmpty || compareVersions(current, platformVersion) == 0;
+    debugPrint(
+      '🟢 [Payments] installed: $current | '
+      '${isAndroid ? 'android' : 'ios'}: $platformVersion | '
+      'enabled: ${AppVersionGate.paymentsAllowed}',
+    );
 
+    // Force update: driven by `data.version` only.
+    final required = model.data.version.trim();
+    if (required.isEmpty) return ForceUpdateResult.none;
+
+    // Any version different from the backend one (older or newer) is blocked.
+    final needsUpdate = compareVersions(current, required) != 0;
+    debugPrint(
+      '🟢 [ForceUpdate] installed: $current | required: $required | '
+      'update: $needsUpdate',
+    );
+    if (!needsUpdate) return ForceUpdateResult.none;
+
+    final storeUrl = isAndroid ? androidStoreUrl : await _iosStoreUrl();
+    final message = model.data.updateMessage.trim();
     return ForceUpdateResult(
       isRequired: true,
-      storeUrl: storeUrl.isEmpty ? null : storeUrl,
+      storeUrl: storeUrl,
+      message: message.isEmpty ? null : message,
+      currentVersion: current,
+      requiredVersion: required,
     );
+  }
+
+  static Future<String?> _iosStoreUrl() async {
+    if (iosStoreUrl.isNotEmpty) return iosStoreUrl;
+    try {
+      final res = await Dio().get<dynamic>(
+        'https://itunes.apple.com/lookup',
+        queryParameters: {'bundleId': _appId},
+      );
+      final data = res.data is String
+          ? null
+          : Map<String, dynamic>.from(res.data as Map);
+      final results = data?['results'] as List?;
+      if (results != null && results.isNotEmpty) {
+        final url = (results.first as Map)['trackViewUrl'] as String?;
+        if (url != null && url.isNotEmpty) return url;
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// Compares `x.y.z[+build]` strings. Returns <0, 0 or >0.

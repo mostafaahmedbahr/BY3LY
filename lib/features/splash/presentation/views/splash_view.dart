@@ -60,7 +60,12 @@ class _SplashViewState extends State<SplashView>
     final update = await _updateCheck;
     if (!mounted) return;
     final Widget next = update.isRequired
-        ? ForceUpdateView(storeUrl: update.storeUrl)
+        ? ForceUpdateView(
+            storeUrl: update.storeUrl,
+            message: update.message,
+            currentVersion: update.currentVersion,
+            requiredVersion: update.requiredVersion,
+          )
         : (CacheTokenManger.userToken != null || GuestGuard.isGuest)
         ? const LayoutView()
         : const OnBoardingView();
