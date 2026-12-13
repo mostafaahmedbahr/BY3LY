@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:page_transition/page_transition.dart';
 
 import 'help_support_list_item_widget.dart';
+import 'social_links_widget.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/view_model/support_unread_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -95,6 +96,7 @@ class HelpSupportViewBody extends StatelessWidget {
             title: context.tr(LocaleKeys.callUs),
             subTitle: HelpSupportConfig.phone,
           ),
+          const SocialLinksWidget(),
           // HelpSupportListItemWidget(
           //   icon: Icons.flag_rounded,
           //   iconColor: AppColors.redColor,

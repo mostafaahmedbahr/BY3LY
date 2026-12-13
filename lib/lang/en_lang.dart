@@ -450,6 +450,8 @@ class EnLang {
     "howIsTheSaleProcessAnswer":
         "Publish your ad with the right price and photos. Listings are reviewed by By3ly moderation before they go live.\n\nOnce your ad is live, interested buyers will reach out via chat or phone call.\n\nAfter you receive the money, send the receipt to the buyer to confirm the payment.",
     "copiedToClipboard": "Copied to clipboard",
+    "followUs": "Follow us on",
+    "couldNotOpenLink": "Couldn't open the link",
     "howToPurchase": "How to buy",
     "contactSupport": "Contact support",
     "lastUpdated": "Last updated",

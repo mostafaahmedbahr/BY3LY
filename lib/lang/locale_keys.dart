@@ -426,6 +426,8 @@ abstract class LocaleKeys {
   static const howBuyOperationDoneAnswer = "howBuyOperationDoneAnswer";
   static const howIsTheSaleProcessAnswer = "howIsTheSaleProcessAnswer";
   static const copiedToClipboard = "copiedToClipboard";
+  static const followUs = "followUs";
+  static const couldNotOpenLink = "couldNotOpenLink";
   static const howToPurchase = "howToPurchase";
   static const contactSupport = "contactSupport";
   static const lastUpdated = "lastUpdated";
