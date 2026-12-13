@@ -8,4 +8,7 @@ abstract class LoginRepo {
     required String password,
     required String deviceToken,
   });
+
+  /// Sends a password reset email. Right = server message.
+  Future<Either<Failure, String>> resetPassword({required String email});
 }

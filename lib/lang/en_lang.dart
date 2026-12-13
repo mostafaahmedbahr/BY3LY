@@ -552,5 +552,10 @@ class EnLang {
     "freeAdsValidUntil": "Valid until {}",
     "publishFirstAd": "Publish your first ad",
     "later": "Later",
+    "forgotPassword": "Forgot password?",
+    "resetPasswordMsg":
+        "Enter your account email and we'll send you a link to reset your password",
+    "resetPasswordEmailSent": "Password reset instructions were sent to your email",
+    "resetPasswordFailed": "Couldn't send the reset email, please try again",
   };
 }

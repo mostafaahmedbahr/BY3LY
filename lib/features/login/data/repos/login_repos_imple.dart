@@ -35,4 +35,22 @@ class LoginRepoImpl implements LoginRepo {
       return left(handleError(e));
     }
   }
+
+  @override
+  Future<Either<Failure, String>> resetPassword({required String email}) async {
+    try {
+      final response = await apiService!.postData(
+        endPoint: EndPoints.resetPassword,
+        data: json.encode({"email": email}),
+      );
+      final body = response.data;
+      final message = body is Map ? body['message']?.toString() ?? '' : '';
+      if (body is Map && body['status'] == false) {
+        return left(ServerFailure(message));
+      }
+      return right(message);
+    } catch (e) {
+      return left(handleError(e));
+    }
+  }
 }

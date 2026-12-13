@@ -100,6 +100,28 @@ class LoginCubit extends Cubit<LoginStates> {
     });
   }
 
+  Future<void> resetPassword({required String email}) async {
+    if (state is ResetPasswordLoadingState) return;
+    emit(ResetPasswordLoadingState());
+    final result = await loginRepo.resetPassword(email: email.trim());
+    result.fold(
+      (failure) => emit(
+        ResetPasswordErrorState(
+          failure.errMessage.trim().isEmpty
+              ? LocaleKeys.resetPasswordFailed.tr()
+              : failure.errMessage,
+        ),
+      ),
+      (message) => emit(
+        ResetPasswordSuccessState(
+          message.trim().isEmpty
+              ? LocaleKeys.resetPasswordEmailSent.tr()
+              : message,
+        ),
+      ),
+    );
+  }
+
   /// Server rejected the sign in without a message — use the localized
   /// fallback string from the caller's locale if available.
   String trFallback() => LocaleKeys.loginFailed.tr();

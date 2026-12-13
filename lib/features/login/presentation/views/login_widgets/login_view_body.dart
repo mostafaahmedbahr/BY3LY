@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 
+import 'forgot_password_dialog.dart';
 import 'login_buttons_widget.dart';
 import 'login_message_text_widget.dart';
 import 'login_terms_widget.dart';
@@ -32,7 +33,9 @@ class LoginViewBody extends StatelessWidget {
               children: [
                 const LoginMessageTextWidget(),
                 const LoginTextFormFieldWidget(),
-                Gap(28.h),
+                Gap(6.h),
+                const ForgotPasswordButton(),
+                Gap(18.h),
                 LoginButtonsWidget(formKey: formKey),
                 Gap(10.h),
                 const LoginTermsWidget(),

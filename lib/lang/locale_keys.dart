@@ -523,4 +523,8 @@ abstract class LocaleKeys {
   static const freeAdsValidUntil = "freeAdsValidUntil";
   static const publishFirstAd = "publishFirstAd";
   static const later = "later";
+  static const forgotPassword = "forgotPassword";
+  static const resetPasswordMsg = "resetPasswordMsg";
+  static const resetPasswordEmailSent = "resetPasswordEmailSent";
+  static const resetPasswordFailed = "resetPasswordFailed";
 }

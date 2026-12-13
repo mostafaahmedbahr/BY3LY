@@ -43,3 +43,24 @@ class ChangePasswordVisibleState extends LoginStates {
   @override
   String toString() => 'ChangePasswordVisibleState';
 }
+
+class ResetPasswordLoadingState extends LoginStates {
+  @override
+  String toString() => 'ResetPasswordLoadingState';
+}
+
+class ResetPasswordSuccessState extends LoginStates {
+  ResetPasswordSuccessState(this.message);
+  final String message;
+
+  @override
+  String toString() => 'ResetPasswordSuccessState';
+}
+
+class ResetPasswordErrorState extends LoginStates {
+  ResetPasswordErrorState(this.error);
+  final String error;
+
+  @override
+  String toString() => 'ResetPasswordErrorState(error: $error)';
+}

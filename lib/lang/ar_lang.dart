@@ -539,5 +539,10 @@ class ArLang {
     "freeAdsValidUntil": "صالحة حتى {}",
     "publishFirstAd": "انشر إعلانك الأول",
     "later": "لاحقًا",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "resetPasswordMsg":
+        "اكتب الإيميل المسجل بيه وهنبعتلك رابط لإعادة تعيين كلمة المرور",
+    "resetPasswordEmailSent": "تم إرسال تعليمات إعادة تعيين كلمة المرور على إيميلك",
+    "resetPasswordFailed": "تعذر إرسال إيميل إعادة التعيين، حاول مرة أخرى",
   };
 }
