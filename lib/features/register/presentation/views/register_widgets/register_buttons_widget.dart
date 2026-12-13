@@ -49,6 +49,11 @@ class RegisterButtons extends StatelessWidget {
             key: StorageKeys.pendingFreeAdsWelcome,
             value: email.trim().toLowerCase(),
           );
+          // Remember the email so a later login of this not-yet-activated
+          // account can still open the OTP screen for it.
+          if (email.trim().isNotEmpty) {
+            CacheHelper.saveData(key: StorageKeys.email, value: email.trim());
+          }
           context.pushNamed(Routes.otpView, arguments: email);
           context.read<RegisterCubit>().clearData();
         } else if (state is SignUpError) {
@@ -100,7 +105,7 @@ class RegisterButtons extends StatelessWidget {
                               name: registerCubit.nameCon.text,
                               password: registerCubit.passCon.text,
                               email: registerCubit.emailCon.text,
-                              age: registerCubit.ageCon.text,
+                              age: registerCubit.age.toString(),
                               phoneNumber: registerCubit.mobileCon.text,
                               image: registerCubit.profileImage,
                             );

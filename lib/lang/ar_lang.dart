@@ -12,6 +12,9 @@ class ArLang {
     "ageTooYoung": "يجب ألا يقل العمر عن 18 سنة",
     "ageTooOld": "العمر غير صحيح",
     "age": "العمر",
+    "birthDate": "تاريخ الميلاد",
+    "birthDateRequired": "تاريخ الميلاد مطلوب",
+    "yearsOld": "{} سنة",
 
     "writeYourPhoneNumberHere": "اكتب رقم الهاتف هنا",
     "uploadImages": "قم بتحميل ما يصل الي 10 صوره",

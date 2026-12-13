@@ -55,7 +55,7 @@ class AppRouter {
       case Routes.layoutView:
         return MaterialPageRoute(builder: (context) => const LayoutView());
       case Routes.otpView:
-        final String email = arguments as String;
+        final String email = (arguments as String?) ?? '';
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => OtpCubit(getIt.get<OtpReposImpl>()),

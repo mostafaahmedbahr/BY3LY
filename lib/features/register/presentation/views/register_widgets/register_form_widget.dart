@@ -57,15 +57,21 @@ class RegisterForm extends StatelessWidget {
         ),
         Gap(20.h),
 
-        /// age
+        /// birth date (age is computed from it before sending)
         CustomTextFormField(
           controller: registerCubit.ageCon,
-          keyboardType: TextInputType.number,
-          validator: (dynamic value) {
-            return MyValidators.ageValidator(value);
+          readOnly: true,
+          onTap: () => registerCubit.pickBirthDate(context),
+          validator: (_) {
+            return registerCubit.birthDate == null
+                ? context.tr(LocaleKeys.birthDateRequired)
+                : null;
           },
-          hintText: context.tr(LocaleKeys.ageInvalid),
-          prefixIcon: SvgPicture.asset(AppImages.email),
+          hintText: context.tr(LocaleKeys.birthDate),
+          prefixIcon: Icon(
+            Icons.calendar_month_outlined,
+            color: AppColors.textSecondary,
+          ),
         ),
         Gap(20.h),
         BlocBuilder<RegisterCubit, RegisterStates>(

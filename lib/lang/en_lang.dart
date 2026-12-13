@@ -17,6 +17,9 @@ class EnLang {
     "ageTooYoung": "Age must be at least 18 years",
     "ageTooOld": "Invalid age",
     "age": "Age",
+    "birthDate": "Date of birth",
+    "birthDateRequired": "Date of birth is required",
+    "yearsOld": "{} years",
 
     "acceptable": "Negotiable",
     "both": "Both",

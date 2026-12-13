@@ -73,10 +73,12 @@ class LoginCubit extends Cubit<LoginStates> {
         } else {
           // Account exists but is not activated yet — the UI routes to
           // the OTP screen instead of hanging on the loading spinner.
-          await CacheHelper.saveData(
-            key: 'email',
-            value: envelopeData.user?.email,
-          );
+          // The not-active response may omit the user's email. Keep the one
+          // saved at registration instead of wiping it with null.
+          final email = envelopeData.user?.email?.trim();
+          if (email != null && email.isNotEmpty) {
+            await CacheHelper.saveData(key: 'email', value: email);
+          }
           await CacheHelper.saveData(
             key: 'requiresOtp',
             value: envelopeData.requiresOtp,

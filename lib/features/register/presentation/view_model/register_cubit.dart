@@ -1,7 +1,9 @@
 ﻿import 'package:by3ly/core/extensions/log.dart';
 import 'dart:io';
 import 'package:by3ly/features/register/presentation/view_model/register_states.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,7 +39,46 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final TextEditingController emailCon = TextEditingController();
   final TextEditingController mobileCon = TextEditingController();
   final TextEditingController nameCon = TextEditingController();
+  /// Shows the picked birth date (and the age) in the register form.
   final TextEditingController ageCon = TextEditingController();
+
+  static const int minAge = 18;
+  DateTime? birthDate;
+
+  /// Age in full years, computed from [birthDate]; the API still expects "age".
+  int? get age {
+    final date = birthDate;
+    if (date == null) return null;
+    final now = DateTime.now();
+    var years = now.year - date.year;
+    if (now.month < date.month ||
+        (now.month == date.month && now.day < date.day)) {
+      years--;
+    }
+    return years;
+  }
+
+  Future<void> pickBirthDate(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+    final now = DateTime.now();
+    // Latest allowed date is exactly [minAge] years ago, so under-18 can't be picked.
+    final lastDate = DateTime(now.year - minAge, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: birthDate ?? DateTime(now.year - 25, 1, 1),
+      firstDate: DateTime(now.year - 100),
+      lastDate: lastDate,
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+      initialDatePickerMode: DatePickerMode.year,
+      helpText: context.tr(LocaleKeys.birthDate),
+    );
+    if (picked == null || !context.mounted) return;
+    birthDate = picked;
+    final d = picked.day.toString().padLeft(2, '0');
+    final m = picked.month.toString().padLeft(2, '0');
+    ageCon.text =
+        "$d/$m/${picked.year}  (${context.tr(LocaleKeys.yearsOld, args: [age.toString()])})";
+  }
 
   final ImagePicker picker = ImagePicker();
   File? profileImage;
@@ -110,6 +151,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   void clearData() {
     nameCon.clear();
     ageCon.clear();
+    birthDate = null;
     mobileCon.clear();
     passCon.clear();
     confirmPassCon.clear();

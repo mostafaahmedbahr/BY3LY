@@ -24,6 +24,7 @@ class CustomTextFormField extends StatelessWidget {
   final int? maxLength;
   final ValueChanged<String>? onFieldSubmitted;
   final FocusNode? focusNode;
+  final void Function()? onTap;
 
   const CustomTextFormField({
     super.key,
@@ -48,6 +49,7 @@ class CustomTextFormField extends StatelessWidget {
     this.radius = 10.0,
     this.onFieldSubmitted,
     this.focusNode,
+    this.onTap,
   });
 
   @override
@@ -70,6 +72,7 @@ class CustomTextFormField extends StatelessWidget {
       onChanged: onChanged,
       validator: validator,
       focusNode: focusNode,
+      onTap: onTap,
       onFieldSubmitted: onFieldSubmitted,
       decoration: InputDecoration(
         labelText: labelText,

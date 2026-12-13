@@ -47,7 +47,8 @@ class LoginButtonsWidget extends StatelessWidget {
         } else if (state is LoginSuccessWithNoActiveState) {
           context.pushNamed(
             Routes.otpView,
-            arguments: CacheHelper.getData(key: "email"),
+            arguments:
+                CacheHelper.getData(key: StorageKeys.email)?.toString() ?? '',
           );
           final codeSuffix = state.code == null
               ? ''

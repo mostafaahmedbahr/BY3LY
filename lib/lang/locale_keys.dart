@@ -20,6 +20,9 @@ abstract class LocaleKeys {
   static const ageTooYoung = "ageTooYoung";
   static const ageTooOld = "ageTooOld";
   static const age = "age";
+  static const birthDate = "birthDate";
+  static const birthDateRequired = "birthDateRequired";
+  static const yearsOld = "yearsOld";
 
   static const appName = "appName";
   static const writeYourPhoneNumberHere = "writeYourPhoneNumberHere";
