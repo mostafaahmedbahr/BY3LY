@@ -3,6 +3,7 @@ import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:by3ly/core/app_services/remote_services/force_update_service.dart';
 import 'package:by3ly/features/forceUpdate/presentation/views/force_update_view.dart';
+import 'package:by3ly/features/forceUpdate/presentation/views/force_update_watcher.dart';
 import 'package:by3ly/features/layout/presentation/views/layout_view.dart';
 import 'package:by3ly/features/onBoarding/presentation/views/on_boarding_view.dart';
 import 'package:by3ly/core/app_services/local_services/cache_token.dart';
@@ -59,6 +60,7 @@ class _SplashViewState extends State<SplashView>
   Future<void> _goNext() async {
     final update = await _updateCheck;
     if (!mounted) return;
+    if (update.isRequired) ForceUpdateWatcher.isShowing = true;
     final Widget next = update.isRequired
         ? ForceUpdateView(
             storeUrl: update.storeUrl,

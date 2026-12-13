@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'core/notifications/app_notifications.dart';
 import 'core/utils/app_initializer.dart';
+import 'features/forceUpdate/presentation/views/force_update_watcher.dart';
 import 'lang/codegen_loader.g.dart';
 import 'main_importants.dart';
 import 'my_app.dart';
@@ -42,6 +43,9 @@ void main() async {
           child: const MyApp(),
         ),
       );
+
+      // Re-check the required app version every time the app is reopened.
+      ForceUpdateWatcher.start();
 
       // Handle a notification tap that launched the app from a terminated state.
       WidgetsBinding.instance.addPostFrameCallback((_) {
