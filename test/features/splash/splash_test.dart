@@ -1,5 +1,6 @@
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import 'package:by3ly/features/onBoarding/presentation/views/on_boarding_view.dart';
+import 'package:by3ly/features/splash/presentation/view_model/splash_animations.dart';
 import 'package:by3ly/features/splash/presentation/views/splash_view.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -43,10 +44,17 @@ void main() {
       // Brand wordmark (no separate tagline in the committed design).
       expect(find.byType(Image), findsOneWidget);
 
-      // Intro (1.6s) + fade route (450ms).
-      await tester.pump(const Duration(milliseconds: 1700));
-      await tester.pump(const Duration(milliseconds: 600));
+      // The intro, then the fade route (450ms). Step through frames rather
+      // than guessing the exact frame the route is pushed on.
+      final deadline = SplashAnimations.duration + const Duration(seconds: 3);
+      var elapsed = Duration.zero;
+      while (find.byType(SplashView).evaluate().isNotEmpty &&
+          elapsed < deadline) {
+        await tester.pump(const Duration(milliseconds: 100));
+        elapsed += const Duration(milliseconds: 100);
+      }
 
+      expect(find.byType(SplashView), findsNothing);
       expect(find.byType(OnBoardingView), findsOneWidget);
     },
   );

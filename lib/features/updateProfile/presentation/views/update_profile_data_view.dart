@@ -19,13 +19,14 @@ class UpdateProfileDataView extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           UpdateProfileDataCubit(getIt.get<UpdateProfileDataRepoImpl>()),
-      child: const _UpdateProfileDataScaffold(),
+      child: const UpdateProfileDataScreen(),
     );
   }
 }
 
-class _UpdateProfileDataScaffold extends StatelessWidget {
-  const _UpdateProfileDataScaffold();
+/// The screen itself; expects an [UpdateProfileDataCubit] above it.
+class UpdateProfileDataScreen extends StatelessWidget {
+  const UpdateProfileDataScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

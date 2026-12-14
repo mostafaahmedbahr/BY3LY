@@ -276,7 +276,7 @@ void main() {
             BlocProvider<ProfileCubit>.value(value: profileCubit),
             BlocProvider<UpdateProfileDataCubit>.value(value: updateCubit),
           ],
-          child: const UpdateProfileDataView(),
+          child: const UpdateProfileDataScreen(),
         ),
       );
       await _settle(tester);
@@ -308,7 +308,7 @@ void main() {
             BlocProvider<ProfileCubit>.value(value: profileCubit),
             BlocProvider<UpdateProfileDataCubit>.value(value: updateCubit),
           ],
-          child: const UpdateProfileDataView(),
+          child: const UpdateProfileDataScreen(),
         ),
       );
       await _settle(tester);
@@ -338,7 +338,7 @@ void main() {
               BlocProvider<ProfileCubit>.value(value: profileCubit),
               BlocProvider<UpdateProfileDataCubit>.value(value: updateCubit),
             ],
-            child: const UpdateProfileDataView(),
+            child: const UpdateProfileDataScreen(),
           ),
         );
         await _settle(tester);
