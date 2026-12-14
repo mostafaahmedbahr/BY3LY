@@ -1,16 +1,85 @@
-import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/views/edit_ad_view.dart';
-import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
-import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_cubit.dart';
-import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_states.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:page_transition/page_transition.dart';
 
-/// Red full-width delete button with spinner while the request is in flight.
+import '../../../data/models/my_ads_data_model.dart';
+import '../../view_model/advertisements_cubit.dart';
+import '../../view_model/advertisements_states.dart';
+import 'ad_actions.dart';
+import 'ad_palette.dart';
+
+/// Rebuilds [builder] only when a state about [adId] arrives.
+class _AdActionBuilder extends StatelessWidget {
+  const _AdActionBuilder({required this.adId, required this.builder});
+
+  final int? adId;
+  final Widget Function(BuildContext context, AdvertisementsCubit cubit)
+  builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AdvertisementsCubit, AdvertisementsStates>(
+      buildWhen: (_, state) => state is AdActionState && state.adId == adId,
+      builder: (context, _) =>
+          builder(context, AdvertisementsCubit.get(context)),
+    );
+  }
+}
+
+/// Outlined button used by every secondary ad action.
+class _AdOutlinedButton extends StatelessWidget {
+  const _AdOutlinedButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.color = AppColors.mainColor,
+    this.loading = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final Color color;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: loading ? null : onPressed,
+      icon: loading
+          ? const _ButtonSpinner()
+          : Icon(icon, size: 18, color: color),
+      label: Text(
+        label,
+        style: TextStyle(color: color, fontWeight: FontWeight.bold),
+      ),
+      style: OutlinedButton.styleFrom(
+        side: BorderSide(color: color),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+      ),
+    );
+  }
+}
+
+class _ButtonSpinner extends StatelessWidget {
+  const _ButtonSpinner({this.color});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 18,
+      height: 18,
+      child: CircularProgressIndicator(strokeWidth: 2, color: color),
+    );
+  }
+}
+
+/// Red delete button with a spinner while the request is in flight.
 class AdDeleteButton extends StatelessWidget {
   const AdDeleteButton({super.key, required this.ad});
 
@@ -18,34 +87,16 @@ class AdDeleteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AdvertisementsCubit, AdvertisementsStates>(
-      builder: (context, state) {
-        final deleting = state is DeleteAdLoadingState && state.adId == ad.id;
+    return _AdActionBuilder(
+      adId: ad.id,
+      builder: (context, cubit) {
+        final deleting = cubit.isDeleting(ad.id);
         return ElevatedButton.icon(
           onPressed: deleting
               ? null
-              : () async {
-                  if (ad.id == null) return;
-                  final confirmed = await AppConfirmDialog.show(
-                    context,
-                    title: context.tr(LocaleKeys.deleteAd),
-                    message: context.tr(LocaleKeys.deleteAdConfirm),
-                    confirmText: context.tr(LocaleKeys.deleteAd),
-                    icon: Icons.delete_outline_rounded,
-                  );
-                  if (confirmed && context.mounted) {
-                    AdvertisementsCubit.get(context).deleteAd(adId: ad.id!);
-                  }
-                },
+              : () => AdActions.confirmDelete(context, ad),
           icon: deleting
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
+              ? const _ButtonSpinner(color: Colors.white)
               : const Icon(
                   Icons.delete_outline_rounded,
                   size: 18,
@@ -73,74 +124,63 @@ class AdDeleteButton extends StatelessWidget {
   }
 }
 
-/// Outlined green "options" button (settings icon) — opens the options sheet.
+/// Opens the options sheet; disabled while the ad has a request in flight.
 class AdOptionsButton extends StatelessWidget {
-  const AdOptionsButton({super.key, this.onTap});
+  const AdOptionsButton({super.key, required this.ad, required this.onTap});
 
-  final VoidCallback? onTap;
+  final Ads ad;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      icon: const Icon(
-        Icons.settings_outlined,
-        size: 18,
-        color: AppColors.mainColor,
-      ),
-      label: Text(
-        context.tr(LocaleKeys.optionsLabel),
-        style: const TextStyle(
-          color: AppColors.mainColor,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      style: OutlinedButton.styleFrom(
-        side: const BorderSide(color: AppColors.mainColor),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        padding: const EdgeInsets.symmetric(vertical: 11),
+    return _AdActionBuilder(
+      adId: ad.id,
+      builder: (context, cubit) => _AdOutlinedButton(
+        icon: Icons.settings_outlined,
+        label: context.tr(LocaleKeys.optionsLabel),
+        onPressed: cubit.isBusy(ad.id) ? null : onTap,
       ),
     );
   }
 }
 
-/// Outlined green "edit" button — pushes EditAdView.
+/// Opens the edit page and calls [onSaved] when the ad was updated.
 class AdEditButton extends StatelessWidget {
-  const AdEditButton({super.key, required this.ad});
+  const AdEditButton({super.key, required this.ad, required this.onSaved});
+
+  final Ads ad;
+  final VoidCallback onSaved;
+
+  @override
+  Widget build(BuildContext context) {
+    return _AdOutlinedButton(
+      icon: Icons.edit_outlined,
+      label: context.tr(LocaleKeys.editAd),
+      onPressed: () async {
+        if (await AdActions.edit(context, ad) && context.mounted) onSaved();
+      },
+    );
+  }
+}
+
+/// Pauses an active ad or resumes a paused one, after confirmation.
+class AdPauseToggleButton extends StatelessWidget {
+  const AdPauseToggleButton({super.key, required this.ad});
 
   final Ads ad;
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: () async {
-        final updated = await Navigator.push(
-          context,
-          PageTransition(
-            type: PageTransitionType.fade,
-            child: EditAdView(ad: ad),
-          ),
-        );
-        if (updated == true && context.mounted) {
-          AdvertisementsCubit.get(context).fetchMyAds();
-        }
-      },
-      icon: const Icon(
-        Icons.edit_outlined,
-        size: 18,
-        color: AppColors.mainColor,
-      ),
-      label: Text(
-        context.tr(LocaleKeys.editAd),
-        style: const TextStyle(
-          color: AppColors.mainColor,
-          fontWeight: FontWeight.bold,
+    return _AdActionBuilder(
+      adId: ad.id,
+      builder: (context, cubit) => _AdOutlinedButton(
+        icon: AdPalette.toggleIcon(ad.isActive),
+        label: context.tr(
+          ad.isActive ? LocaleKeys.pauseAd : LocaleKeys.resumeAd,
         ),
-      ),
-      style: OutlinedButton.styleFrom(
-        side: const BorderSide(color: AppColors.mainColor),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        color: AdPalette.toggleColor(ad.isActive),
+        loading: cubit.isTogglingPause(ad.id),
+        onPressed: () => AdActions.confirmTogglePause(context, ad),
       ),
     );
   }

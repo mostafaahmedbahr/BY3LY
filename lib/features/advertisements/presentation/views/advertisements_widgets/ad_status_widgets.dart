@@ -3,6 +3,8 @@ import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import 'ad_palette.dart';
+
 /// Red/green dot + label on the ad image (bottom gradient strip).
 class AdImageStatusOverlay extends StatelessWidget {
   const AdImageStatusOverlay({super.key, required this.isActive});
@@ -33,7 +35,7 @@ class AdImageStatusOverlay extends StatelessWidget {
               width: 6,
               height: 6,
               decoration: BoxDecoration(
-                color: isActive ? const Color(0xff34C759) : Colors.white,
+                color: isActive ? AdPalette.resume : Colors.white,
                 shape: BoxShape.circle,
               ),
             ),
@@ -66,7 +68,7 @@ class AdStatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isActive ? AppColors.mainColor : const Color(0xff9AA0A6),
+        color: isActive ? AppColors.mainColor : AdPalette.inactive,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

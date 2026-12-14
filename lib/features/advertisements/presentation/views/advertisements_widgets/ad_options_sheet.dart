@@ -1,23 +1,28 @@
-import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
+import 'package:by3ly/core/extensions/lang.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/views/edit_ad_view.dart';
-import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
-import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_cubit.dart';
-import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_states.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:by3ly/core/extensions/lang.dart';
-import 'package:page_transition/page_transition.dart';
 
-/// Bottom sheet with the seller's options for one of their own ads:
-/// edit, pause/resume and delete.
+import '../../../data/models/my_ads_data_model.dart';
+import '../../view_model/advertisements_cubit.dart';
+import 'ad_actions.dart';
+import 'ad_palette.dart';
+
+/// Bottom sheet with the seller's options for one of their ads: edit,
+/// pause/resume and delete.
 ///
-/// [ad] must have a non-null [Ads.id] when calling actions that hit the
-/// API (guarded inside handlers).
-Future<void> showAdOptionsSheet(BuildContext context, Ads ad) async {
-  final isActive = ad.isPaused != true;
-  await showModalBottomSheet(
+/// [context] must be under [AdvertisementsCubit]; actions run on it after
+/// the sheet closes.
+Future<void> showAdOptionsSheet(BuildContext context, Ads ad) {
+  /// Closes the sheet, then runs [action] with the page's context.
+  VoidCallback run(BuildContext sheetContext, Future<void> Function() action) =>
+      () {
+        Navigator.pop(sheetContext);
+        action();
+      };
+
+  return showModalBottomSheet<void>(
     context: context,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
@@ -29,102 +34,36 @@ Future<void> showAdOptionsSheet(BuildContext context, Ads ad) async {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
+            const _SheetHandle(),
             const SizedBox(height: 8),
             _OptionTile(
               icon: Icons.edit_outlined,
               title: context.tr(LocaleKeys.editAdAction),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                final updated = await Navigator.push(
-                  context,
-                  PageTransition(
-                    type: PageTransitionType.fade,
-                    child: EditAdView(ad: ad),
-                  ),
-                );
-                if (updated == true && context.mounted) {
+              onTap: run(sheetContext, () async {
+                if (await AdActions.edit(context, ad) && context.mounted) {
                   AdvertisementsCubit.get(context).fetchMyAds();
                 }
-              },
+              }),
             ),
             _OptionTile(
-              icon: isActive
-                  ? Icons.pause_circle_outline_rounded
-                  : Icons.play_circle_outline_rounded,
+              icon: AdPalette.toggleIcon(ad.isActive),
               title: context.tr(
-                isActive ? LocaleKeys.pauseAd : LocaleKeys.resumeAd,
+                ad.isActive ? LocaleKeys.pauseAd : LocaleKeys.resumeAd,
               ),
-              color: isActive
-                  ? const Color(0xffF59E0B)
-                  : const Color(0xff34C759),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                if (ad.id == null) return;
-                final pause = isActive;
-                final title = context.tr(
-                  pause ? LocaleKeys.pauseAd : LocaleKeys.resumeAd,
-                );
-                final confirmed = await AppConfirmDialog.show(
-                  context,
-                  title: title,
-                  message: context.tr(
-                    pause
-                        ? LocaleKeys.pauseAdConfirm
-                        : LocaleKeys.resumeAdConfirm,
-                  ),
-                  confirmText: title,
-                  icon: pause
-                      ? Icons.pause_circle_outline_rounded
-                      : Icons.play_circle_outline_rounded,
-                  accentColor: pause
-                      ? AppColors.mainColor
-                      : const Color(0xff34C759),
-                );
-                if (confirmed && context.mounted) {
-                  final cubit = AdvertisementsCubit.get(context);
-                  if (pause) {
-                    await cubit.pauseAd(adId: ad.id!);
-                  } else {
-                    await cubit.resumeAd(adId: ad.id!);
-                  }
-                  // Status changed (e.g. paused → inactive): reload the
-                  // list so the badge/status comes straight from the
-                  // server instead of the cached value.
-                  final state = cubit.state;
-                  if (!cubit.isClosed &&
-                      state is PauseResumeAdSuccessState &&
-                      state.adId == ad.id) {
-                    cubit.fetchMyAds();
-                  }
-                }
-              },
+              color: AdPalette.toggleColor(ad.isActive),
+              onTap: run(
+                sheetContext,
+                () => AdActions.confirmTogglePause(context, ad),
+              ),
             ),
             _OptionTile(
               icon: Icons.delete_outline_rounded,
               title: context.tr(LocaleKeys.deleteAd),
-              danger: true,
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                if (ad.id == null) return;
-                final confirmed = await AppConfirmDialog.show(
-                  context,
-                  title: context.tr(LocaleKeys.deleteAd),
-                  message: context.tr(LocaleKeys.deleteAdConfirm),
-                  confirmText: context.tr(LocaleKeys.deleteAd),
-                  icon: Icons.delete_outline_rounded,
-                );
-                if (confirmed && context.mounted) {
-                  AdvertisementsCubit.get(context).deleteAd(adId: ad.id!);
-                }
-              },
+              color: AppColors.redColor,
+              onTap: run(
+                sheetContext,
+                () => AdActions.confirmDelete(context, ad),
+              ),
             ),
           ],
         ),
@@ -133,29 +72,38 @@ Future<void> showAdOptionsSheet(BuildContext context, Ads ad) async {
   );
 }
 
-/// One row of a bottom-sheet option (icon in a tinted square + label + arrow).
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 4,
+      decoration: BoxDecoration(
+        color: AppColors.border,
+        borderRadius: BorderRadius.circular(10),
+      ),
+    );
+  }
+}
+
+/// One sheet row: icon in a tinted square, label and a trailing arrow.
 class _OptionTile extends StatelessWidget {
   const _OptionTile({
     required this.icon,
     required this.title,
     required this.onTap,
-    this.danger = false,
-    this.color,
+    this.color = AppColors.mainColor,
   });
 
   final IconData icon;
   final String title;
   final VoidCallback onTap;
-  final bool danger;
-
-  /// Overrides the default accent colour (used by pause/resume).
-  final Color? color;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final resolvedColor =
-        color ?? (danger ? AppColors.redColor : AppColors.mainColor);
-    final isRtl = context.isArabic;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -167,10 +115,10 @@ class _OptionTile extends StatelessWidget {
               height: 40,
               width: 40,
               decoration: BoxDecoration(
-                color: resolvedColor.withValues(alpha: 0.1),
+                color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: resolvedColor, size: 20),
+              child: Icon(icon, color: color, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -184,7 +132,7 @@ class _OptionTile extends StatelessWidget {
               ),
             ),
             Icon(
-              isRtl
+              context.isArabic
                   ? Icons.arrow_back_ios_rounded
                   : Icons.arrow_forward_ios_rounded,
               size: 15,

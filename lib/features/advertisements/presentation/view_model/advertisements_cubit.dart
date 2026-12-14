@@ -1,271 +1,217 @@
-﻿import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
+import 'dart:collection';
+
+import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 import 'package:by3ly/core/extensions/log.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/my_ads_data_model.dart';
 import '../../data/repos/advertisements_repos.dart';
+import 'ads_tab.dart';
 import 'advertisements_states.dart';
 
+/// The seller's own ads: paginated list, tab/search filtering, and the
+/// delete / pause / resume actions.
 class AdvertisementsCubit extends Cubit<AdvertisementsStates> {
-  AdvertisementsCubit(this.advertisementsRepo)
-    : super(AdvertisementsInitState());
+  AdvertisementsCubit(this._repo) : super(AdvertisementsInitState());
 
   static AdvertisementsCubit get(BuildContext context) =>
       BlocProvider.of<AdvertisementsCubit>(context);
 
-  final AdvertisementsRepo advertisementsRepo;
-  MyAdsDataModel? myAdsDataModel;
+  final AdvertisementsRepo _repo;
 
-  List<Ads> allMyAdsList = [];
+  static const String _fallbackError = 'Something went wrong';
 
-  /// Page size used when talking to the backend, and for the local fallback
-  /// when `getAllAds` does not report pagination info.
+  // ------------------------------------------------------------- list ---
+
+  /// Page size sent to the backend, and used for the local fallback when
+  /// the response carries no pagination info.
   static const int adsPerPage = 10;
 
-  int currentPage = 1;
-  int lastPage = 1;
-  bool isLoadingMore = false;
-  bool get hasMore => currentPage < lastPage;
+  List<Ads> _ads = [];
+  int _currentPage = 1;
+  int _lastPage = 1;
+  bool _isLoadingMore = false;
 
-  int advertisementsTypeIndex = 0;
+  /// Bumped on every refresh so a late "load more" response from before the
+  /// refresh is dropped instead of being appended to the new list.
+  int _generation = 0;
 
-  void setAdvertisementsTypeIndex(int index) {
-    advertisementsTypeIndex = index;
-    emit(ChangeAdvertisementsTypeIndexState());
-  }
+  /// Every loaded ad, regardless of the selected tab or search query.
+  UnmodifiableListView<Ads> get ads => UnmodifiableListView(_ads);
+  int get currentPage => _currentPage;
+  int get lastPage => _lastPage;
+  bool get isLoadingMore => _isLoadingMore;
+  bool get hasMore => _currentPage < _lastPage;
 
-  /// Tab labels: 0 = all, 1 = active, 2 = inactive.
-  List<String> get types => ['all', 'activeNow', 'inactiveAd'];
-
-  /// Backend rule: is_paused == true  -> paused (inactive),
-  ///               anything else      -> active.
-  bool _isActive(Ads ad) => ad.isPaused != true;
-
-  int get allAdsCount => allMyAdsList.length;
-
-  int get activeAdsCount => allMyAdsList.where(_isActive).length;
-
-  int get inactiveAdsCount => allMyAdsList.length - activeAdsCount;
-
-  int countForTab(int index) {
-    switch (index) {
-      case 1:
-        return activeAdsCount;
-      case 2:
-        return inactiveAdsCount;
-      default:
-        return allAdsCount;
+  /// Loads the seller's ads.
+  ///
+  /// `loadMore: false` (pull-to-refresh, refresh after an edit) resets to
+  /// page 1 and replaces the list; `loadMore: true` appends the next page.
+  Future<void> fetchMyAds({bool loadMore = false}) async {
+    if (loadMore) {
+      if (_isLoadingMore || !hasMore) return;
+      _isLoadingMore = true;
+      emit(MyAdsLoadingMoreState());
+    } else {
+      _generation++;
+      _isLoadingMore = false;
+      _currentPage = 1;
+      _lastPage = 1;
+      _ads = [];
+      emit(MyAdsLoadingState());
     }
+
+    final generation = _generation;
+    final page = loadMore ? _currentPage + 1 : 1;
+    final result = await _repo.getMyAdsData(page: page, perPage: adsPerPage);
+    if (isClosed || generation != _generation) return;
+    _isLoadingMore = false;
+
+    final (response, error) = result.fold<(MyAdsDataModel?, String?)>(
+      (failure) => (null, failure.errMessage),
+      (data) => data.status == true
+          ? (data, null)
+          : (null, data.message ?? _fallbackError),
+    );
+    if (response == null) {
+      final message = error ?? _fallbackError;
+      logWarning('AdvertisementsCubit fetchMyAds page=$page failed: $message');
+      emit(
+        loadMore ? MyAdsLoadMoreErrorState(message) : MyAdsErrorState(message),
+      );
+      return;
+    }
+
+    final pageAds = _applyPage(response.data, page);
+    _ads = loadMore ? [..._ads, ...pageAds] : pageAds;
+    logSuccess('AdvertisementsCubit page=$page/$_lastPage ads=${_ads.length}');
+    emit(MyAdsSuccessState());
   }
 
-  List<Ads> filteredAds() {
-    final query = searchQuery.trim().toLowerCase();
-    final byTab = switch (advertisementsTypeIndex) {
-      1 => allMyAdsList.where(_isActive).toList(),
-      2 => allMyAdsList.where((ad) => !_isActive(ad)).toList(),
-      _ => allMyAdsList,
-    };
-    if (query.isEmpty) return byTab;
-    return byTab.where((ad) {
-      final name = (ad.name ?? '').toLowerCase();
-      final desc = (ad.desc ?? '').toLowerCase();
-      return name.contains(query) || desc.contains(query);
-    }).toList();
+  /// Updates the page counters from [data] and returns the ads of [page].
+  List<Ads> _applyPage(MyAdsData? data, int page) {
+    final rawAds = data?.ads ?? const <Ads>[];
+    final pagination = data?.pagination;
+    if (pagination != null) {
+      // Server-side pagination: trust its numbers and keep every item.
+      _currentPage = pagination.currentPage ?? page;
+      _lastPage = _atLeastOne(pagination.resolvedLastPage ?? page);
+      return [...rawAds];
+    }
+    // The backend ignored `page` and sent everything: paginate locally so
+    // the list still grows page by page.
+    _currentPage = page;
+    _lastPage = _atLeastOne((rawAds.length / adsPerPage).ceil());
+    return rawAds.skip((page - 1) * adsPerPage).take(adsPerPage).toList();
   }
 
-  String searchQuery = '';
+  static int _atLeastOne(int value) => value < 1 ? 1 : value;
 
-  void setSearchQuery(String query) {
-    searchQuery = query;
-    emit(ChangeAdvertisementsTypeIndexState());
+  // ---------------------------------------------------------- filters ---
+
+  AdsTab _selectedTab = AdsTab.all;
+  String _searchQuery = '';
+
+  AdsTab get selectedTab => _selectedTab;
+  String get searchQuery => _searchQuery;
+  bool get hasSearch => _searchQuery.trim().isNotEmpty;
+
+  void selectTab(AdsTab tab) {
+    if (tab == _selectedTab) return;
+    _selectedTab = tab;
+    emit(AdsFilterChangedState());
   }
 
-  int? deletingAdId;
+  void search(String query) {
+    _searchQuery = query;
+    emit(AdsFilterChangedState());
+  }
+
+  int countFor(AdsTab tab) => _ads.where(tab.includes).length;
+
+  /// Ads of the selected tab that match the search query (name or desc).
+  List<Ads> get visibleAds {
+    final query = _searchQuery.trim().toLowerCase();
+    return [
+      for (final ad in _ads)
+        if (_selectedTab.includes(ad) &&
+            (query.isEmpty || ad.matchesQuery(query)))
+          ad,
+    ];
+  }
+
+  // ---------------------------------------------------------- actions ---
+
+  /// Ads with a request in flight; blocks double taps and lets each card
+  /// show its own spinner.
+  final Set<int> _deleting = {};
+  final Set<int> _togglingPause = {};
+
+  bool isDeleting(int? adId) => _deleting.contains(adId);
+  bool isTogglingPause(int? adId) => _togglingPause.contains(adId);
+  bool isBusy(int? adId) => isDeleting(adId) || isTogglingPause(adId);
 
   Future<void> deleteAd({required int adId}) async {
-    deletingAdId = adId;
+    if (!_deleting.add(adId)) return;
     emit(DeleteAdLoadingState(adId));
-    final result = await advertisementsRepo.deleteAd(adId: adId);
-    return result.fold(
-      (failure) {
-        logWarning(
-          'AdvertisementsCubit deleteAd failed: ${failure.errMessage}',
-        );
-        deletingAdId = null;
-        emit(DeleteAdErrorState(failure.errMessage, adId: adId));
-      },
-      (data) {
-        deletingAdId = null;
-        if (data.status == true) {
-          allMyAdsList.removeWhere((ad) => ad.id == adId);
-          emit(DeleteAdSuccessState(adId, data.message));
-          AdsChanges.notify();
-        } else {
-          emit(
-            DeleteAdErrorState(
-              data.message ?? 'Something went wrong',
-              adId: adId,
-            ),
-          );
-        }
-      },
-    );
+
+    final result = await _repo.deleteAd(adId: adId);
+    _deleting.remove(adId);
+    if (isClosed) return;
+
+    result.fold((failure) => _emitDeleteError(adId, failure.errMessage), (
+      data,
+    ) {
+      if (data.status != true) {
+        return _emitDeleteError(adId, data.message ?? _fallbackError);
+      }
+      _ads = [..._ads]..removeWhere((ad) => ad.id == adId);
+      emit(DeleteAdSuccessState(adId, data.message));
+      AdsChanges.notify();
+    });
   }
 
-  /// Ads with a pause/resume request in flight. Prevents double taps and
-  /// lets every card know when its own request is running.
-  final Set<int> _pauseResumeInFlight = {};
-
-  bool isPauseResumeLoading(int adId) => _pauseResumeInFlight.contains(adId);
-
-  /// Pauses the seller's own ad so it is no longer visible to others.
-  Future<void> pauseAd({required int adId}) {
-    return _changePauseState(adId: adId, pause: true);
+  void _emitDeleteError(int adId, String error) {
+    logWarning('AdvertisementsCubit deleteAd($adId) failed: $error');
+    emit(DeleteAdErrorState(adId, error));
   }
 
-  /// Resumes a paused ad so it becomes visible to others again.
-  Future<void> resumeAd({required int adId}) {
-    return _changePauseState(adId: adId, pause: false);
-  }
+  /// Pauses the ad so it is no longer visible to others.
+  Future<void> pauseAd({required int adId}) =>
+      _setPaused(adId: adId, pause: true);
 
-  Future<void> _changePauseState({
-    required int adId,
-    required bool pause,
-  }) async {
-    if (_pauseResumeInFlight.contains(adId)) return;
-    _pauseResumeInFlight.add(adId);
+  /// Resumes a paused ad so it is visible to others again.
+  Future<void> resumeAd({required int adId}) =>
+      _setPaused(adId: adId, pause: false);
+
+  Future<void> _setPaused({required int adId, required bool pause}) async {
+    if (!_togglingPause.add(adId)) return;
     emit(PauseResumeAdLoadingState(adId, pause: pause));
 
     final result = pause
-        ? await advertisementsRepo.pauseAd(adId: adId)
-        : await advertisementsRepo.resumeAd(adId: adId);
-
-    _pauseResumeInFlight.remove(adId);
+        ? await _repo.pauseAd(adId: adId)
+        : await _repo.resumeAd(adId: adId);
+    _togglingPause.remove(adId);
     if (isClosed) return;
 
-    return result.fold(
-      (failure) {
-        logWarning(
-          'AdvertisementsCubit ${pause ? 'pauseAd' : 'resumeAd'} failed: '
-          '${failure.errMessage}',
-        );
-        emit(PauseResumeAdErrorState(failure.errMessage, adId: adId));
-      },
-      (data) {
-        if (data.status != true) {
-          emit(
-            PauseResumeAdErrorState(
-              data.message ?? 'Something went wrong',
-              adId: adId,
-            ),
-          );
-          return;
-        }
-        // Trust the backend value; fall back to the requested action when the
-        // payload omits `is_paused`.
-        final isPaused = data.data?.isPaused ?? pause;
-        _applyPauseState(adId: adId, isPaused: isPaused);
-        emit(PauseResumeAdSuccessState(adId, isPaused, data.message));
-        AdsChanges.notify();
-      },
-    );
-  }
-
-  /// Mirrors the backend result into the cached list so status badges, tabs
-  /// and counters update without a full network reload.
-  void _applyPauseState({required int adId, required bool isPaused}) {
-    for (final ad in allMyAdsList) {
-      if (ad.id == adId) ad.isPaused = isPaused;
-    }
-    final modelAds = myAdsDataModel?.data?.ads;
-    if (modelAds != null) {
-      for (final ad in modelAds) {
+    result.fold((failure) => _emitPauseError(adId, failure.errMessage), (data) {
+      if (data.status != true) {
+        return _emitPauseError(adId, data.message ?? _fallbackError);
+      }
+      // Trust the backend; fall back to the requested action when the
+      // payload omits `is_paused`.
+      final isPaused = data.data?.isPaused ?? pause;
+      for (final ad in _ads) {
         if (ad.id == adId) ad.isPaused = isPaused;
       }
-    }
+      emit(PauseResumeAdSuccessState(adId, isPaused, data.message));
+      AdsChanges.notify();
+    });
   }
 
-  /// Fetches one page of the seller's ads from the server.
-  ///
-  /// `loadMore: false` (default) resets to page 1 and replaces the list —
-  /// this is what pull-to-refresh and every "refresh after edit" call use.
-  /// `loadMore: true` appends the next page and keeps the current items.
-  Future<void> fetchMyAds({bool loadMore = false}) async {
-    if (loadMore) {
-      if (isLoadingMore || !hasMore) return;
-      isLoadingMore = true;
-      emit(GetAllMyAdsDataPaginatingState());
-    } else {
-      currentPage = 1;
-      lastPage = 1;
-      allMyAdsList = [];
-      emit(GetAllMyAdsDataLoadingState());
-    }
-
-    final page = loadMore ? currentPage + 1 : 1;
-    final result = await advertisementsRepo.getMyAdsData(
-      page: page,
-      perPage: adsPerPage,
-    );
-    return result.fold(
-      (failure) {
-        logWarning(
-          'AdvertisementsCubit fetchMyAds failed: ${failure.errMessage}',
-        );
-        isLoadingMore = false;
-        if (loadMore) {
-          emit(GetAllMyAdsDataPaginationErrorState(failure.errMessage));
-        } else {
-          emit(GetAllMyAdsDataErrorState(failure.errMessage));
-        }
-      },
-      (data) {
-        isLoadingMore = false;
-        myAdsDataModel = data;
-        if (data.status != true) {
-          final msg = data.message ?? 'Something went wrong';
-          if (loadMore) {
-            emit(GetAllMyAdsDataPaginationErrorState(msg));
-          } else {
-            emit(GetAllMyAdsDataErrorState(msg));
-          }
-          return;
-        }
-
-        final rawAds = data.data?.ads ?? [];
-        final pagination = data.data?.pagination;
-        late final List<Ads> pageAds;
-        if (pagination != null) {
-          // Backend paginated the response: trust its numbers and use every
-          // item it returned for this page.
-          currentPage = pagination.currentPage ?? page;
-          lastPage =
-              pagination.resolvedLastPage ??
-              // Last resort: derive it from the total when neither key came.
-              (pagination.total != null && (pagination.perPage ?? 0) > 0
-                  ? (pagination.total! / pagination.perPage!).ceil()
-                  : page);
-          if (lastPage < 1) lastPage = 1;
-          pageAds = rawAds;
-        } else {
-          // Backend ignored `page`: emulate pagination over the full list
-          // so the UI still loads page by page instead of dumping everything.
-          currentPage = page;
-          lastPage = (rawAds.length / adsPerPage).ceil();
-          if (lastPage < 1) lastPage = 1;
-          final start = (page - 1) * adsPerPage;
-          pageAds = rawAds.skip(start).take(adsPerPage).toList();
-        }
-
-        if (loadMore) {
-          allMyAdsList = [...allMyAdsList, ...pageAds];
-        } else {
-          allMyAdsList = [...pageAds];
-        }
-        logSuccess('page=$page/$lastPage ads=${allMyAdsList.length}');
-        emit(GetAllMyAdsDataSuccessState(data));
-      },
-    );
+  void _emitPauseError(int adId, String error) {
+    logWarning('AdvertisementsCubit pause/resume($adId) failed: $error');
+    emit(PauseResumeAdErrorState(adId, error));
   }
 }

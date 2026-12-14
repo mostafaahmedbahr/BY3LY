@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 
+import '../../../data/models/my_ads_data_model.dart';
+
 /// Compact stats row shared by the ad card (list) and the ad details page:
 /// rating, comments and reviews in three tinted cells with dividers.
 class AdStatsStrip extends StatelessWidget {
@@ -13,6 +15,11 @@ class AdStatsStrip extends StatelessWidget {
     required this.comments,
     required this.reviews,
   });
+
+  AdStatsStrip.forAd(Ads ad, {super.key})
+    : rate = ad.rate ?? 0,
+      comments = ad.countCommenets ?? 0,
+      reviews = ad.reviewsCount ?? 0;
 
   final int rate;
   final int comments;

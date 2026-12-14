@@ -1,15 +1,25 @@
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
-import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_states.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
-import '../../../../../main_importants.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../data/models/my_ads_data_model.dart';
 import '../../view_model/advertisements_cubit.dart';
+import '../../view_model/advertisements_states.dart';
+import 'ad_actions.dart';
 import 'add_bundle_button.dart';
-import 'ads_types.dart';
+import 'ads_tabs.dart';
 import 'my_ads_list_item.dart';
 import 'my_ads_loading.dart';
+import 'my_ads_search_field.dart';
+import 'my_ads_states_views.dart';
 import 'remaining_ads_banner.dart';
 
+/// "My ads" page: packages button, remaining-ads banner, search, tabs and
+/// the paginated list. The cubit is provided by `AdvertisementsView`.
 class AdvertisementsViewBody extends StatefulWidget {
   const AdvertisementsViewBody({super.key});
 
@@ -18,7 +28,9 @@ class AdvertisementsViewBody extends StatefulWidget {
 }
 
 class _AdvertisementsViewBodyState extends State<AdvertisementsViewBody> {
-  final TextEditingController _searchController = TextEditingController();
+  /// Start loading the next page this many pixels before the bottom.
+  static const double _loadMoreThreshold = 300;
+
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -29,159 +41,95 @@ class _AdvertisementsViewBodyState extends State<AdvertisementsViewBody> {
 
   @override
   void dispose() {
-    _scrollController
-      ..removeListener(_onScroll)
-      ..dispose();
-    _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
   void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final max = _scrollController.position.maxScrollExtent;
-    final current = _scrollController.position.pixels;
-    // Fetch the next page slightly before the user reaches the very bottom.
-    if (max - current <= 300) {
+    final position = _scrollController.position;
+    if (position.maxScrollExtent - position.pixels <= _loadMoreThreshold) {
       AdvertisementsCubit.get(context).fetchMyAds(loadMore: true);
     }
   }
 
-  void _clearSearch(AdvertisementsCubit cubit) {
-    _searchController.clear();
-    cubit.setSearchQuery('');
+  void _onActionResult(BuildContext context, AdvertisementsStates state) {
+    AdActions.showResult(context, state);
+    // Reload after a delete or status change so counters, statuses and
+    // the remaining-ads banner reflect the server.
+    if (state is DeleteAdSuccessState || state is PauseResumeAdSuccessState) {
+      AdvertisementsCubit.get(context).fetchMyAds();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Cubit is provided above by AdvertisementsView (shared with the FAB
-    // so publishing a new ad can trigger a refresh here).
+    final cubit = AdvertisementsCubit.get(context);
+    final paymentsEnabled = context.watch<ProfileCubit>().paymentsEnabled;
     return BlocConsumer<AdvertisementsCubit, AdvertisementsStates>(
-      listener: (context, state) {},
+      listenWhen: (_, state) => state is AdActionState,
+      listener: _onActionResult,
       builder: (context, state) {
-        final advertisementsCubit = AdvertisementsCubit.get(context);
-        final products = advertisementsCubit.filteredAds();
-        final hasSearch = advertisementsCubit.searchQuery.trim().isNotEmpty;
+        final ads = cubit.visibleAds;
         return RefreshIndicator(
           color: AppColors.mainColor,
-          onRefresh: () => advertisementsCubit.fetchMyAds(),
+          onRefresh: cubit.fetchMyAds,
           child: ListView(
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
             children: [
-              // Packages/bundles are hidden with the server payment flag.
-              if (context.watch<ProfileCubit>().paymentsEnabled) ...[
+              if (paymentsEnabled) ...[
                 const AddBundleButton(),
                 const SizedBox(height: 12),
               ],
               const RemainingAdsBanner(),
               const SizedBox(height: 16),
-              CustomTextFormField(
-                controller: _searchController,
-                keyboardType: TextInputType.text,
-                hintText: context.tr(LocaleKeys.searchAdName),
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SvgPicture.asset(AppImages.search),
-                ),
-                suffixIcon: hasSearch
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 20),
-                        onPressed: () => _clearSearch(advertisementsCubit),
-                      )
-                    : null,
-                onChanged: advertisementsCubit.setSearchQuery,
-              ),
+              const MyAdsSearchField(),
               const SizedBox(height: 16),
-              const AdsTypes(),
+              const AdsTabs(),
               const SizedBox(height: 8),
               Text(
-                "${context.tr(LocaleKeys.adsCountLabel)} (${products.length})",
+                '${context.tr(LocaleKeys.adsCountLabel)} (${ads.length})',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 10),
-              if (state is GetAllMyAdsDataLoadingState)
-                const MyAdsLoading()
-              else if (state is GetAllMyAdsDataErrorState && products.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 40),
-                  child: CustomErrorWidget(
-                    error: state.error,
-                    onTap: () => advertisementsCubit.fetchMyAds(),
-                  ),
-                )
-              else if (products.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 60),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.campaign_outlined,
-                          size: 64,
-                          color: AppColors.border,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          context.tr(LocaleKeys.noAds),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: AppColors.text,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              else
-                for (int i = 0; i < products.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 15),
-                  MyAdsListItem(adsProduct: products[i]),
-                ],
-
-              /// Pagination footer: keeps loaded ads visible while the next
-              /// page is fetched, with a retry action if that page fails.
-              if (advertisementsCubit.isLoadingMore)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 18),
-                  child: Center(
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
-                  ),
-                )
-              else if (state is GetAllMyAdsDataPaginationErrorState)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Column(
-                    children: [
-                      Text(
-                        state.error,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () =>
-                            advertisementsCubit.fetchMyAds(loadMore: true),
-                        child: Text(
-                          context.tr(LocaleKeys.retry),
-                          style: TextStyle(color: AppColors.mainColor),
-                        ),
-                      ),
-                    ],
-                  ),
+              _buildContent(cubit, state, ads),
+              if (cubit.isLoadingMore)
+                const MyAdsLoadingMore()
+              else if (state is MyAdsLoadMoreErrorState)
+                MyAdsLoadMoreError(
+                  error: state.error,
+                  onRetry: () => cubit.fetchMyAds(loadMore: true),
                 ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildContent(
+    AdvertisementsCubit cubit,
+    AdvertisementsStates state,
+    List<Ads> ads,
+  ) {
+    if (state is MyAdsLoadingState) return const MyAdsLoading();
+    if (ads.isEmpty) {
+      if (state is MyAdsErrorState) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
+          child: CustomErrorWidget(error: state.error, onTap: cubit.fetchMyAds),
+        );
+      }
+      return const MyAdsEmpty();
+    }
+    return Column(
+      children: [
+        for (final (index, ad) in ads.indexed) ...[
+          if (index > 0) const SizedBox(height: 15),
+          MyAdsListItem(key: ValueKey(ad.id), ad: ad),
+        ],
+      ],
     );
   }
 }

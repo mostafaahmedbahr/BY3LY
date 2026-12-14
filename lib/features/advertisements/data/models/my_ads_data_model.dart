@@ -1,88 +1,52 @@
-String? _asString(dynamic v) => v?.toString();
+import 'json_value.dart';
 
-int? _asInt(dynamic v) {
-  if (v == null) return null;
-  if (v is int) return v;
-  if (v is double) return v.toInt();
-  if (v is String) return int.tryParse(v);
-  if (v is bool) return v ? 1 : 0;
-  return null;
-}
-
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v;
-  if (v is int) return v != 0;
-  if (v is String) {
-    final lower = v.toLowerCase();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
-  }
-  return null;
-}
-
+/// Response of the "my ads" endpoint.
 class MyAdsDataModel {
-  bool? status;
-  String? message;
-  Data? data;
-
   MyAdsDataModel({this.status, this.message, this.data});
 
-  MyAdsDataModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]) ?? json["status"] == 1;
-    message = _asString(json["message"]);
-    data = json["data"] == null ? null : Data.fromJson(json["data"]);
-  }
+  MyAdsDataModel.fromJson(Map<String, dynamic> json)
+    : status = jsonBool(json['status']),
+      message = jsonString(json['message']),
+      data = switch (jsonMap(json['data'])) {
+        final map? => MyAdsData.fromJson(map),
+        null => null,
+      };
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["status"] = status;
-    jsonData["message"] = message;
-    if (data != null) {
-      jsonData["data"] = data?.toJson();
-    }
-    return jsonData;
-  }
+  final bool? status;
+  final String? message;
+  final MyAdsData? data;
+
+  Map<String, dynamic> toJson() => {
+    'status': status,
+    'message': message,
+    if (data != null) 'data': data!.toJson(),
+  };
 }
 
-class Data {
-  List<Ads>? ads;
-  Pagination? pagination;
+class MyAdsData {
+  MyAdsData({this.ads, this.pagination});
 
-  Data({this.ads, this.pagination});
+  MyAdsData.fromJson(Map<String, dynamic> json)
+    : ads = jsonList(json['ads'], Ads.fromJson),
+      pagination = switch (jsonMap(json['pagination'])) {
+        final map? => Pagination.fromJson(map),
+        null => null,
+      };
 
-  Data.fromJson(Map<String, dynamic> json) {
-    ads = json["ads"] == null
-        ? null
-        : (json["ads"] as List).map((e) => Ads.fromJson(e)).toList();
-    final rawPagination = json["pagination"];
-    pagination = rawPagination is Map
-        ? Pagination.fromJson(Map<String, dynamic>.from(rawPagination))
-        : null;
-  }
+  final List<Ads>? ads;
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    if (ads != null) {
-      jsonData["ads"] = ads?.map((e) => e.toJson()).toList();
-    }
-    if (pagination != null) {
-      jsonData["pagination"] = pagination?.toJson();
-    }
-    return jsonData;
-  }
+  /// Missing when the backend ignores `page`; the cubit then paginates the
+  /// returned list locally.
+  final Pagination? pagination;
+
+  Map<String, dynamic> toJson() => {
+    if (ads != null) 'ads': [for (final ad in ads!) ad.toJson()],
+    if (pagination != null) 'pagination': pagination!.toJson(),
+  };
 }
 
 /// Laravel-style pagination block returned by paginated endpoints.
-/// Some backends omit it for `getAllAds`, in which case the cubit paginates
-/// the returned list locally.
 class Pagination {
-  int? currentPage;
-  int? lastPage;
-  int? totalPages;
-  int? perPage;
-  int? total;
-
   Pagination({
     this.currentPage,
     this.lastPage,
@@ -91,74 +55,42 @@ class Pagination {
     this.total,
   });
 
-  Pagination.fromJson(Map<String, dynamic> json) {
-    currentPage = _asInt(json["current_page"]);
-    // Laravel uses `last_page`; this API returns `total_pages`. Support both.
-    lastPage = _asInt(json["last_page"]);
-    totalPages = _asInt(json["total_pages"]);
-    perPage = _asInt(json["per_page"]);
-    total = _asInt(json["total"]);
+  Pagination.fromJson(Map<String, dynamic> json)
+    : currentPage = jsonInt(json['current_page']),
+      lastPage = jsonInt(json['last_page']),
+      totalPages = jsonInt(json['total_pages']),
+      perPage = jsonInt(json['per_page']),
+      total = jsonInt(json['total']);
+
+  final int? currentPage;
+
+  /// Laravel uses `last_page`; this API returns `total_pages`. Both are read.
+  final int? lastPage;
+  final int? totalPages;
+  final int? perPage;
+  final int? total;
+
+  /// Last page number regardless of which key the backend used, derived
+  /// from [total] / [perPage] as a last resort.
+  int? get resolvedLastPage {
+    final explicit = lastPage ?? totalPages;
+    if (explicit != null) return explicit;
+    final size = perPage ?? 0;
+    if (total == null || size <= 0) return null;
+    return (total! / size).ceil();
   }
 
-  /// Last page number regardless of which key the backend used.
-  int? get resolvedLastPage => lastPage ?? totalPages;
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["current_page"] = currentPage;
-    jsonData["last_page"] = lastPage;
-    jsonData["total_pages"] = totalPages;
-    jsonData["per_page"] = perPage;
-    jsonData["total"] = total;
-    return jsonData;
-  }
+  Map<String, dynamic> toJson() => {
+    'current_page': currentPage,
+    'last_page': lastPage,
+    'total_pages': totalPages,
+    'per_page': perPage,
+    'total': total,
+  };
 }
 
+/// One of the seller's own ads.
 class Ads {
-  int? id;
-  String? name;
-  String? desc;
-  String? description;
-  int? discount;
-  int? finalPrice;
-  bool? isNegotiable;
-  bool? isUrgent;
-  int? status;
-  bool? isPaused;
-  String? price;
-  dynamic oldPrice;
-  String? currency;
-  dynamic shippingType;
-  dynamic shippingTypeLabel;
-  dynamic condition;
-  dynamic conditionLabel;
-  String? listingType;
-  String? listingTypeLabel;
-  dynamic furnishing;
-  dynamic furnishingLabel;
-  Seller? seller;
-  String? image;
-  dynamic location;
-  dynamic cityId;
-  dynamic centerId;
-  int? categoryId;
-  String? categoryType;
-  int? subCategoryId;
-  String? subCategory;
-  String? date;
-  List<Images>? images;
-  int? rate;
-  int? countCommenets;
-  List<Commenets>? commenets;
-  List<Reviews>? reviews;
-  int? reviewsCount;
-  bool? isFavourite;
-  String? model;
-  String? marka;
-  String? type;
-  String? createdAt;
-  int? views;
-
   Ads({
     this.id,
     this.name,
@@ -205,128 +137,188 @@ class Ads {
     this.views,
   });
 
-  Ads.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    name = _asString(json["name"]);
-    desc = _asString(json["desc"]);
-    description = _asString(json["description"]);
-    discount = _asInt(json["discount"]);
-    finalPrice = _asInt(json["final_price"]);
-    isNegotiable = _asBool(json["is_negotiable"]);
-    isUrgent = _asBool(json["is_urgent"]);
-    status = _asInt(json["status"]);
-    isPaused = _asBool(json["is_paused"]);
-    price = _asString(json["price"]);
-    oldPrice = json["old_price"];
-    currency = _asString(json["currency"]);
-    shippingType = json["shipping_type"];
-    shippingTypeLabel = json["shipping_type_label"];
-    condition = json["condition"];
-    conditionLabel = json["condition_label"];
-    listingType = _asString(json["listing_type"]);
-    listingTypeLabel = _asString(json["listing_type_label"]);
-    furnishing = json["furnishing"];
-    furnishingLabel = json["furnishing_label"];
-    seller = json["seller"] == null ? null : Seller.fromJson(json["seller"]);
-    image = _asString(json["image"]);
-    location = json["location"];
-    cityId = json["city_id"];
-    centerId = json["center_id"];
-    categoryId = _asInt(json["category_id"]);
-    categoryType = _asString(json["category_type"]);
-    subCategoryId = _asInt(json["sub_category_id"]);
-    subCategory = _asString(json["sub_category"]);
-    date = _asString(json["date"]);
-    images = json["images"] == null
-        ? null
-        : (json["images"] as List).map((e) => Images.fromJson(e)).toList();
-    rate = _asInt(json["rate"]);
-    countCommenets = _asInt(json["countCommenets"]);
-    commenets = json["commenets"] == null
-        ? null
-        : (json["commenets"] as List)
-              .map((e) => Commenets.fromJson(e))
-              .toList();
-    reviews = json["reviews"] == null
-        ? null
-        : (json["reviews"] as List).map((e) => Reviews.fromJson(e)).toList();
-    reviewsCount = _asInt(json["reviews_count"]);
-    isFavourite = _asBool(json["isFavourite"]);
-    model = _asString(json["model"]);
-    marka = _asString(json["marka"]);
-    type = _asString(json["type"]);
-    createdAt = _asString(json["created_at"]);
-    views = _asInt(json["views"]);
+  Ads.fromJson(Map<String, dynamic> json)
+    : id = jsonInt(json['id']),
+      name = jsonString(json['name']),
+      desc = jsonString(json['desc']),
+      description = jsonString(json['description']),
+      discount = jsonInt(json['discount']),
+      finalPrice = jsonInt(json['final_price']),
+      isNegotiable = jsonBool(json['is_negotiable']),
+      isUrgent = jsonBool(json['is_urgent']),
+      status = jsonInt(json['status']),
+      isPaused = jsonBool(json['is_paused']),
+      price = jsonString(json['price']),
+      oldPrice = json['old_price'],
+      currency = jsonString(json['currency']),
+      shippingType = json['shipping_type'],
+      shippingTypeLabel = json['shipping_type_label'],
+      condition = json['condition'],
+      conditionLabel = json['condition_label'],
+      listingType = jsonString(json['listing_type']),
+      listingTypeLabel = jsonString(json['listing_type_label']),
+      furnishing = json['furnishing'],
+      furnishingLabel = json['furnishing_label'],
+      seller = switch (jsonMap(json['seller'])) {
+        final map? => Seller.fromJson(map),
+        null => null,
+      },
+      image = jsonString(json['image']),
+      location = json['location'],
+      cityId = json['city_id'],
+      centerId = json['center_id'],
+      categoryId = jsonInt(json['category_id']),
+      categoryType = jsonString(json['category_type']),
+      subCategoryId = jsonInt(json['sub_category_id']),
+      subCategory = jsonString(json['sub_category']),
+      date = jsonString(json['date']),
+      images = jsonList(json['images'], Images.fromJson),
+      rate = jsonInt(json['rate']),
+      countCommenets = jsonInt(json['countCommenets']),
+      commenets = jsonList(json['commenets'], AdReview.fromJson),
+      reviews = jsonList(json['reviews'], AdReview.fromJson),
+      reviewsCount = jsonInt(json['reviews_count']),
+      isFavourite = jsonBool(json['isFavourite']),
+      model = jsonString(json['model']),
+      marka = jsonString(json['marka']),
+      type = jsonString(json['type']),
+      createdAt = jsonString(json['created_at']),
+      views = jsonInt(json['views']);
+
+  final int? id;
+  final String? name;
+  final String? desc;
+  final String? description;
+  final int? discount;
+  final int? finalPrice;
+  final bool? isNegotiable;
+  final bool? isUrgent;
+  final int? status;
+
+  /// Backend rule: `true` means paused (غير نشط), anything else is active.
+  /// Mutable so a pause/resume result can update the cached ad in place.
+  bool? isPaused;
+
+  final String? price;
+  final dynamic oldPrice;
+  final String? currency;
+  final dynamic shippingType;
+  final dynamic shippingTypeLabel;
+  final dynamic condition;
+  final dynamic conditionLabel;
+  final String? listingType;
+  final String? listingTypeLabel;
+  final dynamic furnishing;
+  final dynamic furnishingLabel;
+  final Seller? seller;
+  final String? image;
+  final dynamic location;
+  final dynamic cityId;
+  final dynamic centerId;
+  final int? categoryId;
+  final String? categoryType;
+  final int? subCategoryId;
+  final String? subCategory;
+  final String? date;
+  final List<Images>? images;
+  final int? rate;
+  final int? countCommenets;
+  final List<AdReview>? commenets;
+  final List<AdReview>? reviews;
+  final int? reviewsCount;
+  final bool? isFavourite;
+  final String? model;
+  final String? marka;
+  final String? type;
+  final String? createdAt;
+  final int? views;
+
+  bool get isActive => isPaused != true;
+
+  /// Image URLs for the gallery, falling back to the cover [image].
+  List<String> get galleryUrls {
+    final urls = [
+      for (final img in images ?? const <Images>[])
+        if (img.image?.trim() case final url? when url.isNotEmpty) url,
+    ];
+    final cover = image?.trim() ?? '';
+    if (urls.isEmpty && cover.isNotEmpty) urls.add(cover);
+    return urls;
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["name"] = name;
-    jsonData["desc"] = desc;
-    jsonData["description"] = description;
-    jsonData["discount"] = discount;
-    jsonData["final_price"] = finalPrice;
-    jsonData["is_negotiable"] = isNegotiable;
-    jsonData["is_urgent"] = isUrgent;
-    jsonData["status"] = status;
-    jsonData["is_paused"] = isPaused;
-    jsonData["price"] = price;
-    jsonData["old_price"] = oldPrice;
-    jsonData["currency"] = currency;
-    jsonData["shipping_type"] = shippingType;
-    jsonData["shipping_type_label"] = shippingTypeLabel;
-    jsonData["condition"] = condition;
-    jsonData["condition_label"] = conditionLabel;
-    jsonData["listing_type"] = listingType;
-    jsonData["listing_type_label"] = listingTypeLabel;
-    jsonData["furnishing"] = furnishing;
-    jsonData["furnishing_label"] = furnishingLabel;
-    if (seller != null) {
-      jsonData["seller"] = seller?.toJson();
-    }
-    jsonData["image"] = image;
-    jsonData["location"] = location;
-    jsonData["city_id"] = cityId;
-    jsonData["center_id"] = centerId;
-    jsonData["category_id"] = categoryId;
-    jsonData["category_type"] = categoryType;
-    jsonData["sub_category_id"] = subCategoryId;
-    jsonData["sub_category"] = subCategory;
-    jsonData["date"] = date;
-    if (images != null) {
-      jsonData["images"] = images?.map((e) => e.toJson()).toList();
-    }
-    jsonData["rate"] = rate;
-    jsonData["countCommenets"] = countCommenets;
-    if (commenets != null) {
-      jsonData["commenets"] = commenets?.map((e) => e.toJson()).toList();
-    }
-    if (reviews != null) {
-      jsonData["reviews"] = reviews?.map((e) => e.toJson()).toList();
-    }
-    jsonData["reviews_count"] = reviewsCount;
-    jsonData["isFavourite"] = isFavourite;
-    jsonData["model"] = model;
-    jsonData["marka"] = marka;
-    jsonData["type"] = type;
-    jsonData["created_at"] = createdAt;
-    jsonData["views"] = views;
-    return jsonData;
+  /// The short `desc` when present, otherwise the long `description`.
+  String get displayDescription {
+    final short = desc?.trim() ?? '';
+    return short.isNotEmpty ? desc! : (description ?? '');
   }
+
+  /// Trimmed location, or null when the backend sent none.
+  String? get locationText {
+    final text = location?.toString().trim() ?? '';
+    return text.isEmpty ? null : text;
+  }
+
+  /// "type  •  model", skipping the empty parts.
+  String get typeAndModel => [
+    type,
+    model,
+  ].where((part) => part?.trim().isNotEmpty ?? false).join('  •  ');
+
+  bool matchesQuery(String lowerCaseQuery) =>
+      (name ?? '').toLowerCase().contains(lowerCaseQuery) ||
+      (desc ?? '').toLowerCase().contains(lowerCaseQuery);
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'desc': desc,
+    'description': description,
+    'discount': discount,
+    'final_price': finalPrice,
+    'is_negotiable': isNegotiable,
+    'is_urgent': isUrgent,
+    'status': status,
+    'is_paused': isPaused,
+    'price': price,
+    'old_price': oldPrice,
+    'currency': currency,
+    'shipping_type': shippingType,
+    'shipping_type_label': shippingTypeLabel,
+    'condition': condition,
+    'condition_label': conditionLabel,
+    'listing_type': listingType,
+    'listing_type_label': listingTypeLabel,
+    'furnishing': furnishing,
+    'furnishing_label': furnishingLabel,
+    if (seller != null) 'seller': seller!.toJson(),
+    'image': image,
+    'location': location,
+    'city_id': cityId,
+    'center_id': centerId,
+    'category_id': categoryId,
+    'category_type': categoryType,
+    'sub_category_id': subCategoryId,
+    'sub_category': subCategory,
+    'date': date,
+    if (images != null) 'images': [for (final img in images!) img.toJson()],
+    'rate': rate,
+    'countCommenets': countCommenets,
+    if (commenets != null)
+      'commenets': [for (final c in commenets!) c.toJson()],
+    if (reviews != null) 'reviews': [for (final r in reviews!) r.toJson()],
+    'reviews_count': reviewsCount,
+    'isFavourite': isFavourite,
+    'model': model,
+    'marka': marka,
+    'type': type,
+    'created_at': createdAt,
+    'views': views,
+  };
 }
 
-class Reviews {
-  int? id;
-  int? rate;
-  String? commenet;
-  String? user;
-  int? userId;
-  String? userImage;
-  String? createdAt;
-  String? timeAgo;
-
-  Reviews({
+/// A comment or review left on an ad; both lists share the same shape.
+class AdReview {
+  AdReview({
     this.id,
     this.rate,
     this.commenet,
@@ -337,104 +329,51 @@ class Reviews {
     this.timeAgo,
   });
 
-  Reviews.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    rate = _asInt(json["rate"]);
-    commenet = _asString(json["commenet"]);
-    user = _asString(json["user"]);
-    userId = _asInt(json["user_id"]);
-    userImage = _asString(json["user_image"]);
-    createdAt = _asString(json["created_at"]);
-    timeAgo = _asString(json["time_ago"]);
-  }
+  AdReview.fromJson(Map<String, dynamic> json)
+    : id = jsonInt(json['id']),
+      rate = jsonInt(json['rate']),
+      commenet = jsonString(json['commenet']),
+      user = jsonString(json['user']),
+      userId = jsonInt(json['user_id']),
+      userImage = jsonString(json['user_image']),
+      createdAt = jsonString(json['created_at']),
+      timeAgo = jsonString(json['time_ago']);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["rate"] = rate;
-    jsonData["commenet"] = commenet;
-    jsonData["user"] = user;
-    jsonData["user_id"] = userId;
-    jsonData["user_image"] = userImage;
-    jsonData["created_at"] = createdAt;
-    jsonData["time_ago"] = timeAgo;
-    return jsonData;
-  }
-}
+  final int? id;
+  final int? rate;
+  final String? commenet;
+  final String? user;
+  final int? userId;
+  final String? userImage;
+  final String? createdAt;
+  final String? timeAgo;
 
-class Commenets {
-  int? id;
-  int? rate;
-  String? commenet;
-  String? user;
-  int? userId;
-  String? userImage;
-  String? createdAt;
-  String? timeAgo;
-
-  Commenets({
-    this.id,
-    this.rate,
-    this.commenet,
-    this.user,
-    this.userId,
-    this.userImage,
-    this.createdAt,
-    this.timeAgo,
-  });
-
-  Commenets.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    rate = _asInt(json["rate"]);
-    commenet = _asString(json["commenet"]);
-    user = _asString(json["user"]);
-    userId = _asInt(json["user_id"]);
-    userImage = _asString(json["user_image"]);
-    createdAt = _asString(json["created_at"]);
-    timeAgo = _asString(json["time_ago"]);
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["rate"] = rate;
-    jsonData["commenet"] = commenet;
-    jsonData["user"] = user;
-    jsonData["user_id"] = userId;
-    jsonData["user_image"] = userImage;
-    jsonData["created_at"] = createdAt;
-    jsonData["time_ago"] = timeAgo;
-    return jsonData;
-  }
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'rate': rate,
+    'commenet': commenet,
+    'user': user,
+    'user_id': userId,
+    'user_image': userImage,
+    'created_at': createdAt,
+    'time_ago': timeAgo,
+  };
 }
 
 class Images {
-  int? id;
-  String? image;
-
   Images({this.id, this.image});
 
-  Images.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    image = _asString(json["image"]);
-  }
+  Images.fromJson(Map<String, dynamic> json)
+    : id = jsonInt(json['id']),
+      image = jsonString(json['image']);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["image"] = image;
-    return jsonData;
-  }
+  final int? id;
+  final String? image;
+
+  Map<String, dynamic> toJson() => {'id': id, 'image': image};
 }
 
 class Seller {
-  int? id;
-  String? name;
-  String? image;
-  String? phone;
-  int? rating;
-  int? reviewsCount;
-
   Seller({
     this.id,
     this.name,
@@ -444,23 +383,27 @@ class Seller {
     this.reviewsCount,
   });
 
-  Seller.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    name = _asString(json["name"]);
-    image = _asString(json["image"]);
-    phone = _asString(json["phone"]);
-    rating = _asInt(json["rating"]);
-    reviewsCount = _asInt(json["reviews_count"]);
-  }
+  Seller.fromJson(Map<String, dynamic> json)
+    : id = jsonInt(json['id']),
+      name = jsonString(json['name']),
+      image = jsonString(json['image']),
+      phone = jsonString(json['phone']),
+      rating = jsonInt(json['rating']),
+      reviewsCount = jsonInt(json['reviews_count']);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["name"] = name;
-    jsonData["image"] = image;
-    jsonData["phone"] = phone;
-    jsonData["rating"] = rating;
-    jsonData["reviews_count"] = reviewsCount;
-    return jsonData;
-  }
+  final int? id;
+  final String? name;
+  final String? image;
+  final String? phone;
+  final int? rating;
+  final int? reviewsCount;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'image': image,
+    'phone': phone,
+    'rating': rating,
+    'reviews_count': reviewsCount,
+  };
 }
