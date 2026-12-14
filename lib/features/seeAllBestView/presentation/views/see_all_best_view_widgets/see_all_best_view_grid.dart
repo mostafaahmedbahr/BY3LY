@@ -15,32 +15,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'see_all_best_view_grid_item.dart';
 import 'see_all_best_view_shimmer.dart';
 
-/// Most-viewed ads grid with a local search box. The next page loads as the
-/// user nears the bottom of the grid.
+/// Grid of the most-viewed ads with a local search box on top.
 class SeeAllBestViewGrid extends StatefulWidget {
   const SeeAllBestViewGrid({super.key});
-
-  static const double searchGap = 12;
-
-  /// Fixed height instead of a ratio — avoids vertical overflows on narrow
-  /// screens. Shared with the skeleton.
-  static const gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 2,
-    mainAxisSpacing: 12,
-    crossAxisSpacing: 12,
-    mainAxisExtent: 235,
-  );
 
   @override
   State<SeeAllBestViewGrid> createState() => _SeeAllBestViewGridState();
 }
 
 class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
-  /// Start the next page this far before the end of the grid.
-  static const double _loadMoreThreshold = 400;
-
   final _searchController = TextEditingController();
-  final _scrollController = ScrollController();
   final _debounce = SearchDebouncer();
   final _filteredCache = FilteredListCache<Products>();
 
@@ -50,8 +34,7 @@ class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_maybeLoadMore);
-    // Loaded only when the screen opens. A cubit that already tried (even
+    // Loaded only when this screen opens. A cubit that already tried (even
     // with an error) is left to its own retry.
     if (!_cubit.hasLoaded && _cubit.state is SeeAllBestViewInitialState) {
       _cubit.getBestViewProducts();
@@ -61,18 +44,8 @@ class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
   @override
   void dispose() {
     _debounce.dispose();
-    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
-  }
-
-  /// Also runs after each build, so a first page too short to scroll still
-  /// pulls in the next one. Skipped after a failed page until the user retries.
-  void _maybeLoadMore() {
-    if (!_scrollController.hasClients || !_cubit.hasMore) return;
-    if (_cubit.state is SeeAllBestViewPaginationErrorState) return;
-    final position = _scrollController.position;
-    if (position.extentAfter < _loadMoreThreshold) _cubit.loadMore();
   }
 
   List<Products> _filtered(List<Products> source) {
@@ -92,8 +65,7 @@ class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
   Widget build(BuildContext context) {
     return BlocBuilder<SeeAllBestViewCubit, SeeAllBestViewStates>(
       builder: (context, state) {
-        if (state is SeeAllBestViewLoadingState ||
-            state is SeeAllBestViewInitialState) {
+        if (state is SeeAllBestViewLoadingState) {
           return const SeeAllBestViewShimmer();
         }
         if (state is SeeAllBestViewErrorState) {
@@ -102,30 +74,24 @@ class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
             onTap: _cubit.getBestViewProducts,
           );
         }
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _maybeLoadMore();
-        });
         final products = _filtered(_cubit.products);
         return Column(
           children: [
             _buildSearchField(),
-            const SizedBox(height: SeeAllBestViewGrid.searchGap),
+            const SizedBox(height: 12),
             Expanded(
-              child: products.isEmpty
-                  ? _buildEmpty()
-                  : CustomScrollView(
-                      controller: _scrollController,
-                      slivers: [
-                        SliverGrid.builder(
-                          gridDelegate: SeeAllBestViewGrid.gridDelegate,
-                          itemCount: products.length,
-                          itemBuilder: (_, index) =>
-                              SeeAllBestViewGridItem(product: products[index]),
-                        ),
-                        SliverToBoxAdapter(child: _buildFooter(state)),
-                      ],
-                    ),
+              child: products.isEmpty ? _buildEmpty() : _buildGrid(products),
             ),
+            if (_cubit.hasMore) _buildSeeMoreButton(state),
+            if (state is SeeAllBestViewPaginationErrorState)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  state.error,
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                  textAlign: TextAlign.center,
+                ),
+              ),
           ],
         );
       },
@@ -174,39 +140,37 @@ class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
     );
   }
 
-  /// Spinner while the next page loads; the error with a retry if it failed.
-  Widget _buildFooter(SeeAllBestViewStates state) {
-    if (state is SeeAllBestViewPaginatingState) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
-        child: Center(
-          child: SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
-      );
-    }
-    if (state is SeeAllBestViewPaginationErrorState) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(
-          children: [
-            Text(
-              state.error,
-              style: const TextStyle(color: Colors.red, fontSize: 12),
-              textAlign: TextAlign.center,
-            ),
-            TextButton.icon(
-              onPressed: _cubit.loadMore,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: Text(context.tr(LocaleKeys.retry)),
-            ),
-          ],
-        ),
-      );
-    }
-    return const SizedBox(height: 12);
+  Widget _buildGrid(List<Products> products) {
+    return GridView.builder(
+      padding: const EdgeInsets.only(bottom: 12),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        // Fixed height instead of ratio — avoids vertical overflows on
+        // narrow screens.
+        mainAxisExtent: 235,
+      ),
+      itemCount: products.length,
+      itemBuilder: (_, index) =>
+          SeeAllBestViewGridItem(product: products[index]),
+    );
+  }
+
+  Widget _buildSeeMoreButton(SeeAllBestViewStates state) {
+    final isPaginating = state is SeeAllBestViewPaginatingState;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: OutlinedButton(
+        onPressed: isPaginating ? null : _cubit.loadMore,
+        child: isPaginating
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(context.tr(LocaleKeys.seeMore)),
+      ),
+    );
   }
 }

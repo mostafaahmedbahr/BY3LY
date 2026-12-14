@@ -404,7 +404,7 @@ void main() {
       expect(repo.calls, 2);
     });
 
-    testWidgets('a first page too short to scroll pulls in the next one', (
+    testWidgets('load-more button fetches and shows the next page', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 1600);
@@ -428,44 +428,15 @@ void main() {
       );
       await _settle(tester);
 
+      expect(find.text('رؤية المزيد'), findsOneWidget);
+      expect(find.text('منتج 22'), findsNothing);
+
+      await tester.tap(find.text('رؤية المزيد'));
+      await _settle(tester);
+
       expect(repo.lastPage, 2);
-      expect(find.text('منتج 21'), findsOneWidget);
       expect(find.text('منتج 22'), findsOneWidget);
-      expect(repo.calls, 2);
-      await cubit.close();
-    });
-
-    testWidgets('scrolling near the bottom loads the next page', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(390, 700);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      final repo = FakeSeeAllBestViewRepo(
-        pageOneFixture: _bestViewPage(1, List.generate(10, (i) => i + 1)),
-        pageTwoFixture: _bestViewPage(2, [99]),
-      );
-      final cubit = SeeAllBestViewCubit(repo);
-      await cubit.getBestViewProducts();
-      await tester.pumpWidget(
-        _harness(
-          providers: [BlocProvider<SeeAllBestViewCubit>.value(value: cubit)],
-          child: const SeeAllBestViewGrid(),
-        ),
-      );
-      await _settle(tester);
-      expect(repo.calls, 1);
-
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -1200));
-      await _settle(tester);
-
-      expect(repo.lastPage, 2);
-      expect(cubit.products.last.id, 99);
-      expect(cubit.hasMore, isFalse);
+      expect(find.text('رؤية المزيد'), findsNothing);
       await cubit.close();
     });
 

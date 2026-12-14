@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'see_all_best_view_grid.dart';
 
+/// Most-viewed ads grid with a local search box.
 class SeeAllBestViewBody extends StatelessWidget {
   const SeeAllBestViewBody({super.key});
 

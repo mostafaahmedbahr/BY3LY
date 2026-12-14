@@ -1,21 +1,38 @@
 abstract class SeeAllBestViewStates {}
 
-class SeeAllBestViewInitialState extends SeeAllBestViewStates {}
+class SeeAllBestViewInitialState extends SeeAllBestViewStates {
+  @override
+  String toString() => 'SeeAllBestViewInitialState';
+}
 
-/// First page is loading — the screen shows the skeleton.
-class SeeAllBestViewLoadingState extends SeeAllBestViewStates {}
+class SeeAllBestViewLoadingState extends SeeAllBestViewStates {
+  @override
+  String toString() => 'SeeAllBestViewLoadingState';
+}
 
-class SeeAllBestViewSuccessState extends SeeAllBestViewStates {}
+class SeeAllBestViewSuccessState extends SeeAllBestViewStates {
+  @override
+  String toString() => 'SeeAllBestViewSuccessState';
+}
 
 class SeeAllBestViewErrorState extends SeeAllBestViewStates {
   SeeAllBestViewErrorState(this.error);
   final String error;
+
+  @override
+  String toString() => 'SeeAllBestViewErrorState(error: $error)';
 }
 
-/// Next page is loading in the background — the grid stays on screen.
-class SeeAllBestViewPaginatingState extends SeeAllBestViewStates {}
+/// Silent background state for "load more" — the grid stays on screen.
+class SeeAllBestViewPaginatingState extends SeeAllBestViewStates {
+  @override
+  String toString() => 'SeeAllBestViewPaginatingState';
+}
 
 class SeeAllBestViewPaginationErrorState extends SeeAllBestViewStates {
   SeeAllBestViewPaginationErrorState(this.error);
   final String error;
+
+  @override
+  String toString() => 'SeeAllBestViewPaginationErrorState(error: $error)';
 }

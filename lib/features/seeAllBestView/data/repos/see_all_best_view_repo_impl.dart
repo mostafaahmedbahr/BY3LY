@@ -21,12 +21,15 @@ class SeeAllBestViewRepoImpl implements SeeAllBestViewRepo {
         endPoint: EndPoints.bestAllView,
         query: {"page": page},
       );
-      return right(SeeAllBestViewModel.fromJson(response.data));
-    } on DioException catch (e) {
-      logWarning('SeeAllBestViewRepo error: $e');
-      return left(ServerFailure.fromDioError(e));
+      final result = SeeAllBestViewModel.fromJson(response.data);
+      logWarning(
+        'SeeAllBestViewRepo: ${(result.data?.products ?? []).length} products',
+      );
+      return right(result);
     } catch (e, s) {
-      logWarning('SeeAllBestViewRepo error: $e\n$s');
+      logWarning('SeeAllBestViewRepo error: $e');
+      logWarning(s.toString());
+      if (e is DioException) return left(ServerFailure.fromDioError(e));
       return left(ServerFailure(e.toString()));
     }
   }
