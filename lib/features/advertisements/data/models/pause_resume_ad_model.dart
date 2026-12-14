@@ -1,4 +1,4 @@
-import 'json_value.dart';
+import 'package:by3ly/core/general_models/json_value.dart';
 
 /// Response of `pauseAd` / `resumeAd`:
 /// ```json

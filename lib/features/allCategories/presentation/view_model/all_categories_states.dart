@@ -1,17 +1,30 @@
-import 'package:by3ly/features/allCategories/data/models/all_categories_model.dart';
+import '../../data/models/all_categories_model.dart';
 
-abstract class AllCategoriesStates {}
+sealed class AllCategoriesStates {}
 
-class AllCategoriesInitState extends AllCategoriesStates {}
+class AllCategoriesInitState extends AllCategoriesStates {
+  @override
+  String toString() => 'AllCategoriesInitState';
+}
 
-class GetAllCategoriesLoading extends AllCategoriesStates {}
+class GetAllCategoriesLoading extends AllCategoriesStates {
+  @override
+  String toString() => 'GetAllCategoriesLoading';
+}
 
 class GetAllCategoriesSuccess extends AllCategoriesStates {
-  final AllCategoriesModel allCategoriesModel;
-  GetAllCategoriesSuccess(this.allCategoriesModel);
+  GetAllCategoriesSuccess(this.categories);
+  final List<MainCategory> categories;
+
+  @override
+  String toString() =>
+      'GetAllCategoriesSuccess(categories: ${categories.length})';
 }
 
 class GetAllCategoriesError extends AllCategoriesStates {
-  final String message;
   GetAllCategoriesError(this.message);
+  final String message;
+
+  @override
+  String toString() => 'GetAllCategoriesError(message: $message)';
 }

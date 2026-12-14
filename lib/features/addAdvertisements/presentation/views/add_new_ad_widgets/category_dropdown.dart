@@ -37,18 +37,12 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
             if (state is GetAllCategoriesLoading) {
               return const DropdownSpinner();
             }
-            final categories =
-                context
-                    .read<AllCategoriesCubit>()
-                    .allCategoriesModel
-                    ?.data
-                    ?.categories ??
-                [];
+            final categories = context.read<AllCategoriesCubit>().categories;
             // Guard: passing a value that is not in items crashes
             // DropdownButtonFormField (assertion). Locked categories are
             // never valid values either. Fall back to null.
             final availableIds = categories
-                .where((c) => isCategoryAvailable(c.isAvailable))
+                .where((c) => c.isAvailable)
                 .map((c) => c.id)
                 .toSet();
             final safeCat = availableIds.contains(adCubit.categoryId)
@@ -59,7 +53,7 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
               initialValue: safeCat,
               isExpanded: true,
               items: categories.map((c) {
-                final locked = !isCategoryAvailable(c.isAvailable);
+                final locked = !c.isAvailable;
                 return DropdownMenuItem<int>(
                   value: c.id,
                   child: categoryDropdownLabel(c.name, locked: locked),
@@ -69,9 +63,9 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
                 if (value == null) return;
                 final selected = categories.firstWhere(
                   (c) => c.id == value,
-                  orElse: () => Categories(),
+                  orElse: () => const MainCategory(),
                 );
-                if (!isCategoryAvailable(selected.isAvailable)) {
+                if (!selected.isAvailable) {
                   await showCategoryUnavailableDialog(context);
                   if (mounted) setState(() => _rejectVersion++);
                   return;

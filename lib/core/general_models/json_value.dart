@@ -2,7 +2,7 @@
 ///
 /// The backend is inconsistent about types: the same key may arrive as a
 /// `bool`, a number or a `String` depending on the endpoint, so every model
-/// in this feature reads its fields through these helpers.
+/// that uses them reads its fields through these helpers.
 library;
 
 int? jsonInt(Object? value) => switch (value) {

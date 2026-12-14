@@ -101,7 +101,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
   late final TextEditingController _minController;
   late final TextEditingController _maxController;
 
-  List<cats.Categories> _categories = [];
+  List<cats.MainCategory> _categories = [];
   List<subs.SubCategories> _subCategories = [];
   bool _loadingCats = false;
   bool _loadingSubs = false;
@@ -163,18 +163,18 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
 
   Future<void> _loadCategories() async {
     // Session cache first: no network call on reopen.
-    final cachedCats = AllCategoriesCubit.cachedModel?.data?.categories ?? [];
+    final cachedCats = AllCategoriesCubit.cachedCategories ?? const [];
     if (cachedCats.isNotEmpty) {
       if (!mounted) return;
       final preselected = cachedCats.firstWhere(
         (c) => c.id == _categoryId,
-        orElse: () => cats.Categories(),
+        orElse: () => const cats.MainCategory(),
       );
       setState(() {
         _loadingCats = false;
         _catsError = null;
         _categories = cachedCats;
-        if (!isCategoryAvailable(preselected.isAvailable)) {
+        if (!preselected.isAvailable) {
           _categoryId = null;
           _subCategoryId = null;
         }
@@ -200,16 +200,16 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     }
     if (!mounted) return;
     final cubit = context.read<AllCategoriesCubit>();
-    final list = cubit.allCategoriesList;
+    final list = cubit.categories;
     final state = cubit.state;
     final preselected = list.firstWhere(
       (c) => c.id == _categoryId,
-      orElse: () => cats.Categories(),
+      orElse: () => const cats.MainCategory(),
     );
     setState(() {
       _loadingCats = false;
       _categories = list;
-      if (!isCategoryAvailable(preselected.isAvailable)) {
+      if (!preselected.isAvailable) {
         _categoryId = null;
         _subCategoryId = null;
       }
@@ -264,9 +264,9 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     if (value != null) {
       final selected = _categories.firstWhere(
         (c) => c.id == value,
-        orElse: () => cats.Categories(),
+        orElse: () => const cats.MainCategory(),
       );
-      if (!isCategoryAvailable(selected.isAvailable)) {
+      if (!selected.isAvailable) {
         await showCategoryUnavailableDialog(context);
         if (!mounted) return;
         // Rebuild the field so the rejected value does not stay selected.
@@ -350,7 +350,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
       );
     }
     final ids = _categories
-        .where((c) => isCategoryAvailable(c.isAvailable))
+        .where((c) => c.isAvailable)
         .map((c) => c.id)
         .toSet();
     final safeCat = ids.contains(_categoryId) ? _categoryId : null;
@@ -361,10 +361,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
       items: _categories.map((c) {
         return DropdownMenuItem<int>(
           value: c.id,
-          child: categoryDropdownLabel(
-            c.name,
-            locked: !isCategoryAvailable(c.isAvailable),
-          ),
+          child: categoryDropdownLabel(c.name, locked: !c.isAvailable),
         );
       }).toList(),
       onChanged: _onCategoryChanged,

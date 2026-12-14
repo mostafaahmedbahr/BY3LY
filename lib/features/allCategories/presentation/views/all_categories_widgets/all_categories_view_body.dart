@@ -1,91 +1,54 @@
-import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
-import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_cubit.dart';
-import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_states.dart';
-import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../../main_importants.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'category_list_tile.dart';
-import 'get_all_categories_loading_list.dart';
+import '../../view_model/all_categories_cubit.dart';
+import '../../view_model/all_categories_states.dart';
+import 'all_categories_list.dart';
+import 'all_categories_loading_list.dart';
 
 class AllCategoriesViewBody extends StatelessWidget {
   const AllCategoriesViewBody({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<AllCategoriesCubit>();
+    Future<void> refresh() => cubit.getAllCategories(forceRefresh: true);
+
     return BlocBuilder<AllCategoriesCubit, AllCategoriesStates>(
-      builder: (context, state) {
-        final cubit = context.read<AllCategoriesCubit>();
-
-        if (state is GetAllCategoriesLoading) {
-          return const GetAllCategoriesLoadingList();
-        }
-
-        if (state is GetAllCategoriesError) {
-          return CustomErrorWidget(
-            error: state.message.toString(),
-            onTap: () => context.read<AllCategoriesCubit>().getAllCategories(
-              forceRefresh: true,
-            ),
-          );
-        }
-
-        final categories = cubit.allCategoriesList;
-
-        if (categories.isEmpty) {
-          return Center(child: Text(context.tr(LocaleKeys.noCategoriesYet)));
-        }
-
-        return Padding(
-          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 18.w),
-          child: AnimationLimiter(
-            child: ListView.separated(
-              physics: const BouncingScrollPhysics(),
-              itemCount: categories.length,
-              itemBuilder: (context, index) {
-                final category = categories[index];
-                final locked = !isCategoryAvailable(category.isAvailable);
-
-                return AnimationConfiguration.staggeredList(
-                  position: index,
-                  duration: const Duration(milliseconds: 450),
-                  child: SlideAnimation(
-                    verticalOffset: 25,
-                    child: FadeInAnimation(
-                      child: CategoryListTile(
-                        title: category.name.toString(),
-                        subtitle:
-                            '${category.subCategories?.length ?? 0} ${context.tr(LocaleKeys.subCategoriesSuffix)}',
-                        image: category.image.toString(),
-                        locked: locked,
-                        onTap: () {
-                          if (locked) {
-                            showCategoryUnavailableDialog(context);
-                            return;
-                          }
-                          context.pushNamed(
-                            Routes.allSubCategoriesView,
-                            arguments: {
-                              "mainCategoryName": category.name.toString(),
-                              "mainCategoryId": category.id,
-                              "mainCategoryImage": category.image.toString(),
-                              "mainCategoryIsAvailable": true,
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                );
-              },
-              separatorBuilder: (context, index) {
-                return SizedBox(height: 5.h);
-              },
-            ),
-          ),
-        );
+      builder: (context, state) => switch (state) {
+        AllCategoriesInitState() ||
+        GetAllCategoriesLoading() => const AllCategoriesLoadingList(),
+        GetAllCategoriesError(:final message) => CustomErrorWidget(
+          error: message,
+          onTap: refresh,
+        ),
+        GetAllCategoriesSuccess(:final categories) => RefreshIndicator(
+          color: AppColors.mainColor,
+          onRefresh: refresh,
+          child: categories.isEmpty
+              ? const _EmptyCategories()
+              : AllCategoriesList(categories: categories),
+        ),
       },
+    );
+  }
+}
+
+/// Scrollable so pull-to-refresh still works on an empty list.
+class _EmptyCategories extends StatelessWidget {
+  const _EmptyCategories();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: SizedBox(
+          height: constraints.maxHeight,
+          child: Center(child: Text(context.tr(LocaleKeys.noCategoriesYet))),
+        ),
+      ),
     );
   }
 }

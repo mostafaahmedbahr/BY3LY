@@ -22,18 +22,22 @@ class CategoryListTile extends StatelessWidget {
   final bool locked;
   final VoidCallback onTap;
 
+  /// Card height and corner radius, shared with the loading skeleton.
+  static double height() => 105.h;
+  static double radius() => 20.r;
+
   @override
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(radius()),
         child: Ink(
-          height: 105.h,
+          height: height(),
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(radius()),
             border: Border.all(
               color: AppColors.mainColor.withValues(alpha: 0.10),
             ),
@@ -113,15 +117,12 @@ class _CategoryImage extends StatelessWidget {
             width: width,
             height: height,
             child: url != null && url.isNotEmpty
-                ? Hero(
-                    tag: 'category_$url',
-                    child: CustomNetWorkImage(
-                      imageUrl: url,
-                      height: height,
-                      width: width,
-                      raduis: radius,
-                      fit: BoxFit.cover,
-                    ),
+                ? CustomNetWorkImage(
+                    imageUrl: url,
+                    height: height,
+                    width: width,
+                    raduis: radius,
+                    fit: BoxFit.cover,
                   )
                 : ColoredBox(
                     color: AppColors.mainColor.withValues(alpha: 0.09),
