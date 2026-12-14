@@ -1,17 +1,14 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/core/utils/app_images/app_images.dart';
-import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:by3ly/core/app_services/remote_services/force_update_service.dart';
-import 'package:by3ly/features/forceUpdate/presentation/views/force_update_view.dart';
-import 'package:by3ly/features/forceUpdate/presentation/views/force_update_watcher.dart';
-import 'package:by3ly/features/layout/presentation/views/layout_view.dart';
-import 'package:by3ly/features/onBoarding/presentation/views/on_boarding_view.dart';
-import 'package:by3ly/core/app_services/local_services/cache_token.dart';
+import 'package:by3ly/features/splash/presentation/view_model/splash_animations.dart';
+import 'package:by3ly/features/splash/presentation/view_model/splash_destination.dart';
+import 'package:by3ly/features/splash/presentation/views/widgets/splash_background.dart';
+import 'package:by3ly/features/splash/presentation/views/widgets/splash_fade_route.dart';
+import 'package:by3ly/features/splash/presentation/views/widgets/splash_loading_dots.dart';
+import 'package:by3ly/features/splash/presentation/views/widgets/splash_logo.dart';
 import 'package:flutter/material.dart';
 
-/// Premium splash — brand gradient background, the transparent بيعلي
-/// wordmark fading/sliding in, and a gold hairline flourish under the
-/// localized tagline. Auto-navigates once the intro completes.
+/// Brand splash: animates the wordmark in over a living background, then
+/// navigates once both the intro and the force-update check are done.
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
 
@@ -19,155 +16,76 @@ class SplashView extends StatefulWidget {
   State<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends State<SplashView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _fade;
-  late final Animation<Offset> _slide;
-  late final Animation<double> _scale;
+class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
+  /// One-shot intro (logo entrance, shimmer, flourish).
+  late final AnimationController _intro;
 
-  /// Started with the intro animation so the version check adds no delay.
+  /// Endless loop for the glow pulse, rings and loading dots.
+  late final AnimationController _loop;
+
+  late final SplashAnimations _animations;
+
+  /// Started alongside the intro so the version check adds no delay.
   late final Future<ForceUpdateResult> _updateCheck;
 
   @override
   void initState() {
     super.initState();
     _updateCheck = ForceUpdateService.check();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 1600),
+    _loop = AnimationController(
+      duration: const Duration(milliseconds: 2400),
       vsync: this,
-    )..forward().then((_) => _goNext());
-
-    _fade = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
+    )..repeat();
+    _intro = AnimationController(
+      duration: SplashAnimations.duration,
+      vsync: this,
     );
-    _slide = Tween<Offset>(begin: const Offset(0, 0.10), end: Offset.zero)
-        .animate(
-          CurvedAnimation(
-            parent: _controller,
-            curve: const Interval(0.0, 0.80, curve: Curves.easeOutCubic),
-          ),
-        );
-    _scale = Tween<double>(begin: 0.90, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.1, 1.0, curve: Curves.easeOutBack),
-      ),
-    );
+    _animations = SplashAnimations(_intro);
+    _intro.forward().then((_) => _goNext());
   }
 
   Future<void> _goNext() async {
     final update = await _updateCheck;
     if (!mounted) return;
-    if (update.isRequired) ForceUpdateWatcher.isShowing = true;
-    final Widget next = update.isRequired
-        ? ForceUpdateView(
-            storeUrl: update.storeUrl,
-            message: update.message,
-          )
-        : (CacheTokenManger.userToken != null || GuestGuard.isGuest)
-        ? const LayoutView()
-        : const OnBoardingView();
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 450),
-        reverseTransitionDuration: const Duration(milliseconds: 250),
-        pageBuilder: (_, _, _) => next,
-        transitionsBuilder: (_, animation, _, child) {
-          return FadeTransition(
-            opacity: CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            ),
-            child: child,
-          );
-        },
-      ),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(SplashFadeRoute(page: SplashDestination.resolve(update)));
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _intro.dispose();
+    _loop.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.darkMainColor,
-              AppColors.mainColor,
-              AppColors.secondColor,
-            ],
-            stops: [0.0, 0.55, 1.0],
-          ),
-        ),
+      body: SplashBackground(
+        loop: _loop,
+        reveal: _animations.ambient,
         child: Stack(
+          alignment: Alignment.center,
           children: [
-            // Soft glow behind the logo for depth.
-            Positioned(
-              top: MediaQuery.of(context).size.height * 0.18,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: Container(
-                  height: 240,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppColors.yellowColor.withValues(alpha: 0.28),
-                        AppColors.yellowColor.withValues(alpha: 0.0),
-                      ],
-                    ),
+            FadeTransition(
+              opacity: _animations.fade,
+              child: SlideTransition(
+                position: _animations.slide,
+                child: ScaleTransition(
+                  scale: _animations.scale,
+                  child: SplashLogo(
+                    shimmer: _animations.shimmer,
+                    flourish: _animations.flourish,
                   ),
                 ),
               ),
             ),
-            Center(
+            PositionedDirectional(
+              bottom: MediaQuery.paddingOf(context).bottom + 48,
               child: FadeTransition(
-                opacity: _fade,
-                child: SlideTransition(
-                  position: _slide,
-                  child: ScaleTransition(
-                    scale: _scale,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          AppImages.brandSloganTransparent,
-                          width: 240,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(height: 14),
-                        // Gold flourish — a small premium divider.
-                        Container(
-                          height: 2.4,
-                          width: 54,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.yellowColor.withValues(alpha: 0.0),
-                                AppColors.yellowColor,
-                                AppColors.yellowColor.withValues(alpha: 0.0),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                opacity: _animations.footer,
+                child: SplashLoadingDots(loop: _loop),
               ),
             ),
           ],
