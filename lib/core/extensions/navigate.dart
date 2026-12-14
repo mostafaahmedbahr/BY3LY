@@ -29,13 +29,8 @@ extension Navigation on BuildContext {
     );
   }
 
-  void pop() => Navigator.of(this).pop();
-  void popWithData(dynamic data) => Navigator.of(this).pop(data);
+  void pop<T extends Object?>([T? result]) => Navigator.of(this).pop(result);
 
   void popUntil(RoutePredicate predicate) =>
       Navigator.of(this).popUntil(predicate);
-}
-
-extension StringExtension on String? {
-  bool isNullOrEmpty() => this == null || this == "";
 }

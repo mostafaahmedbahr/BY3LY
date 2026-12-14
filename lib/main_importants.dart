@@ -13,7 +13,6 @@ export 'package:cherry_toast/cherry_toast.dart';
 export 'package:flutter_bloc/flutter_bloc.dart';
 export 'package:by3ly/core/utils/app_validator/app_validator.dart';
 export 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
-export 'package:by3ly/core/shared_widgets/custom_drop_down.dart';
 export 'package:by3ly/core/errors/failure.dart';
 export 'package:by3ly/core/extensions/log.dart';
 export 'core/utils/log_redactor.dart';

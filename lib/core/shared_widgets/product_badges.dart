@@ -95,7 +95,7 @@ class UrgentBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProductBadge(
-      label: LocaleKeys.urgent.tr(),
+      label: context.tr(LocaleKeys.urgent),
       icon: Icons.bolt_rounded,
       color: AppColors.redColor,
       elevated: elevated,
@@ -109,17 +109,13 @@ class FeaturedBadge extends StatelessWidget {
 
   final bool elevated;
 
-  /// Dark brown keeps the text readable on the yellow background.
-  static const Color _foreground = Color(0xff3D2B00);
-  static const Color _background = Color(0xffF5B301);
-
   @override
   Widget build(BuildContext context) {
     return ProductBadge(
-      label: LocaleKeys.distinguished.tr(),
+      label: context.tr(LocaleKeys.distinguished),
       icon: Icons.auto_awesome_rounded,
-      color: _background,
-      foreground: _foreground,
+      color: AppColors.featuredColor,
+      foreground: AppColors.onFeaturedColor,
       elevated: elevated,
     );
   }
@@ -186,7 +182,7 @@ class ProductViewsLabel extends StatelessWidget {
         Icon(Icons.visibility_outlined, size: fontSize + 2.5, color: tint),
         const SizedBox(width: 3),
         Text(
-          '$count ${LocaleKeys.views.tr()}',
+          '$count ${context.tr(LocaleKeys.views)}',
           style: TextStyle(
             fontSize: fontSize,
             color: tint,

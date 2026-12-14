@@ -1,6 +1,7 @@
 class Routes {
+  const Routes._();
+
   static const String splashView = '/splashView';
-  static const String onBoardingView = '/onBoardingView';
   static const String loginView = '/loginView';
   static const String layoutView = '/layoutView';
   static const String registerView = '/registerView';

@@ -3,15 +3,15 @@ import 'package:shimmer/shimmer.dart';
 
 import '../utils/app_colors/app_colors.dart';
 
+/// Skeleton of the home header (avatar, name, progress, bell).
 class ProfileInfoShimmer extends StatelessWidget {
   const ProfileInfoShimmer({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
-      baseColor: isDark ? const Color(0xFF1E293B) : Colors.grey[300]!,
-      highlightColor: isDark ? const Color(0xFF2C3A50) : Colors.grey[100]!,
+      baseColor: AppColors.shimmerBase,
+      highlightColor: AppColors.shimmerHighlight,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

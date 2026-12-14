@@ -1,8 +1,5 @@
 import 'package:by3ly/core/shared_widgets/fav_heart_button.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
-import 'package:by3ly/core/utils/guest_guard.dart';
-import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
-import 'package:by3ly/features/fav/presentation/view_model/fav_states.dart';
 import '../../main_importants.dart';
 
 // ---------------------------------------------------------------------------
@@ -22,12 +19,12 @@ List<BoxShadow> get _cardShadow => [
 
 BorderSide get _cardBorder => BorderSide(color: AppColors.border, width: 1);
 
-/// Minimal heart: white circle, hairline frame (always), grey outline
-/// heart that flips to a solid red heart instantly on toggle.
+/// Minimal heart: surface circle, hairline frame (red while favourited),
+/// grey outline heart that flips to a solid red heart instantly on toggle.
 ///
 /// Public so non-list surfaces (e.g. the compare screen) can show the exact
 /// same heart used on every product card.
-class MinimalHeart extends StatefulWidget {
+class MinimalHeart extends StatelessWidget {
   const MinimalHeart({
     super.key,
     required this.productId,
@@ -42,65 +39,13 @@ class MinimalHeart extends StatefulWidget {
   final double iconSize;
 
   @override
-  State<MinimalHeart> createState() => _MinimalHeartState();
-}
-
-class _MinimalHeartState extends State<MinimalHeart> {
-  bool? _localFav;
-
-  void _setLocalFav(bool? value) {
-    if (_localFav == value || !mounted) return;
-    setState(() => _localFav = value);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // read (not watch): the listener below only reacts to this product.
-    final cubit = context.read<FavCubit>();
-    final isFav = GuestGuard.isGuest
-        ? false
-        : (_localFav ??
-              cubit.isFavourite(widget.productId) || widget.initialIsFavourite);
-
-    return BlocListener<FavCubit, FavStates>(
-      listener: (context, state) {
-        if (state is GetFavDataSuccess ||
-            state is AddProductToFavSuccess ||
-            state is RemoveProductFromFavSuccess) {
-          // Server list refreshed — re-read the ids for this product.
-          if (mounted) setState(() {});
-          return;
-        }
-        if (state is FavToggleOptimistic &&
-            state.productId == widget.productId) {
-          _setLocalFav(state.isNowFavourite);
-        } else if (state is FavToggleSuccess &&
-            state.productId == widget.productId) {
-          _setLocalFav(state.isNowFavourite);
-        } else if (state is FavToggleError) {
-          _setLocalFav(null);
-        }
-      },
-      child: Container(
-        height: widget.size,
-        width: widget.size,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isFav ? AppColors.redColor : AppColors.border,
-            width: 1.2,
-          ),
-        ),
-        child: Center(
-          child: FavHeartButton(
-            productId: widget.productId,
-            initialIsFavourite: widget.initialIsFavourite,
-            withBackground: false,
-            iconSize: widget.iconSize,
-          ),
-        ),
-      ),
+    return FavHeartButton(
+      productId: productId,
+      initialIsFavourite: initialIsFavourite,
+      size: size,
+      iconSize: iconSize,
+      bordered: true,
     );
   }
 }
@@ -145,6 +90,66 @@ Widget ratingChip(String rating) {
 }
 
 bool _hasValue(String? v) => v?.trim().isNotEmpty ?? false;
+
+/// The API sends "-" when a product has no rating yet.
+bool _hasRating(String? rating) => _hasValue(rating) && rating != '-';
+
+/// Bold price, then the rating and an optional [trailing] widget.
+class _PriceRow extends StatelessWidget {
+  const _PriceRow({this.price, this.rating, this.trailing});
+
+  final String? price;
+  final String? rating;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            price ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppColors.text,
+            ),
+          ),
+        ),
+        if (_hasRating(rating)) ratingChip(rating!),
+        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+      ],
+    );
+  }
+}
+
+/// Publication date with the views count at the end.
+class _DateViewsRow extends StatelessWidget {
+  const _DateViewsRow({this.date, this.views});
+
+  final String? date;
+  final int? views;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        if (_hasValue(date))
+          Expanded(
+            child: Text(
+              date!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+            ),
+          ),
+        if ((views ?? 0) > 0) ProductViewsLabel(views: views),
+      ],
+    );
+  }
+}
 
 /// Shared horizontal product card used everywhere products are listed
 /// in rows (search, favourites, seller products...).
@@ -243,9 +248,7 @@ class ProductRowCard extends StatelessWidget {
                     if (_hasValue(type) || _hasValue(model)) ...[
                       const SizedBox(height: 2),
                       Text(
-                        [type, model]
-                            .where((e) => (e?.trim().isNotEmpty ?? false))
-                            .join('  •  '),
+                        [type, model].where(_hasValue).join('  •  '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -255,52 +258,21 @@ class ProductRowCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            price ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.text,
+                    _PriceRow(
+                      price: price,
+                      rating: rating,
+                      trailing: productId == null
+                          ? null
+                          : MinimalHeart(
+                              productId: productId,
+                              initialIsFavourite: initialIsFavourite,
+                              size: 30,
+                              iconSize: 17,
                             ),
-                          ),
-                        ),
-                        if (_hasValue(rating) && rating != '-')
-                          ratingChip(rating!),
-                        if (productId != null) ...[
-                          const SizedBox(width: 8),
-                          MinimalHeart(
-                            productId: productId,
-                            initialIsFavourite: initialIsFavourite,
-                            size: 30,
-                            iconSize: 17,
-                          ),
-                        ],
-                      ],
                     ),
                     if (_hasValue(date) || (views ?? 0) > 0) ...[
                       const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          if (_hasValue(date))
-                            Expanded(
-                              child: Text(
-                                date!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          if ((views ?? 0) > 0) ProductViewsLabel(views: views),
-                        ],
-                      ),
+                      _DateViewsRow(date: date, views: views),
                     ],
                     if (bottomWidget != null) ...[
                       const SizedBox(height: 4),
@@ -466,45 +438,11 @@ class ProductGridCard extends StatelessWidget {
                       locationRow(location),
                     ],
                     const SizedBox(height: 4),
-                    if (_hasValue(price) ||
-                        (_hasValue(rating) && rating != '-'))
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              price ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.text,
-                              ),
-                            ),
-                          ),
-                          if (_hasValue(rating) && rating != '-')
-                            ratingChip(rating!),
-                        ],
-                      ),
+                    if (_hasValue(price) || _hasRating(rating))
+                      _PriceRow(price: price, rating: rating),
                     if (_hasValue(date) || (views ?? 0) > 0) ...[
                       const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          if (_hasValue(date))
-                            Expanded(
-                              child: Text(
-                                date!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          if ((views ?? 0) > 0) ProductViewsLabel(views: views),
-                        ],
-                      ),
+                      _DateViewsRow(date: date, views: views),
                     ],
                   ],
                 ),

@@ -1,70 +1,68 @@
+import 'dart:async';
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../../main_importants.dart';
-import '../utils/bloc_observer.dart';
+
 import '../../firebase_options.dart';
+import '../../main_importants.dart';
+import '../app_services/local_services/secure_storage_service.dart';
+import 'app_consts/storage_keys.dart';
+import 'bloc_observer.dart';
 import 'get_device_token.dart';
 import 'token_migration.dart';
 
+/// Everything that must be ready before `runApp`, in dependency order.
 class AppInitializer {
+  const AppInitializer._();
+
   static Future<void> init() async {
     WidgetsFlutterBinding.ensureInitialized();
 
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-
-    // 🔹 Firebase Crashlytics
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
       !kDebugMode,
     );
-    // 🔹 Init Cache
+
     await CacheHelper.init();
 
-    // 🔹 One-time migration: move any legacy plaintext token into secure
-    // storage before the first-run cleanup can erase it.
+    // Move any legacy plaintext token into secure storage before the
+    // first-run cleanup below runs.
     await TokenMigration.migrateLegacyToken();
+    await _clearKeychainOnFirstRun();
 
-    // 🔹 First Run Check (قبل أي حاجة)
-    bool isFirstRun = await CacheHelper.getData(key: "firstRun") ?? true;
+    final String? token = await CacheTokenManger.getUserToken();
+    logSuccess('Retrieved token: ${maskSecret(token)}');
 
-    if (isFirstRun) {
-      const storage = FlutterSecureStorage();
-
-      // ✅ مسح كل حاجة
-      await storage.deleteAll(); // مهم جدًا لـ iOS (Keychain)
-      await CacheHelper.clearUserData();
-
-      // حفظ إن ده مش أول مرة
-      await CacheHelper.saveData(key: "firstRun", value: false);
-
-      logWarning("🔥 First Run → Cache Cleared");
-    }
-
-    // 🔹 دلوقتي بقى نقرأ التوكن (مقنّع في اللوج فقط)
-    String? token = await CacheTokenManger.getUserToken();
-    logSuccess("Retrieved token: ${maskSecret(token)}");
-
-    // 🔹 Localization
     await EasyLocalization.ensureInitialized();
 
-    // 🔹 Dependency Injection (restores cached certificate pins first)
+    // Dependency injection (restores cached certificate pins first).
     await setup();
 
-    // 🔹 Device Token (needs Firebase + DI for token syncing). Deferred until
-    // after the first frame so permission prompts/retries never delay splash.
+    // Push permission prompts, token retries and the pin refresh must never
+    // delay the splash, so they run after the first frame. Both swallow their
+    // own failures (offline / backend not deployed yet).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // ignore: unawaited_futures
-      getDeviceToken();
-      // Refresh certificate pin anchors over the already-pinned connection.
-      // Failures (offline / backend not deployed yet) are safely ignored.
-      // ignore: unawaited_futures
-      getIt<ApiService>().refreshCertificatePins();    });
+      unawaited(getDeviceToken());
+      unawaited(getIt<ApiService>().refreshCertificatePins());
+    });
 
-    // 🔹 Bloc Observer
     Bloc.observer = SimpleBlocObserver();
+  }
+
+  /// The iOS Keychain survives an uninstall, so a reinstall would otherwise
+  /// resurrect the previous user's session.
+  static Future<void> _clearKeychainOnFirstRun() async {
+    final bool isFirstRun =
+        CacheHelper.getData(key: StorageKeys.firstRun) ?? true;
+    if (!isFirstRun) return;
+
+    await SecureStorageService.instance.deleteAllData();
+    await CacheHelper.clearUserData();
+    await CacheHelper.saveData(key: StorageKeys.firstRun, value: false);
+    logWarning('First run: cleared secure storage and cached user data');
   }
 }

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../app_services/local_services/cache_helper.dart';
 import '../app_services/remote_services/end_points.dart';
+import '../extensions/log.dart';
 import 'pinned_certificates.dart';
 
 /// Persistence for the remote pin manifest. Kept as an interface so rotation
@@ -80,8 +81,9 @@ class PinRotationManager {
       }
       _manifest = manifest;
       _version = manifest.version;
-    } on Object {
+    } on Object catch (e) {
       // Corrupt or outdated cache is ignored; bundled pins still apply.
+      logWarning('PinRotationManager: ignoring cached manifest — $e');
     }
   }
 
@@ -113,9 +115,10 @@ class PinRotationManager {
       await _store.write(jsonEncode(manifest.toJson()));
       onAnchorsChanged?.call(anchors);
       return true;
-    } on Object {
+    } on Object catch (e) {
       // Offline, 404 (backend contract not deployed yet), malformed payload or
       // rejected manifest: keep the current, known-good anchors.
+      logWarning('PinRotationManager: refresh skipped — $e');
       return false;
     }
   }

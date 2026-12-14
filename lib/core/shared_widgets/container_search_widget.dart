@@ -7,26 +7,33 @@ import '../../features/layout/presentation/view_model/layout_cubit.dart';
 import '../utils/app_images/app_images.dart';
 import 'custom_text_form_filed.dart';
 
+/// Read-only search field that opens the search tab when tapped.
 class ContainerSearchWidget extends StatelessWidget {
   const ContainerSearchWidget({super.key});
 
+  /// Index of the search tab in the bottom navigation.
+  static const int _searchTab = 2;
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        LayoutCubit.get(
-          context,
-        ).changeBottomNav(LayoutCubit.pageIndex = 2, context);
-      },
-      borderRadius: BorderRadius.circular(10),
-      child: IgnorePointer(
-        child: CustomTextFormField(
-          readOnly: true,
-          keyboardType: TextInputType.text,
-          hintText: context.tr(LocaleKeys.searchWithBy3ly),
-          prefixIcon: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: SvgPicture.asset(AppImages.search),
+    final hint = context.tr(LocaleKeys.searchWithBy3ly);
+    return Semantics(
+      button: true,
+      label: hint,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () =>
+            LayoutCubit.get(context).changeBottomNav(_searchTab, context),
+        borderRadius: BorderRadius.circular(10),
+        child: IgnorePointer(
+          child: CustomTextFormField(
+            readOnly: true,
+            keyboardType: TextInputType.text,
+            hintText: hint,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: SvgPicture.asset(AppImages.search),
+            ),
           ),
         ),
       ),

@@ -2,30 +2,47 @@ import 'package:easy_localization/easy_localization.dart';
 
 import '../../../lang/locale_keys.dart';
 
+/// Form validators. Every message is localized.
 class MyValidators {
+  const MyValidators._();
+
+  static final RegExp _emailPattern = RegExp(
+    r'^[a-zA-Z0-9.!#$%&*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$',
+  );
+  static final RegExp _digit = RegExp(r'[0-9]');
+  static final RegExp _specialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]');
+  static final RegExp _upper = RegExp(r'[A-Z]');
+  static final RegExp _lower = RegExp(r'[a-z]');
+  static final RegExp _url = RegExp(
+    r'^(https?://)?' // scheme
+    r'([\w-]+\.)+[\w-]+' // domain
+    r'(:\d+)?' // port
+    r'(/[\w-./?%&=]*)?$', // path and query
+  );
+  static final RegExp _nonDigit = RegExp(r'[^0-9]');
+  static final RegExp _egyptianMobile = RegExp(r'^01[0-9]{9}$');
+
   static String? displayNameValidator(String? displayName) {
     if (displayName == null || displayName.trim().isEmpty) {
-      return LocaleKeys.nameValidate.tr(); // "Name is required"
+      return LocaleKeys.nameValidate.tr();
     }
 
     final trimmed = displayName.trim();
 
     if (trimmed.length < 2) {
-      return LocaleKeys.nameTooShort
-          .tr(); // "Name must be at least 2 characters"
+      return LocaleKeys.nameTooShort.tr();
     }
 
     if (trimmed.length > 50) {
-      return LocaleKeys.nameTooLong.tr(); // "Name cannot exceed 50 characters"
+      return LocaleKeys.nameTooLong.tr();
     }
 
-    if (RegExp(r'[0-9]').hasMatch(trimmed)) {
-      return LocaleKeys.nameNoNumbers.tr(); // "Name cannot contain numbers"
+    if (_digit.hasMatch(trimmed)) {
+      return LocaleKeys.nameNoNumbers.tr();
     }
 
-    if (RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(trimmed)) {
-      return LocaleKeys.nameNoSpecialChars
-          .tr(); // "Name cannot contain special characters"
+    if (_specialChar.hasMatch(trimmed)) {
+      return LocaleKeys.nameNoSpecialChars.tr();
     }
 
     return null;
@@ -33,17 +50,15 @@ class MyValidators {
 
   static String? displayMessageValidator(String? message) {
     if (message == null || message.isEmpty) {
-      return LocaleKeys.messageValidate.tr(); // "Message is required"
+      return LocaleKeys.messageValidate.tr();
     }
 
     if (message.length < 10) {
-      return LocaleKeys.messageTooShort
-          .tr(); // "Message must be at least 10 characters"
+      return LocaleKeys.messageTooShort.tr();
     }
 
     if (message.length > 500) {
-      return LocaleKeys.messageTooLong
-          .tr(); // "Message cannot exceed 500 characters"
+      return LocaleKeys.messageTooLong.tr();
     }
 
     return null;
@@ -51,75 +66,55 @@ class MyValidators {
 
   static String? emailValidator(String? value) {
     if (value == null || value.isEmpty) {
-      return LocaleKeys.emailValidate.tr(); // "Email is required"
+      return LocaleKeys.emailValidate.tr();
     }
 
-    final emailRegex = RegExp(
-      r'^[a-zA-Z0-9.!#$%&*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$',
-    );
-
-    if (!emailRegex.hasMatch(value)) {
-      return LocaleKeys.emailValidate2.tr(); // "Please enter a valid email"
-    }
-
-    // Additional checks for common email issues
+    // Specific problems first, so the user is told what to fix. The format
+    // regex below would reject all of these with a generic message.
     if (value.contains(' ')) {
-      return LocaleKeys.emailNoSpaces.tr(); // "Email cannot contain spaces"
+      return LocaleKeys.emailNoSpaces.tr();
     }
-
+    if ('@'.allMatches(value).length > 1) {
+      return LocaleKeys.emailMultipleAt.tr();
+    }
     if (value.startsWith('.') || value.endsWith('.')) {
-      return LocaleKeys.emailInvalidDots
-          .tr(); // "Email cannot start or end with a dot"
+      return LocaleKeys.emailInvalidDots.tr();
     }
-
-    if ('@.'.allMatches(value).length > 1) {
-      return LocaleKeys.emailMultipleAt
-          .tr(); // "Email can only contain one @ symbol"
+    if (!_emailPattern.hasMatch(value)) {
+      return LocaleKeys.emailValidate2.tr();
     }
-
     return null;
   }
 
   static String? passwordValidator(String? value) {
     if (value == null || value.isEmpty) {
-      return LocaleKeys.passwordValidate.tr(); // "Password is required"
+      return LocaleKeys.passwordValidate.tr();
     }
 
-    // Detailed password requirements
     final requirements = <String>[];
 
     if (value.length < 8) {
-      requirements.add(
-        LocaleKeys.passwordMinLength.tr(),
-      ); // "8 characters minimum"
+      requirements.add(LocaleKeys.passwordMinLength.tr());
     }
 
     if (value.length > 30) {
-      requirements.add(
-        LocaleKeys.passwordMaxLength.tr(),
-      ); // "30 characters maximum"
+      requirements.add(LocaleKeys.passwordMaxLength.tr());
     }
 
-    if (!RegExp(r'[A-Z]').hasMatch(value)) {
-      requirements.add(
-        LocaleKeys.passwordRequireUppercase.tr(),
-      ); // "1 uppercase letter"
+    if (!_upper.hasMatch(value)) {
+      requirements.add(LocaleKeys.passwordRequireUppercase.tr());
     }
 
-    if (!RegExp(r'[a-z]').hasMatch(value)) {
-      requirements.add(
-        LocaleKeys.passwordRequireLowercase.tr(),
-      ); // "1 lowercase letter"
+    if (!_lower.hasMatch(value)) {
+      requirements.add(LocaleKeys.passwordRequireLowercase.tr());
     }
 
-    if (!RegExp(r'\d').hasMatch(value)) {
-      requirements.add(LocaleKeys.passwordRequireNumber.tr()); // "1 number"
+    if (!_digit.hasMatch(value)) {
+      requirements.add(LocaleKeys.passwordRequireNumber.tr());
     }
 
-    if (!RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(value)) {
-      requirements.add(
-        LocaleKeys.passwordRequireSpecial.tr(),
-      ); // "1 special character"
+    if (!_specialChar.hasMatch(value)) {
+      requirements.add(LocaleKeys.passwordRequireSpecial.tr());
     }
 
     if (requirements.isNotEmpty) {
@@ -131,27 +126,19 @@ class MyValidators {
 
   static String? urlValidator(String? value, {bool isRequired = false}) {
     if (isRequired && (value == null || value.isEmpty)) {
-      return LocaleKeys.urlRequired.tr(); // "URL is required"
+      return LocaleKeys.urlRequired.tr();
     }
 
     if (value == null || value.isEmpty) {
       return null;
     }
 
-    final urlRegex = RegExp(
-      r'^(https?://)?' // http:// or https://
-      r'([\w-]+\.)+[\w-]+' // Domain
-      r'(:\d+)?' // Port
-      r'(/[\w-./?%&=]*)?$', // Path and query
-    );
-
-    if (!urlRegex.hasMatch(value)) {
-      return LocaleKeys.urlInvalid.tr(); // "Please enter a valid URL"
+    if (!_url.hasMatch(value)) {
+      return LocaleKeys.urlInvalid.tr();
     }
 
     if (!value.startsWith('http://') && !value.startsWith('https://')) {
-      return LocaleKeys.urlMissingProtocol
-          .tr(); // "URL must start with http:// or https://"
+      return LocaleKeys.urlMissingProtocol.tr();
     }
 
     return null;
@@ -159,17 +146,15 @@ class MyValidators {
 
   static String? repeatPasswordValidator({String? value, String? password}) {
     if (value == null || value.isEmpty) {
-      return LocaleKeys.repeatPasswordRequired
-          .tr(); // "Please repeat your password"
+      return LocaleKeys.repeatPasswordRequired.tr();
     }
 
     if (password == null || password.isEmpty) {
-      return LocaleKeys.enterPasswordFirst
-          .tr(); // "Please enter your password first"
+      return LocaleKeys.enterPasswordFirst.tr();
     }
 
     if (value != password) {
-      return LocaleKeys.passwordsDontMatch.tr(); // "Passwords don't match"
+      return LocaleKeys.passwordsDontMatch.tr();
     }
 
     return null;
@@ -180,15 +165,14 @@ class MyValidators {
       return LocaleKeys.phoneRequired.tr();
     }
 
-    final numericValue = value.replaceAll(RegExp(r'[^0-9]'), '');
+    final numericValue = value.replaceAll(_nonDigit, '');
 
-    // تحقق من الرقم المصري فقط
-    if (!RegExp(r'^01[0-9]{9}$').hasMatch(numericValue)) {
-      return LocaleKeys.phoneEgyptInvalid
-          .tr(); // "يجب أن يتكون الرقم المصري من 11 رقمًا ويبدأ بـ 01"
+    // Egyptian mobile numbers only: 11 digits starting with 01.
+    if (!_egyptianMobile.hasMatch(numericValue)) {
+      return LocaleKeys.phoneEgyptInvalid.tr();
     }
 
-    return null; // valid
+    return null;
   }
 
   static String? ageValidator(String? age) {

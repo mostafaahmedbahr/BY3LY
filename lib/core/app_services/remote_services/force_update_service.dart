@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../extensions/log.dart';
 import 'app_version_service.dart';
 
 /// Result of the startup version check.
@@ -74,7 +75,7 @@ class ForceUpdateService {
     try {
       return await _check().timeout(timeout);
     } catch (e) {
-      debugPrint('🔴 [ForceUpdate] check skipped: $e');
+      logError('[ForceUpdate] check skipped: $e');
       return ForceUpdateResult.none;
     }
   }
@@ -88,12 +89,13 @@ class ForceUpdateService {
     final current = info.version; // x.y.z without the build number
 
     // Payments: shown only when the platform version equals the installed one.
-    final platformVersion =
-        (isAndroid ? model.data.android : model.data.ios).trim();
+    final platformVersion = (isAndroid ? model.data.android : model.data.ios)
+        .trim();
     AppVersionGate.paymentsAllowed =
-        platformVersion.isEmpty || compareVersions(current, platformVersion) == 0;
-    debugPrint(
-      '🟢 [Payments] installed: $current | '
+        platformVersion.isEmpty ||
+        compareVersions(current, platformVersion) == 0;
+    logSuccess(
+      '[Payments] installed: $current | '
       '${isAndroid ? 'android' : 'ios'}: $platformVersion | '
       'enabled: ${AppVersionGate.paymentsAllowed}',
     );
@@ -104,8 +106,8 @@ class ForceUpdateService {
 
     // Any version different from the backend one (older or newer) is blocked.
     final needsUpdate = compareVersions(current, required) != 0;
-    debugPrint(
-      '🟢 [ForceUpdate] installed: $current | required: $required | '
+    logSuccess(
+      '[ForceUpdate] installed: $current | required: $required | '
       'update: $needsUpdate',
     );
     if (!needsUpdate) return ForceUpdateResult.none;
@@ -136,7 +138,9 @@ class ForceUpdateService {
         final url = (results.first as Map)['trackViewUrl'] as String?;
         if (url != null && url.isNotEmpty) return url;
       }
-    } catch (_) {}
+    } catch (e) {
+      logWarning('[ForceUpdate] App Store lookup failed: $e');
+    }
     return null;
   }
 

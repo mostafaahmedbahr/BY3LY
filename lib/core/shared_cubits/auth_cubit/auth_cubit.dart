@@ -4,8 +4,9 @@ import '../../../main_importants.dart';
 import '../../utils/app_consts/storage_keys.dart';
 import 'auth_states.dart';
 
+/// App-wide session state: guest, logged in or logged out.
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit() : super(AuthInitial());
+  AuthCubit() : super(const AuthInitial());
 
   bool isGuest = false;
   String? userToken;
@@ -13,23 +14,24 @@ class AuthCubit extends Cubit<AuthState> {
   /// The secure, in-memory-backed token manager is the single source of truth.
   void checkAuthStatus() {
     userToken = CacheTokenManger.userToken;
-    isGuest = CacheHelper.getData(key: StorageKeys.isGuest) ?? false;
+    isGuest = CacheHelper.getData(key: StorageKeys.isGuest) == true;
 
     if (isGuest) {
-      emit(AuthGuestState());
+      emit(const AuthGuestState());
     } else if (userToken != null) {
-      emit(AuthLoggedInState());
+      emit(const AuthLoggedInState());
     } else {
-      emit(AuthLoggedOutState());
+      emit(const AuthLoggedOutState());
     }
   }
 
   void loginAsGuest() {
     isGuest = true;
     userToken = null;
-    CacheHelper.saveData(key: StorageKeys.isGuest, value: true);
+    // The in-memory mirror updates synchronously; persistence can finish later.
+    unawaited(CacheHelper.saveData(key: StorageKeys.isGuest, value: true));
     // The secure token is intentionally kept so an existing session survives.
-    emit(AuthGuestState());
+    emit(const AuthGuestState());
   }
 
   /// [CacheTokenManger.saveUserToken] already persists the token securely
@@ -37,15 +39,15 @@ class AuthCubit extends Cubit<AuthState> {
   void loginWithToken(String userToken) {
     isGuest = false;
     this.userToken = userToken;
-    CacheHelper.saveData(key: StorageKeys.isGuest, value: false);
-    emit(AuthLoggedInState());
+    unawaited(CacheHelper.saveData(key: StorageKeys.isGuest, value: false));
+    emit(const AuthLoggedInState());
   }
 
   void logout() {
     isGuest = false;
     userToken = null;
     unawaited(CacheTokenManger.clearUserToken());
-    CacheHelper.removeData(key: StorageKeys.isGuest);
-    emit(AuthLoggedOutState());
+    unawaited(CacheHelper.removeData(key: StorageKeys.isGuest));
+    emit(const AuthLoggedOutState());
   }
 }

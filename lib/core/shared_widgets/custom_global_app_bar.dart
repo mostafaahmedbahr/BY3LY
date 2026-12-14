@@ -23,6 +23,7 @@ class CustomGlobalAppbarWidget extends StatelessWidget {
             start: 4,
             child: SafeArea(
               child: IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(
                   Icons.arrow_back_outlined,

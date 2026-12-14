@@ -11,18 +11,19 @@ class AppVersionModel {
 
   factory AppVersionModel.fromJson(Map<String, dynamic> json) {
     return AppVersionModel(
-      status: json['status'] ?? false,
-      message: json['message'] ?? '',
-      data: VersionData.fromJson(json['data'] ?? {}),
+      status: _parseBool(json['status']),
+      message: json['message']?.toString() ?? '',
+      // Laravel sends an empty list instead of an empty object.
+      data: VersionData.fromJson(
+        json['data'] is Map
+            ? Map<String, dynamic>.from(json['data'] as Map)
+            : const {},
+      ),
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'status': status,
-      'message': message,
-      'data': data.toJson(),
-    };
+    return {'status': status, 'message': message, 'data': data.toJson()};
   }
 }
 
@@ -41,10 +42,10 @@ class VersionData {
 
   factory VersionData.fromJson(Map<String, dynamic> json) {
     return VersionData(
-      version: json['version'] ?? '',
-      android: json['android'] ?? '',
-      ios: json['ios'] ?? '',
-      updateMessage: json['update_message'] ?? '',
+      version: json['version']?.toString() ?? '',
+      android: json['android']?.toString() ?? '',
+      ios: json['ios']?.toString() ?? '',
+      updateMessage: json['update_message']?.toString() ?? '',
     );
   }
 
@@ -56,4 +57,12 @@ class VersionData {
       'update_message': updateMessage,
     };
   }
+}
+
+/// The backend sends `status` as a bool, `1`/`0` or `"true"`/`"1"`.
+bool _parseBool(Object? value) {
+  if (value is bool) return value;
+  if (value is num) return value == 1;
+  if (value is String) return value == '1' || value.toLowerCase() == 'true';
+  return false;
 }

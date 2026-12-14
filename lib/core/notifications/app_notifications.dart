@@ -52,7 +52,12 @@ class AppNotifications {
   /// notifications screen (the splash screen owns navigation for ~4s).
   static bool _pendingNavigation = false;
 
+  /// App-lifetime FCM listeners; kept so [initialize] can't register twice.
+  static final List<StreamSubscription<Object?>> _subscriptions = [];
+
   static Future<void> initialize() async {
+    if (_subscriptions.isNotEmpty) return;
+
     try {
       await NotificationService.instance.initialize(
         onTap: (_) => _navigateToNotifications(),
@@ -73,16 +78,14 @@ class AppNotifications {
       logError('Foreground presentation options failed: $e');
     }
 
-    FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
-    FirebaseMessaging.onMessageOpenedApp.listen((_) {
-      _navigateToNotifications();
-    });
-
-    // Keep the backend in sync when the FCM token rotates.
-    FirebaseMessaging.instance.onTokenRefresh.listen((token) async {
-      await CacheHelper.saveData(key: StorageKeys.fcmToken, value: token);
-      await DeviceTokenSync.sync(force: true);
-    });
+    _subscriptions.addAll([
+      FirebaseMessaging.onMessage.listen(_handleForegroundMessage),
+      FirebaseMessaging.onMessageOpenedApp.listen(
+        (_) => _navigateToNotifications(),
+      ),
+      // Keep the backend in sync when the FCM token rotates.
+      FirebaseMessaging.instance.onTokenRefresh.listen(_handleTokenRefresh),
+    ]);
 
     // The first FCM token lookup + backend POST used to block the first
     // frame. Run it after the splash is on screen; getDeviceToken() (also
@@ -123,6 +126,15 @@ class AppNotifications {
     return true;
   }
 
+  static Future<void> _handleTokenRefresh(String token) async {
+    try {
+      await CacheHelper.saveData(key: StorageKeys.fcmToken, value: token);
+      await DeviceTokenSync.sync(force: true);
+    } catch (e) {
+      logError('FCM token refresh handling failed: $e');
+    }
+  }
+
   static Future<void> _handleForegroundMessage(RemoteMessage message) async {
     logWarning('FCM foreground message: ${message.messageId}');
     // iOS displays `notification` payloads itself (presentation options above).
@@ -132,11 +144,11 @@ class AppNotifications {
     }
 
     try {
+      // Android shows nothing in the foreground unless we post it ourselves.
       await NotificationService.instance.showRemoteMessage(message);
     } catch (e) {
       logError('Foreground notification failed: $e');
     }
-    // Show the local notification AND sync the in-app badge + list.
     NotificationsCubit.activeInstance?.onNewNotificationArrived();
   }
 

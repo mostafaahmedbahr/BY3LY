@@ -3,6 +3,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../utils/app_colors/app_colors.dart';
 
+/// Skeleton block shown while content loads.
 class SimmerLoading extends StatelessWidget {
   const SimmerLoading({
     super.key,
@@ -22,7 +23,6 @@ class SimmerLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final box = Container(
       width: width ?? double.infinity,
       height: height ?? double.infinity,
@@ -34,10 +34,8 @@ class SimmerLoading extends StatelessWidget {
     if (!animate) return box;
     return Shimmer.fromColors(
       // Calm, soft loading shimmer (no harsh grey/teal flashing).
-      baseColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFECEFF1),
-      highlightColor: isDark
-          ? const Color(0xFF2C3A50)
-          : const Color(0xFFFAFBFC),
+      baseColor: AppColors.shimmerBase,
+      highlightColor: AppColors.shimmerHighlight,
       period: const Duration(milliseconds: 1600),
       child: box,
     );

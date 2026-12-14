@@ -1,10 +1,15 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
+
+import '../../lang/locale_keys.dart';
 
 abstract class Failure {
   final String errMessage;
   Failure(this.errMessage);
 }
 
+/// A failed API call. [errMessage] is always user-facing: either the
+/// server's own message or a localized fallback.
 class ServerFailure extends Failure {
   ServerFailure(super.errMessage, {this.fieldErrors});
 
@@ -13,89 +18,68 @@ class ServerFailure extends Failure {
   final Map<String, dynamic>? fieldErrors;
 
   factory ServerFailure.fromDioError(DioException dioException) {
+    // ApiService's interceptor already mapped this error; don't map it twice
+    // (the second pass would lose the original socket error).
+    final Object? mapped = dioException.error;
+    if (mapped is ServerFailure) return mapped;
+
     switch (dioException.type) {
       case DioExceptionType.connectionTimeout:
-        return ServerFailure("connectionTimeOut");
-
+        return ServerFailure(LocaleKeys.errorConnectionTimeout.tr());
       case DioExceptionType.sendTimeout:
-        return ServerFailure("sendTimeOut");
-
+        return ServerFailure(LocaleKeys.errorSendTimeout.tr());
       case DioExceptionType.receiveTimeout:
-        return ServerFailure("receiveTimeOut");
-
+      case DioExceptionType.transformTimeout:
+        return ServerFailure(LocaleKeys.errorReceiveTimeout.tr());
+      case DioExceptionType.badCertificate:
+        return ServerFailure(LocaleKeys.errorBadCertificate.tr());
       case DioExceptionType.badResponse:
         return ServerFailure.fromResponse(
           dioException.response?.statusCode ?? 0,
           dioException.response?.data,
         );
-
       case DioExceptionType.cancel:
-        return ServerFailure("requestCanceled");
-
+        return ServerFailure(LocaleKeys.errorRequestCancelled.tr());
+      case DioExceptionType.connectionError:
+        return ServerFailure(LocaleKeys.errorNoInternet.tr());
       case DioExceptionType.unknown:
-        if (dioException.error.toString().contains("SocketException")) {
-          return ServerFailure("noInternet");
+        if (mapped.toString().contains('SocketException')) {
+          return ServerFailure(LocaleKeys.errorNoInternet.tr());
         }
-        return ServerFailure("unexpectedError");
-
-      default:
-        return ServerFailure("Something went wrong. Try again");
+        return ServerFailure(LocaleKeys.errorUnexpected.tr());
     }
   }
 
   factory ServerFailure.fromResponse(int statusCode, dynamic response) {
-    String errorMessage = "Something went wrong. Please try again";
+    final String fallback = LocaleKeys.errorUnexpected.tr();
 
-    if (response is Map<String, dynamic>) {
-      // ✅ Validation Errors (422)
-      if (statusCode == 422 && response["data"] is Map<String, dynamic>) {
-        final Map<String, dynamic> errors =
-            response["data"] as Map<String, dynamic>;
+    if (response is String && response.trim().isNotEmpty) {
+      return ServerFailure(response);
+    }
+    if (response is! Map<String, dynamic>) return ServerFailure(fallback);
 
-        if (errors.isNotEmpty) {
-          final String firstKey = errors.keys.first;
-          final dynamic firstError = errors[firstKey];
-
-          if (firstError is List && firstError.isNotEmpty) {
-            errorMessage = firstError.first.toString();
-          }
-        }
-
-        return ServerFailure(errorMessage, fieldErrors: errors);
-      }
-
-      // ✅ Validation Errors (422)
-      if (statusCode == 404 && response["data"] is Map<String, dynamic>) {
-        final Map<String, dynamic> errors =
-            response["data"] as Map<String, dynamic>;
-
-        if (errors.isNotEmpty) {
-          final String firstKey = errors.keys.first;
-          final dynamic firstError = errors[firstKey];
-
-          if (firstError is List && firstError.isNotEmpty) {
-            errorMessage = firstError.first.toString();
-          }
-        }
-
-        return ServerFailure(errorMessage);
-      }
-
-      // الرسالة العامة
-      errorMessage = response["message"]?.toString() ?? errorMessage;
-    } else if (response is String && response.isNotEmpty) {
-      errorMessage = response;
+    // Laravel validation (422) and "not found" (404) responses carry the
+    // per-field errors in `data`; the first one is the most relevant.
+    final dynamic errors = response['data'];
+    if ((statusCode == 422 || statusCode == 404) &&
+        errors is Map<String, dynamic>) {
+      return ServerFailure(
+        _firstFieldError(errors) ?? fallback,
+        fieldErrors: statusCode == 422 ? errors : null,
+      );
     }
 
-    // حالات status code مختلفة
-    if (statusCode == 400 ||
-        statusCode == 401 ||
-        statusCode == 403 ||
-        statusCode == 404 ||
-        statusCode == 500) {
-      return ServerFailure(errorMessage);
-    }
+    final String? message = response['message']?.toString();
+    return ServerFailure(
+      (message == null || message.trim().isEmpty) ? fallback : message,
+    );
+  }
 
-    return ServerFailure(errorMessage);
+  static String? _firstFieldError(Map<String, dynamic> errors) {
+    if (errors.isEmpty) return null;
+    final dynamic first = errors.values.first;
+    if (first is List && first.isNotEmpty) return first.first.toString();
+    if (first is String && first.isNotEmpty) return first;
+    return null;
   }
 }

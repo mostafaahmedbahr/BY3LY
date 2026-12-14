@@ -12,7 +12,8 @@ import '../../app_services/local_services/cache_helper.dart';
 class AppThemes {
   AppThemes._();
 
-  static ThemeData get light => ThemeData(
+  // Built once: ThemeData is immutable and fairly expensive to create.
+  static final ThemeData light = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     fontFamily: 'Cairo',
@@ -31,7 +32,7 @@ class AppThemes {
     scaffoldBackgroundColor: AppColors.whiteColor,
     canvasColor: AppColors.whiteColor,
     cardColor: AppColors.grey2Color,
-    dividerColor: const Color(0xffE5E7EB),
+    dividerColor: AppColors.lightDividerColor,
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.whiteColor,
       foregroundColor: AppColors.mainColor,
@@ -62,7 +63,7 @@ class AppThemes {
     ),
   );
 
-  static ThemeData get dark => ThemeData(
+  static final ThemeData dark = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     fontFamily: 'Cairo',

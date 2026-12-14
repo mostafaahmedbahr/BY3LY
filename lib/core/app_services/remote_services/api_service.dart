@@ -1,36 +1,44 @@
-import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
-import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/lang/locale_keys.dart';
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../features/layout/presentation/view_model/layout_cubit.dart';
+import '../../../lang/locale_keys.dart';
 import '../../errors/failure.dart';
-import '../../security/pin_rotation_manager.dart';
 import '../../extensions/log.dart';
-import '../../utils/log_redactor.dart';
 import '../../routing/app_router.dart';
 import '../../routing/routes.dart';
+import '../../security/pin_rotation_manager.dart';
 import '../../utils/app_consts/storage_keys.dart';
+import '../../utils/log_redactor.dart';
+import '../../utils/new_toast/toast.dart';
 import '../local_services/cache_helper.dart';
 import '../local_services/cache_token.dart';
+import '../local_services/secure_storage_service.dart';
 import 'end_points.dart';
+import 'service_locator.dart';
 
 class ApiService {
   final Dio _dio;
+
+  /// True while a forced logout is running, so a burst of parallel 401s
+  /// shows one toast and navigates once.
+  bool _isLoggingOut = false;
 
   ApiService(this._dio) {
     _dio.options.baseUrl = EndPoints.baseUrl;
     _dio.options.connectTimeout = const Duration(seconds: 30);
     _dio.options.receiveTimeout = const Duration(seconds: 30);
 
-    // Attach interceptors
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          // Add default headers
           options.headers["Accept"] = "application/json";
-          options.headers["Content-Type"] = "application/json";
+          // Dio sets the multipart content type (with its boundary) itself.
+          if (options.data is! FormData) {
+            options.headers["Content-Type"] = "application/json";
+          }
 
           // Send current language so server returns data in the selected language.
           final savedLang = CacheHelper.getData(key: StorageKeys.language);
@@ -40,11 +48,9 @@ class ApiService {
           options.headers["Accept-Language"] = langCode;
           options.headers["lang"] = langCode;
 
-          // Add user token if available
-          if (CacheTokenManger.userToken != null &&
-              CacheTokenManger.userToken!.isNotEmpty) {
-            options.headers["Authorization"] =
-                "Bearer ${CacheTokenManger.userToken}";
+          final token = CacheTokenManger.userToken;
+          if (token != null && token.isNotEmpty) {
+            options.headers["Authorization"] = "Bearer $token";
           }
 
           // Never log the raw URI/headers/body: they carry bearer tokens,
@@ -56,7 +62,7 @@ class ApiService {
           logWarning('Data: ${redact(options.data)}');
           logWarning('Query: ${redact(options.queryParameters)}');
 
-          return handler.next(options); // continue
+          return handler.next(options);
         },
         onResponse: (response, handler) {
           logSuccess(
@@ -64,7 +70,7 @@ class ApiService {
             '${safeEndpoint(response.requestOptions.uri)}',
           );
           // Response bodies contain tokens and PII; intentionally omitted.
-          return handler.next(response); // continue
+          return handler.next(response);
         },
         onError: (DioException error, handler) async {
           logError('❌ [ERROR] ${redact(error.message)}');
@@ -72,22 +78,26 @@ class ApiService {
             'Request: ${error.requestOptions.method} '
             '${safeEndpoint(error.requestOptions.uri)}',
           );
-          // Example: handle token expiration (401 Unauthorized)
           final failure = ServerFailure.fromDioError(error);
           logError('❌ [ERROR] ${redact(failure.errMessage)}');
-          if (error.response?.statusCode == 401) {
-            // for some reasons the token can be invalidated before it is expired by the backend.
-            // then we should navigate the user back to login page
-            _performLogout();
+          // The backend can revoke a token before it expires: end the
+          // session. Requests sent without a token (guests, the login form)
+          // also get 401s and must not log anyone out, and 401s from
+          // requests already in flight find the token gone.
+          final sentToken = error.requestOptions.headers.containsKey(
+            "Authorization",
+          );
+          final hasSession = CacheTokenManger.userToken?.isNotEmpty ?? false;
+          if (error.response?.statusCode == 401 && sentToken && hasSession) {
+            unawaited(_performLogout());
           }
           return handler.reject(error.copyWith(error: failure));
         },
       ),
     );
 
-    // PrettyDioLogger was removed: even in debug it printed full headers,
-    // request bodies and response bodies (bearer tokens, passwords, OTPs,
-    // PII). The interceptor above logs redacted metadata instead.
+    // No PrettyDioLogger: it printed bearer tokens, passwords and PII. The
+    // interceptor above logs redacted metadata only.
   }
 
   /// Refreshes the trusted certificate anchors from the API host.
@@ -100,27 +110,37 @@ class ApiService {
   }
 
   Future<void> _performLogout() async {
-    CacheTokenManger.userToken = null;
-    CacheTokenManger.clearUserToken();
-    const storage = FlutterSecureStorage();
-    await storage.deleteAll();
-    await CacheHelper.clearUserData();
-    LayoutCubit.pageIndex = 0;
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
+    try {
+      await CacheTokenManger.clearUserToken();
+      await SecureStorageService.instance.deleteAllData();
+      await CacheHelper.clearUserData();
+      LayoutCubit.pageIndex = 0;
 
-    // Show error toast and navigate to login
-    if (getIt<AppRouter>().navigatorKey.currentContext != null) {
+      final router = getIt<AppRouter>();
+      final context = router.navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
       Toast.showErrorToast(
         msg: LocaleKeys.youLoggedOutPleaseLoginAgain.tr(),
-        context: getIt<AppRouter>().navigatorKey.currentContext!,
+        context: context,
       );
-      getIt<AppRouter>().navigatorKey.currentState?.pushNamedAndRemoveUntil(
-        Routes.loginView,
-        (route) => false,
+      // Not awaited: the returned future only completes when login is popped.
+      unawaited(
+        router.navigatorKey.currentState?.pushNamedAndRemoveUntil(
+          Routes.loginView,
+          (route) => false,
+        ),
       );
+    } catch (e) {
+      logError('Forced logout failed: ${redact(e.toString())}');
+    } finally {
+      _isLoggingOut = false;
     }
   }
 
-  // Now no need to manually add headers everywhere
+  /// [isMultipart] is only a hint: Dio always sends [FormData] as
+  /// multipart with the right boundary.
   Future<Response> postData({
     required String endPoint,
     dynamic data,
@@ -128,14 +148,14 @@ class ApiService {
     bool isMultipart = false,
     Map<String, String>? headers,
   }) async {
-    if (isMultipart) {
-      _dio.options.headers["Content-Type"] = "multipart/form-data";
-    }
     return await _dio.post(
       endPoint,
       data: data,
       queryParameters: query,
-      options: Options(headers: headers),
+      options: Options(
+        headers: headers,
+        contentType: isMultipart ? Headers.multipartFormDataContentType : null,
+      ),
     );
   }
 

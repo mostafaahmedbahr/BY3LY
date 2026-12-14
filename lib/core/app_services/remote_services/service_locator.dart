@@ -1,46 +1,47 @@
-import 'package:by3ly/core/routing/app_router.dart';
-import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';
-import 'package:by3ly/features/fav/data/repos/fav_repos_imple.dart';
-import 'package:by3ly/features/home/data/repos/home_repo_imple.dart';
-import 'package:by3ly/features/login/data/repos/login_repos_imple.dart';
-import 'package:by3ly/features/profile/data/repos/profile_repos_imple.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
-import '../../../../features/addAdvertisements/data/repos/add_advertisements_repos_imple.dart';
-import '../../../../features/advertisements/data/repos/advertisements_repos_imple.dart';
-import '../../../../features/allSubCategories/data/repos/all_sub_categories_repos_imple.dart';
-import '../../../../features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos_imple.dart';
-import '../../../../features/chooseLocation/data/repos/choose_location_repos_imple.dart';
-import '../../../../features/compare/data/repos/compare_repos_imple.dart';
-import '../../../../features/deleteAccount/data/repos/delete_account_repos_imple.dart';
-import '../../../../features/howToMakePurchase/data/repos/how_to_make_purchase_repos_imple.dart';
-import '../../../../features/legalContent/data/repos/legal_content_repos_imple.dart';
-import '../../../../features/notifications/data/repos/notifications_repos_imple.dart';
-import '../../../../features/privacy/data/repos/privacy_repo_imple.dart';
-import '../../../../features/productDetails/data/repos/product_details_repo_imple.dart';
-import '../../../../features/productSeller/data/repos/product_seller_repos_imple.dart';
-import '../../../../features/reportProduct/data/report_product_repos/report_product_repos_imple.dart';
-import '../../../../features/search/data/repos/search_repos_imple.dart';
-import '../../../../features/seeAllBestView/data/repos/sell_all_best_view_repo_imple.dart';
-import '../../../../features/updateProfile/data/repos/update_profile_data_repo_imple.dart';
-import '../../../../features/changePassword/data/repos/change_password_repo_imple.dart';
-import '../../../../features/chat/data/repos/chat_repository_impl.dart';
-import '../../../../features/chat/presentation/view_model/chat_unread_cubit.dart';
-import '../../../../features/helpSupportChat/data/repos/support_chat_repository_impl.dart';
-import '../../../../features/helpSupportChat/presentation/view_model/support_unread_cubit.dart';
-import '../../../features/otp/data/repos/otp_repos_imple.dart';
-import '../../../features/packages/data/repos/packages_repos_imple.dart';
-import '../../../features/PaymentBalance/data/repos/wallet_repos_imple.dart';
-import '../../../features/register/data/repos/register_repo_imple.dart';
-import '../../../features/statistics/data/repos/statistics_repos_imple.dart';
-import '../../security/certificate_pinning.dart';
-import '../../security/pin_rotation_manager.dart';
-import 'api_service.dart';
 
-//dependency Injection
+import 'package:by3ly/core/app_services/remote_services/api_service.dart';
+import 'package:by3ly/core/routing/app_router.dart';
+import 'package:by3ly/core/security/certificate_pinning.dart';
+import 'package:by3ly/core/security/pin_rotation_manager.dart';
+import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repos_imple.dart';
+import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos_imple.dart';
+import 'package:by3ly/features/advertisements/data/repos/advertisements_repos_imple.dart';
+import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';
+import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repos_imple.dart';
+import 'package:by3ly/features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos_imple.dart';
+import 'package:by3ly/features/changePassword/data/repos/change_password_repo_imple.dart';
+import 'package:by3ly/features/chat/data/repos/chat_repository_impl.dart';
+import 'package:by3ly/features/chat/presentation/view_model/chat_unread_cubit.dart';
+import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos_imple.dart';
+import 'package:by3ly/features/compare/data/repos/compare_repos_imple.dart';
+import 'package:by3ly/features/deleteAccount/data/repos/delete_account_repos_imple.dart';
+import 'package:by3ly/features/fav/data/repos/fav_repos_imple.dart';
+import 'package:by3ly/features/helpSupportChat/data/repos/support_chat_repository_impl.dart';
+import 'package:by3ly/features/helpSupportChat/presentation/view_model/support_unread_cubit.dart';
+import 'package:by3ly/features/home/data/repos/home_repo_imple.dart';
+import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repos_imple.dart';
+import 'package:by3ly/features/legalContent/data/repos/legal_content_repos_imple.dart';
+import 'package:by3ly/features/login/data/repos/login_repos_imple.dart';
+import 'package:by3ly/features/notifications/data/repos/notifications_repos_imple.dart';
+import 'package:by3ly/features/otp/data/repos/otp_repos_imple.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repos_imple.dart';
+import 'package:by3ly/features/privacy/data/repos/privacy_repo_imple.dart';
+import 'package:by3ly/features/productDetails/data/repos/product_details_repo_imple.dart';
+import 'package:by3ly/features/productSeller/data/repos/product_seller_repos_imple.dart';
+import 'package:by3ly/features/profile/data/repos/profile_repos_imple.dart';
+import 'package:by3ly/features/register/data/repos/register_repo_imple.dart';
+import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos_imple.dart';
+import 'package:by3ly/features/search/data/repos/search_repos_imple.dart';
+import 'package:by3ly/features/seeAllBestView/data/repos/sell_all_best_view_repo_imple.dart';
+import 'package:by3ly/features/statistics/data/repos/statistics_repos_imple.dart';
+import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo_imple.dart';
 
+/// App-wide dependency container.
 final getIt = GetIt.instance;
 
+/// Registers every singleton. Call once, after [CacheHelper.init].
 Future<void> setup() async {
   // Single router instance shared by MaterialApp and services that need to
   // navigate globally (e.g. forced logout on 401).
@@ -53,10 +54,7 @@ Future<void> setup() async {
   getIt.registerSingleton<PinRotationManager>(pinManager);
 
   final dio = Dio();
-  configureCertificatePinning(
-    dio,
-    () => getIt<PinRotationManager>().anchors,
-  );
+  configureCertificatePinning(dio, () => getIt<PinRotationManager>().anchors);
   pinManager.onAnchorsChanged = (anchors) =>
       reconfigureCertificatePinning(dio, anchors);
   getIt.registerSingleton<ApiService>(ApiService(dio));

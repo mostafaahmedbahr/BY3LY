@@ -11,14 +11,12 @@ import 'app_consts/storage_keys.dart';
 class TokenMigration {
   const TokenMigration._();
 
-  static const String _secureTokenKey = 'userToken';
-
   static Future<void> migrateLegacyToken() async {
     final Object? legacy = CacheHelper.getData(key: StorageKeys.userToken);
     if (legacy is! String || legacy.isEmpty) return;
 
     final String? existing = await SecureStorageService.instance.readData(
-      key: _secureTokenKey,
+      key: CacheTokenManger.storageKey,
     );
     if (existing == null || existing.isEmpty) {
       await CacheTokenManger.saveUserToken(legacy);

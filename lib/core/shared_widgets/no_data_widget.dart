@@ -1,27 +1,29 @@
-import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../utils/app_colors/app_colors.dart';
+
+/// Empty state: illustration with a short caption.
 class NoDataWidget extends StatelessWidget {
+  const NoDataWidget({super.key, required this.image, required this.text});
+
   final String image;
   final String text;
-  const NoDataWidget({super.key, required this.image, required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           SvgPicture.asset(image, height: 175, width: 235, fit: BoxFit.cover),
-          const CustomSizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: AppColors.mainColor,
+              color: AppColors.accent,
               fontSize: 24,
             ),
           ),

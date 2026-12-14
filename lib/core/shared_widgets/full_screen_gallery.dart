@@ -41,18 +41,22 @@ class FullScreenGallery extends StatefulWidget {
 
 class _FullScreenGalleryState extends State<FullScreenGallery> {
   late final PageController _controller;
-  late int _index;
+
+  /// Current page; only the counter and the dots listen to it, so swiping
+  /// never rebuilds the pages themselves.
+  late final ValueNotifier<int> _index;
 
   @override
   void initState() {
     super.initState();
-    _index = widget.initialIndex;
-    _controller = PageController(initialPage: _index);
+    _index = ValueNotifier(widget.initialIndex);
+    _controller = PageController(initialPage: widget.initialIndex);
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _index.dispose();
     super.dispose();
   }
 
@@ -63,9 +67,12 @@ class _FullScreenGalleryState extends State<FullScreenGallery> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: Text(
-          '${_index + 1} / ${widget.images.length}',
-          style: const TextStyle(color: Colors.white, fontSize: 15),
+        title: ValueListenableBuilder<int>(
+          valueListenable: _index,
+          builder: (context, index, _) => Text(
+            '${index + 1} / ${widget.images.length}',
+            style: const TextStyle(color: Colors.white, fontSize: 15),
+          ),
         ),
         centerTitle: true,
       ),
@@ -75,7 +82,7 @@ class _FullScreenGalleryState extends State<FullScreenGallery> {
           PageView.builder(
             controller: _controller,
             itemCount: widget.images.length,
-            onPageChanged: (i) => setState(() => _index = i),
+            onPageChanged: (i) => _index.value = i,
             itemBuilder: (context, i) => InteractiveViewer(
               minScale: 1,
               maxScale: 4,
@@ -92,22 +99,25 @@ class _FullScreenGalleryState extends State<FullScreenGallery> {
           if (widget.images.length > 1)
             Positioned(
               bottom: 24,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (int i = 0; i < widget.images.length; i++)
-                    Container(
-                      width: _index == i ? 20 : 7,
-                      height: 7,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        color: _index == i
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(4),
+              child: ValueListenableBuilder<int>(
+                valueListenable: _index,
+                builder: (context, index, _) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < widget.images.length; i++)
+                      Container(
+                        width: index == i ? 20 : 7,
+                        height: 7,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: index == i
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
         ],

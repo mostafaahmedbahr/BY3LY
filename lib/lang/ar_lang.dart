@@ -532,7 +532,8 @@ class ArLang {
     "forceUpdateMessage":
         "يتوفر إصدار جديد من بيعلي يتضمن تحسينات مهمة. يرجى تحديث التطبيق للمتابعة.",
     "remainingAdsLabel": "متبقي لك {} إعلان",
-    "noRemainingAds": "انتهت إعلاناتك المتاحة، سيتم طلب الدفع عند نشر إعلان جديد",
+    "noRemainingAds":
+        "انتهت إعلاناتك المتاحة، سيتم طلب الدفع عند نشر إعلان جديد",
     "updateNow": "تحديث الآن",
     "freeAdsWelcomeTitle": "مبروك! 🎉",
     "freeAdsWelcomeSubtitle": "حسابك جاهز، وعندك هدية ترحيب",
@@ -544,7 +545,16 @@ class ArLang {
     "forgotPassword": "نسيت كلمة المرور؟",
     "resetPasswordMsg":
         "اكتب الإيميل المسجل بيه وهنبعتلك رابط لإعادة تعيين كلمة المرور",
-    "resetPasswordEmailSent": "تم إرسال تعليمات إعادة تعيين كلمة المرور على إيميلك",
+    "resetPasswordEmailSent":
+        "تم إرسال تعليمات إعادة تعيين كلمة المرور على إيميلك",
     "resetPasswordFailed": "تعذر إرسال إيميل إعادة التعيين، حاول مرة أخرى",
+    "addToFav": "إضافة إلى المفضلة",
+    "errorConnectionTimeout": "انتهت مهلة الاتصال، حاول مرة أخرى",
+    "errorSendTimeout": "استغرق إرسال الطلب وقتًا طويلًا، حاول مرة أخرى",
+    "errorReceiveTimeout": "استغرق الخادم وقتًا طويلًا في الرد، حاول مرة أخرى",
+    "errorRequestCancelled": "تم إلغاء الطلب",
+    "errorNoInternet": "لا يوجد اتصال بالإنترنت، تحقق من الشبكة وحاول مرة أخرى",
+    "errorBadCertificate": "تعذر إنشاء اتصال آمن بالخادم",
+    "errorUnexpected": "حدث خطأ ما، حاول مرة أخرى",
   };
 }

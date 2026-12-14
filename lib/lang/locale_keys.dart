@@ -529,4 +529,12 @@ abstract class LocaleKeys {
   static const resetPasswordMsg = "resetPasswordMsg";
   static const resetPasswordEmailSent = "resetPasswordEmailSent";
   static const resetPasswordFailed = "resetPasswordFailed";
+  static const addToFav = "addToFav";
+  static const errorConnectionTimeout = "errorConnectionTimeout";
+  static const errorSendTimeout = "errorSendTimeout";
+  static const errorReceiveTimeout = "errorReceiveTimeout";
+  static const errorRequestCancelled = "errorRequestCancelled";
+  static const errorNoInternet = "errorNoInternet";
+  static const errorBadCertificate = "errorBadCertificate";
+  static const errorUnexpected = "errorUnexpected";
 }

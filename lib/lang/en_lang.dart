@@ -6,10 +6,10 @@ class EnLang {
     "next": "Next",
     "skip": "Skip",
 
-    "confirmLogout": "تأكيد تسجيل الخروج",
-    "areYouSureLogout": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
-    "cancel": "إلغاء",
-    "logout": "تسجيل الخروج",
+    "confirmLogout": "Confirm logout",
+    "areYouSureLogout": "Are you sure you want to log out?",
+    "cancel": "Cancel",
+    "logout": "Log out",
     "changePassword": "Change password",
     "changePasswordMsg": "Enter your old password, then choose a new one",
     "ageValidate": "Age is required",
@@ -548,7 +548,8 @@ class EnLang {
     "noRemainingAds": "No ads left — publishing a new ad will require payment",
     "updateNow": "Update now",
     "freeAdsWelcomeTitle": "Congratulations! 🎉",
-    "freeAdsWelcomeSubtitle": "Your account is ready, and there's a welcome gift for you",
+    "freeAdsWelcomeSubtitle":
+        "Your account is ready, and there's a welcome gift for you",
     "freeAdsWelcomeCountLabel": "free ads",
     "freeAdsWelcomeMessage": "Publish your ads now without paying anything",
     "freeAdsValidUntil": "Valid until {}",
@@ -557,7 +558,19 @@ class EnLang {
     "forgotPassword": "Forgot password?",
     "resetPasswordMsg":
         "Enter your account email and we'll send you a link to reset your password",
-    "resetPasswordEmailSent": "Password reset instructions were sent to your email",
+    "resetPasswordEmailSent":
+        "Password reset instructions were sent to your email",
     "resetPasswordFailed": "Couldn't send the reset email, please try again",
+    "addToFav": "Add to favorites",
+    "errorConnectionTimeout": "The connection timed out. Please try again.",
+    "errorSendTimeout": "Sending the request took too long. Please try again.",
+    "errorReceiveTimeout":
+        "The server took too long to respond. Please try again.",
+    "errorRequestCancelled": "The request was cancelled.",
+    "errorNoInternet":
+        "No internet connection. Check your network and try again.",
+    "errorBadCertificate":
+        "Couldn't establish a secure connection to the server.",
+    "errorUnexpected": "Something went wrong. Please try again.",
   };
 }

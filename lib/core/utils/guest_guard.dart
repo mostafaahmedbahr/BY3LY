@@ -9,6 +9,7 @@ import '../shared_cubits/auth_cubit/auth_cubit.dart';
 import '../shared_widgets/app_confirm_dialog.dart';
 import '../shared_widgets/custom_button.dart';
 import 'app_colors/app_colors.dart';
+import 'app_consts/storage_keys.dart';
 import '../../features/layout/presentation/view_model/layout_cubit.dart';
 import '../../lang/locale_keys.dart';
 
@@ -18,7 +19,8 @@ class GuestGuard {
   const GuestGuard._();
 
   /// True when the app is running in guest (visitor) mode.
-  static bool get isGuest => CacheHelper.getData(key: 'isGuest') == true;
+  static bool get isGuest =>
+      CacheHelper.getData(key: StorageKeys.isGuest) == true;
 
   /// Enter guest mode and go to the home layout.
   static void enterAsGuest(BuildContext context) {
