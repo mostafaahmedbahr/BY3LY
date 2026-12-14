@@ -1,47 +1,43 @@
 abstract class AddNewAdStates {}
 
-class AddNewAdInit extends AddNewAdStates {
+class AddNewAdInitialState extends AddNewAdStates {
   @override
-  String toString() => 'AddNewAdInit';
+  String toString() => 'AddNewAdInitialState';
 }
 
-class AddNewAdImagesChanged extends AddNewAdStates {
+/// A field, a selection or the images changed: rebuild the form.
+class AddNewAdFormChangedState extends AddNewAdStates {
   @override
-  String toString() => 'AddNewAdImagesChanged';
+  String toString() => 'AddNewAdFormChangedState';
 }
 
-class AddNewAdSelectionChanged extends AddNewAdStates {
+class AddNewAdSubmittingState extends AddNewAdStates {
   @override
-  String toString() => 'AddNewAdSelectionChanged';
+  String toString() => 'AddNewAdSubmittingState';
 }
 
-class AddNewAdLoading extends AddNewAdStates {
-  @override
-  String toString() => 'AddNewAdLoading';
-}
-
-class AddNewAdSuccess extends AddNewAdStates {
+class AddNewAdSuccessState extends AddNewAdStates {
+  AddNewAdSuccessState(this.message);
   final String? message;
-  AddNewAdSuccess(this.message);
 
   @override
-  String toString() => 'AddNewAdSuccess(message: $message)';
+  String toString() => 'AddNewAdSuccessState(message: $message)';
 }
 
-class AddNewAdError extends AddNewAdStates {
+class AddNewAdErrorState extends AddNewAdStates {
+  AddNewAdErrorState(this.message);
   final String message;
-  AddNewAdError(this.message);
 
   @override
-  String toString() => 'AddNewAdError(message: $message)';
+  String toString() => 'AddNewAdErrorState(message: $message)';
 }
 
 /// The server rejected the publish because payment fields were missing
-/// (package/free ads exhausted) → the payment step must be reopened.
-class AddNewAdPaymentRequired extends AddNewAdStates {
+/// (package / free ads ran out), so the payment step must be reopened.
+class AddNewAdPaymentRequiredState extends AddNewAdStates {
+  AddNewAdPaymentRequiredState(this.message);
   final String message;
-  AddNewAdPaymentRequired(this.message);
 
   @override
-  String toString() => 'AddNewAdPaymentRequired(message: $message)';
+  String toString() => 'AddNewAdPaymentRequiredState(message: $message)';
 }

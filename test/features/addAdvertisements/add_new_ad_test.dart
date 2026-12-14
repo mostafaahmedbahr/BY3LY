@@ -1,0 +1,296 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
+import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/core/general_models/general_model.dart';
+import 'package:by3ly/features/addAdvertisements/data/models/ad_publishing_settings_model.dart';
+import 'package:by3ly/features/addAdvertisements/data/models/ad_request.dart';
+import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos.dart';
+import 'package:by3ly/features/addAdvertisements/presentation/view_model/ad_form_step.dart';
+import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
+import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_states.dart';
+import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class FakeAddAdvertisementsRepos implements AddAdvertisementsRepos {
+  Either<Failure, GeneralModel> result = right(
+    GeneralModel(status: true, message: 'published'),
+  );
+  Either<Failure, AdPublishingSettingsModel> settings = right(
+    const AdPublishingSettingsModel(price: 10),
+  );
+
+  /// Completes the pending request when set; otherwise answers at once.
+  Completer<void>? gate;
+
+  final addCalls = <(AdRequest, AdPayment?)>[];
+  final editCalls = <(int, AdRequest)>[];
+
+  @override
+  Future<Either<Failure, GeneralModel>> addNewAd(
+    AdRequest request, {
+    AdPayment? payment,
+  }) async {
+    addCalls.add((request, payment));
+    await gate?.future;
+    return result;
+  }
+
+  @override
+  Future<Either<Failure, GeneralModel>> editAd(
+    int adId,
+    AdRequest request,
+  ) async {
+    editCalls.add((adId, request));
+    await gate?.future;
+    return result;
+  }
+
+  @override
+  Future<Either<Failure, AdPublishingSettingsModel>>
+  getAdPublishingSettings() async => settings;
+}
+
+void fillValidForm(AddNewAdCubit cubit) {
+  cubit
+    ..selectCategory(1)
+    ..selectSubCategory(2)
+    ..selectCity(3)
+    ..selectCenter(4);
+  cubit.nameCon.text = ' iPhone ';
+  cubit.descCon.text = 'Like new';
+  cubit.priceCon.text = '1000';
+  cubit.existingImages = ['https://x/1.png'];
+}
+
+void main() {
+  late FakeAddAdvertisementsRepos repo;
+  late AddNewAdCubit cubit;
+
+  setUp(() {
+    repo = FakeAddAdvertisementsRepos();
+    cubit = AddNewAdCubit(repo);
+  });
+
+  tearDown(() => cubit.close());
+
+  group('validation', () {
+    test('each step reports what is missing', () {
+      expect(
+        cubit.validateStep(AdFormStep.category),
+        AdFormError.categoryRequired,
+      );
+      cubit.selectCategory(1);
+      expect(
+        cubit.validateStep(AdFormStep.category),
+        AdFormError.subCategoryRequired,
+      );
+      expect(cubit.validateStep(AdFormStep.details), AdFormError.nameRequired);
+      expect(cubit.validateStep(AdFormStep.price), AdFormError.priceRequired);
+      cubit.priceCon.text = '0';
+      expect(cubit.validateStep(AdFormStep.price), AdFormError.priceRequired);
+      expect(cubit.validateStep(AdFormStep.images), AdFormError.imagesRequired);
+      expect(cubit.validateStep(AdFormStep.shipping), isNull);
+      expect(cubit.validateStep(AdFormStep.location), AdFormError.cityRequired);
+    });
+
+    test('validate returns the first error in step order', () {
+      expect(cubit.validate(), AdFormError.categoryRequired);
+      fillValidForm(cubit);
+      expect(cubit.validate(), isNull);
+      cubit.selectCity(9); // resets the center
+      expect(cubit.validate(), AdFormError.centerRequired);
+    });
+
+    test('changing the category resets the sub-category', () {
+      cubit
+        ..selectCategory(1)
+        ..selectSubCategory(2)
+        ..selectCategory(5);
+      expect(cubit.subCategoryId, isNull);
+    });
+
+    test('discount percentage', () {
+      cubit.priceCon.text = '200';
+      cubit.discountCon.text = '50';
+      expect(cubit.discountPercentage, 25);
+      cubit.priceCon.text = '';
+      expect(cubit.discountPercentage, isNull);
+    });
+  });
+
+  group('submit', () {
+    test('an incomplete form sends nothing', () async {
+      await cubit.submit();
+      expect(repo.addCalls, isEmpty);
+      expect(cubit.state, isA<AddNewAdInitialState>());
+    });
+
+    test('publishes the trimmed fields and notifies AdsChanges', () async {
+      fillValidForm(cubit);
+      cubit.toggleUrgent(true);
+      var notified = 0;
+      final sub = AdsChanges.stream.listen((_) => notified++);
+
+      await cubit.submit();
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+
+      expect(cubit.state, isA<AddNewAdSuccessState>());
+      expect((cubit.state as AddNewAdSuccessState).message, 'published');
+      expect(notified, 1);
+      final (request, payment) = repo.addCalls.single;
+      expect(payment, isNull);
+      expect(request.toFields(), {
+        'name': 'iPhone',
+        'description': 'Like new',
+        'price': '1000',
+        'is_negotiable': 0,
+        'is_urgent': 1,
+        'listing_type': 'sale',
+        'category_id': 1,
+        'sub_category_id': 2,
+        'shipping_type': 'free',
+        'condition': 'new',
+        'city_id': 3,
+        'center_id': 4,
+      });
+    });
+
+    test('a second submit while one is running is ignored', () async {
+      fillValidForm(cubit);
+      repo.gate = Completer<void>();
+      final first = cubit.submit();
+      expect(cubit.isSubmitting, isTrue);
+      await cubit.submit();
+      repo.gate!.complete();
+      await first;
+      expect(repo.addCalls, hasLength(1));
+    });
+
+    test('passes the payment along', () async {
+      fillValidForm(cubit);
+      await cubit.submit(payment: const AdPayment.wallet());
+      expect(repo.addCalls.single.$2!.toFields(), {'payment_method': 'wallet'});
+    });
+
+    test('payment field errors ask for the payment step', () async {
+      fillValidForm(cubit);
+      repo.result = left(
+        ServerFailure('pay first', fieldErrors: {'payment_method': 'x'}),
+      );
+      await cubit.submit();
+      expect(cubit.state, isA<AddNewAdPaymentRequiredState>());
+    });
+
+    test('other failures and status false are errors', () async {
+      fillValidForm(cubit);
+      repo.result = left(ServerFailure('offline'));
+      await cubit.submit();
+      expect((cubit.state as AddNewAdErrorState).message, 'offline');
+
+      repo.result = right(GeneralModel(status: false, message: 'rejected'));
+      await cubit.submit();
+      expect((cubit.state as AddNewAdErrorState).message, 'rejected');
+    });
+  });
+
+  group('edit', () {
+    final ad = Ads(
+      id: 42,
+      name: 'Old name',
+      desc: '  ',
+      description: 'From description',
+      price: '500',
+      discount: 50,
+      isNegotiable: true,
+      isUrgent: false,
+      categoryId: 1,
+      subCategoryId: 2,
+      shippingType: 'paid',
+      condition: 'bogus',
+      cityId: '7',
+      images: [
+        Images(image: ' https://x/a.png '),
+        Images(image: ''),
+      ],
+    );
+
+    test('fillFromAd fills the form, falling back to the profile', () {
+      cubit.fillFromAd(ad, profileCityId: 1, profileCenterId: 8);
+      expect(cubit.isEditMode, isTrue);
+      expect(cubit.nameCon.text, 'Old name');
+      expect(cubit.descCon.text, 'From description');
+      expect(cubit.discountCon.text, '50');
+      expect(cubit.isNegotiable, isTrue);
+      expect(cubit.shippingType, 'paid');
+      expect(cubit.condition, 'new');
+      expect(cubit.cityId, 7);
+      expect(cubit.centerId, 8);
+      expect(cubit.existingImages, ['https://x/a.png']);
+    });
+
+    test('submitEdit sends the ad id and only new images', () async {
+      cubit.fillFromAd(ad, profileCenterId: 8);
+      await cubit.submitEdit();
+      final (adId, request) = repo.editCalls.single;
+      expect(adId, 42);
+      expect(request.images, isEmpty);
+      expect(request.toFields()['discount'], '50');
+      expect(cubit.state, isA<AddNewAdSuccessState>());
+    });
+
+    test('removing images', () {
+      cubit.fillFromAd(ad);
+      cubit.images = [File('a.jpg'), File('b.jpg')];
+      cubit.removeImage(0);
+      cubit.removeExistingImage(0);
+      cubit.removeImage(5);
+      expect(cubit.images.single.path, 'b.jpg');
+      expect(cubit.existingImages, isEmpty);
+      expect(cubit.totalImagesCount, 1);
+    });
+  });
+
+  group('AdPayment', () {
+    test('transfer sends its method and trimmed reference', () {
+      const payment = AdPayment.transfer(
+        method: 'vodafone_cash',
+        receiptPath: '/tmp/r.png',
+        transferReference: ' 123 ',
+      );
+      expect(payment.toFields(), {
+        'payment_method': 'vodafone_cash',
+        'transfer_reference': '123',
+      });
+    });
+  });
+
+  group('AdPublishingSettingsModel', () {
+    test('parses the envelope and labels the price', () {
+      final model = AdPublishingSettingsModel.fromJson({
+        'data': {
+          'price': '10.0',
+          'currency': 'EGP',
+          'payment_methods': [
+            {'code': 'instapay', 'account': '0100'},
+          ],
+        },
+      });
+      expect(model.price, 10);
+      expect(model.priceLabel, '10 ج.م');
+      expect(model.isFree, isFalse);
+      expect(model.paymentMethods.single.code, 'instapay');
+    });
+
+    test('a missing price is free', () {
+      final model = AdPublishingSettingsModel.fromJson({'currency': 'USD'});
+      expect(model.isFree, isTrue);
+      expect(model.priceLabel, isNull);
+      expect(model.currencyLabel, 'USD');
+      expect(formatAmount(12.5), '12.5');
+    });
+  });
+}

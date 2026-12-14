@@ -1,34 +1,18 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/lang/locale_keys.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+
+import '../../view_model/ad_form_step.dart';
+import 'ad_form_labels.dart';
 
 /// Premium horizontal stepper for the add/edit ad wizard:
 /// gradient dots with icons, animated connector fill, and short labels.
 class PremiumStepIndicator extends StatelessWidget {
   const PremiumStepIndicator({super.key, required this.currentStep});
 
-  final int currentStep;
-
-  static const List<IconData> _icons = [
-    Icons.category_rounded,
-    Icons.article_rounded,
-    Icons.payments_rounded,
-    Icons.photo_library_rounded,
-    Icons.local_shipping_rounded,
-    Icons.location_on_rounded,
-  ];
+  final AdFormStep currentStep;
 
   @override
   Widget build(BuildContext context) {
-    final labels = [
-      context.tr(LocaleKeys.category),
-      context.tr(LocaleKeys.adName),
-      context.tr(LocaleKeys.priceAndOffer),
-      context.tr(LocaleKeys.selectImages),
-      context.tr(LocaleKeys.shippingType),
-      context.tr(LocaleKeys.place),
-    ];
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
@@ -46,24 +30,25 @@ class PremiumStepIndicator extends StatelessWidget {
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: List.generate(_icons.length, (i) {
-          final isLast = i == _icons.length - 1;
-          return Expanded(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _StepDot(
-                    index: i,
-                    currentStep: currentStep,
-                    icon: _icons[i],
-                    label: labels[i],
+        children: [
+          for (final step in AdFormStep.values)
+            Expanded(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _StepDot(
+                      index: step.index,
+                      currentStep: currentStep.index,
+                      icon: step.icon,
+                      label: step.title(context),
+                    ),
                   ),
-                ),
-                if (!isLast) _Connector(filled: i < currentStep),
-              ],
+                  if (!step.isLast)
+                    _Connector(filled: step.index < currentStep.index),
+                ],
+              ),
             ),
-          );
-        }),
+        ],
       ),
     );
   }

@@ -1,44 +1,26 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-/// Premium gradient hero shown at the top of the ad form.
-///
-/// Shows a live completion percentage: one completed wizard step = one
-/// unit out of six, matching the stepper (not one unit per form field).
+import '../../view_model/ad_form_step.dart';
+import '../../view_model/add_new_ad_cubit.dart';
+
+/// Premium gradient hero shown at the top of the ad form, with a live
+/// completion percentage: one unit per completed wizard step.
 class PremiumHeroHeader extends StatelessWidget {
   const PremiumHeroHeader({super.key, required this.currentStep});
 
-  /// Index of the wizard step currently on screen, so the "done" count
-  /// follows the six-step stepper exactly.
-  final int currentStep;
+  /// The step on screen. Shipping has valid defaults, so it counts as
+  /// done once the user has moved past it.
+  final AdFormStep currentStep;
 
-  static const int _totalSteps = 6;
+  static final int _totalSteps = AdFormStep.values.length;
 
-  /// One unit per wizard step — not per form field — so the percentage
-  /// matches the stepper (category, name+desc, price, images, shipping,
-  /// location).
-  int _completedSteps(AddNewAdCubit c) {
-    var done = 0;
-    // Step 1: category + sub-category.
-    if (c.categoryId != null && c.subCategoryId != null) done++;
-    // Step 2: name + description count together as one step.
-    if (c.nameCon.text.trim().isNotEmpty && c.descCon.text.trim().isNotEmpty) {
-      done++;
-    }
-    // Step 3: price.
-    if ((double.tryParse(c.priceCon.text.trim()) ?? 0) > 0) done++;
-    // Step 4: at least one image.
-    if (c.totalImagesCount >= 1) done++;
-    // Step 5: shipping/condition already have valid defaults; count it
-    // once the user has actually moved past that step.
-    if (currentStep > 4) done++;
-    // Step 6: city + centre.
-    if (c.cityId != null && c.centerId != null) done++;
-    return done;
-  }
+  int _completedSteps(AddNewAdCubit cubit) => AdFormStep.values.where((step) {
+    if (step == AdFormStep.shipping) return currentStep.index > step.index;
+    return cubit.validateStep(step) == null;
+  }).length;
 
   @override
   Widget build(BuildContext context) {

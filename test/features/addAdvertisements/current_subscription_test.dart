@@ -2,8 +2,11 @@ import 'package:by3ly/features/addAdvertisements/data/models/current_subscriptio
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final tomorrow = DateTime.now().add(const Duration(days: 1)).toIso8601String();
-  final yesterday = DateTime.now().subtract(const Duration(days: 1))
+  final tomorrow = DateTime.now()
+      .add(const Duration(days: 1))
+      .toIso8601String();
+  final yesterday = DateTime.now()
+      .subtract(const Duration(days: 1))
       .toIso8601String();
 
   group('CurrentSubscriptionModel.isCovered', () {
@@ -27,11 +30,7 @@ void main() {
     test('remaining_ads == 0 forces the payment step', () {
       final model = CurrentSubscriptionModel.fromJson({
         'status': true,
-        'data': {
-          'remaining_ads': 0,
-          'ads_limit': 5,
-          'ends_at': tomorrow,
-        },
+        'data': {'remaining_ads': 0, 'ads_limit': 5, 'ends_at': tomorrow},
       });
       expect(model.isCovered, isFalse);
     });
@@ -39,10 +38,7 @@ void main() {
     test('passed ends_at is not covered even with ads left', () {
       final model = CurrentSubscriptionModel.fromJson({
         'status': true,
-        'data': {
-          'remaining_ads': 4,
-          'ends_at': yesterday,
-        },
+        'data': {'remaining_ads': 4, 'ends_at': yesterday},
       });
       expect(model.isEnded, isTrue);
       expect(model.isCovered, isFalse);
@@ -50,11 +46,7 @@ void main() {
 
     test('expired flag is not covered', () {
       final model = CurrentSubscriptionModel.fromJson({
-        'data': {
-          'remaining_ads': 4,
-          'is_expired': 1,
-          'ends_at': tomorrow,
-        },
+        'data': {'remaining_ads': 4, 'is_expired': 1, 'ends_at': tomorrow},
       });
       expect(model.isCovered, isFalse);
     });

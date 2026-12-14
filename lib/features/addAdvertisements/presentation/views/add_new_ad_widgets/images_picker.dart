@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../view_model/add_new_ad_cubit.dart';
+import '../../view_model/add_new_ad_states.dart';
 
 /// Horizontal 1..5 premium images picker: existing network images in
 /// edit mode, freshly picked file images, then the gradient add tile.
@@ -56,7 +55,7 @@ class ImagesPicker extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Image.file(
-                      File(file.path),
+                      file,
                       width: 104,
                       height: 104,
                       fit: BoxFit.cover,
@@ -68,7 +67,7 @@ class ImagesPicker extends StatelessWidget {
               return _AddTile(
                 current: cubit.totalImagesCount,
                 max: AddNewAdCubit.maxImages,
-                enabled: cubit.totalImagesCount < AddNewAdCubit.maxImages,
+                enabled: cubit.canAddImages,
                 onTap: onAdd,
               );
             },

@@ -1,78 +1,68 @@
-/// GET /api/ad-publishing-settings → the fixed publishing fee and the
+/// GET /api/ad-publishing-settings: the fixed publishing fee and the
 /// transfer accounts it can be paid to (same shape the website reads).
 class AdPublishingSettingsModel {
-  AdPublishingSettingsModel({
+  const AdPublishingSettingsModel({
     this.price,
     this.currency,
     this.paymentMethods = const [],
   });
 
+  factory AdPublishingSettingsModel.fromJson(Map<String, dynamic> json) {
+    final data = json['data'];
+    final raw = data is Map<String, dynamic> ? data : json;
+    final methods = raw['payment_methods'];
+    return AdPublishingSettingsModel(
+      price: _asDouble(raw['price']),
+      currency: raw['currency']?.toString(),
+      paymentMethods: methods is List
+          ? methods
+                .whereType<Map<String, dynamic>>()
+                .map(AdPublishingPaymentMethod.fromJson)
+                .toList()
+          : const [],
+    );
+  }
+
   final double? price;
   final String? currency;
   final List<AdPublishingPaymentMethod> paymentMethods;
 
+  /// Nothing to pay: no fee is configured.
+  bool get isFree => (price ?? 0) <= 0;
+
   /// Display label for the currency ("EGP" → "ج.م").
-  String get currencyLabel {
-    switch (currency) {
-      case 'EGP':
-        return 'ج.م';
-      case null:
-      case '':
-        return 'ج.م';
-      default:
-        return currency!;
-    }
-  }
+  String get currencyLabel => switch (currency) {
+    null || '' || 'EGP' => 'ج.م',
+    final other => other,
+  };
 
-  /// "10 ج.م" — null when the price is missing.
-  String? get priceLabel {
-    final value = price;
-    if (value == null) return null;
-    final text = value == value.roundToDouble()
-        ? value.toInt().toString()
-        : value.toString();
-    return '$text $currencyLabel';
-  }
-
-  factory AdPublishingSettingsModel.fromJson(Map<String, dynamic> json) {
-    final dynamic raw = json['data'] is Map<String, dynamic>
-        ? json['data']
-        : json;
-
-    double? price;
-    if (raw is Map<String, dynamic>) {
-      final value = raw['price'];
-      if (value is num) {
-        price = value.toDouble();
-      } else if (value is String) {
-        price = double.tryParse(value);
-      }
-      final methods = raw['payment_methods'];
-      return AdPublishingSettingsModel(
-        price: price,
-        currency: raw['currency']?.toString(),
-        paymentMethods: methods is List
-            ? methods
-                  .whereType<Map<String, dynamic>>()
-                  .map(AdPublishingPaymentMethod.fromJson)
-                  .toList()
-            : const [],
-      );
-    }
-    return AdPublishingSettingsModel(paymentMethods: const []);
-  }
+  /// "10 ج.م", or null when the price is missing.
+  String? get priceLabel =>
+      price == null ? null : '${formatAmount(price)} $currencyLabel';
 }
 
 class AdPublishingPaymentMethod {
-  AdPublishingPaymentMethod({this.code, this.account});
+  const AdPublishingPaymentMethod({this.code, this.account});
+
+  factory AdPublishingPaymentMethod.fromJson(Map<String, dynamic> json) =>
+      AdPublishingPaymentMethod(
+        code: json['code']?.toString(),
+        account: json['account']?.toString(),
+      );
 
   final String? code;
   final String? account;
+}
 
-  factory AdPublishingPaymentMethod.fromJson(Map<String, dynamic> json) {
-    return AdPublishingPaymentMethod(
-      code: json['code']?.toString(),
-      account: json['account']?.toString(),
-    );
-  }
+/// "10" for 10.0, "10.5" for 10.5, "..." while unknown.
+String formatAmount(num? value) {
+  if (value == null) return '...';
+  if (value == value.roundToDouble()) return value.toInt().toString();
+  return value.toString();
+}
+
+double? _asDouble(dynamic value) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value);
+  return null;
 }

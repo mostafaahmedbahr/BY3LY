@@ -1,7 +1,5 @@
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_states.dart';
 import 'package:by3ly/features/allSubCategories/data/models/all_sub_categories_model.dart';
 import 'package:by3ly/features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
 import 'package:by3ly/features/allSubCategories/presentation/view_model/all_sub_categories_states.dart';
@@ -10,7 +8,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../view_model/add_new_ad_cubit.dart';
+import '../../view_model/add_new_ad_states.dart';
 import 'dropdown_decoration.dart';
+import 'dropdown_status_box.dart';
 
 /// Dependent sub-category picker. Disabled until a top-level category is
 /// chosen; shows a spinner while its list is loading. Locked sub-sections
@@ -47,16 +48,7 @@ class _SubCategoryDropdownState extends State<SubCategoryDropdown> {
         return BlocBuilder<AllSubCategoriesCubit, AllSubCategoriesStates>(
           builder: (context, state) {
             if (state is GetAllSubCategoriesLoading) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
-              );
+              return const DropdownSpinner();
             }
             final subs =
                 AllSubCategoriesCubit.get(

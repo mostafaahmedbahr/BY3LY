@@ -1,89 +1,335 @@
-import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
-import 'package:by3ly/core/extensions/log.dart';
 import 'dart:io';
 
+import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 import 'package:by3ly/core/errors/failure.dart';
-import 'package:by3ly/features/addAdvertisements/data/models/ad_publishing_settings_model.dart';
+import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/general_models/general_model.dart';
+import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
 import 'package:dartz/dartz.dart';
-import 'package:by3ly/lang/locale_keys.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../data/models/ad_publishing_settings_model.dart';
+import '../../data/models/ad_request.dart';
 import '../../data/repos/add_advertisements_repos.dart';
+import 'ad_form_step.dart';
 import 'add_new_ad_states.dart';
 
-/// Form state for the new unified create-ad screen.
-///
-/// Spec: name, description, price, discount, is_negotiable (1/0,
-/// default 0), is_urgent (0/1), listing_type always "sale",
-/// category + dependent sub-category, images[] (1..5), shipping_type
-/// (free/paid), condition (new/used), city_id + center_id defaulting
-/// to the user's own data but changeable in the form.
+/// The add / edit ad form: its fields, validation per wizard step, and
+/// the create / edit requests.
 class AddNewAdCubit extends Cubit<AddNewAdStates> {
-  AddNewAdCubit(this.addAdvertisementsRepos) : super(AddNewAdInit());
+  AddNewAdCubit(this.addAdvertisementsRepos, {ImagePicker? picker})
+    : _picker = picker ?? ImagePicker(),
+      super(AddNewAdInitialState());
 
   static AddNewAdCubit get(BuildContext context) =>
       BlocProvider.of<AddNewAdCubit>(context);
 
-  AddAdvertisementsRepos? addAdvertisementsRepos;
+  static const int maxImages = 5;
+
+  /// Ads are shown as small cards, so picked images are scaled down:
+  /// less memory while previewing and a much smaller upload.
+  static const double _maxImageDimension = 1280;
+  static const int _imageQuality = 80;
+
+  /// Field errors meaning the package ran out and payment is needed.
+  static const _paymentFields = [
+    'payment_method',
+    'receipt',
+    'transfer_reference',
+  ];
+
+  final AddAdvertisementsRepos addAdvertisementsRepos;
+  final ImagePicker _picker;
 
   final nameCon = TextEditingController();
   final descCon = TextEditingController();
   final priceCon = TextEditingController();
   final discountCon = TextEditingController();
 
-  final ImagePicker picker = ImagePicker();
+  /// Newly picked images.
   List<File> images = [];
-  static const int maxImages = 5;
 
-  /// Ads are shown as small cards, so cap picked images before upload:
-  /// less memory while previewing and a much smaller multipart body.
-  static const double _maxImageDimension = 1280;
-  static const int _imageQuality = 80;
+  /// Edit mode: urls of the images already on the server.
+  List<String> existingImages = [];
 
   int? categoryId;
   int? subCategoryId;
+  bool isNegotiable = false;
+  bool isUrgent = false;
 
-  /// 1 = negotiable (قابل للتفاوض), 0 = fixed (default).
-  int isNegotiable = 0;
-
-  /// 1 = urgent, 0 = normal (default).
-  int isUrgent = 0;
-
-  /// 'free' (مجاني) or 'paid' (بتكلفة شحن). Default free.
+  /// 'free' or 'paid'.
   String shippingType = 'free';
 
-  /// 'new' (جديد) or 'used' (مستعمل). Default new.
+  /// 'new' or 'used'.
   String condition = 'new';
 
   int? cityId;
   int? centerId;
 
-  /// Edit mode: id of the ad being edited + its current image urls.
+  /// Id of the ad being edited; null when creating one.
   int? editingAdId;
-  List<String> existingImages = [];
 
   bool get isEditMode => editingAdId != null;
-
+  bool get isSubmitting => state is AddNewAdSubmittingState;
   int get totalImagesCount => images.length + existingImages.length;
+  bool get canAddImages => totalImagesCount < maxImages;
 
-  /// Discount percentage calculated from the price and the discount amount.
-  /// Returns null when price or discount is missing / invalid.
+  double? get _price => double.tryParse(priceCon.text.trim());
+
+  /// Discount as a percentage of the price; null when either is invalid.
   double? get discountPercentage {
-    final price = double.tryParse(priceCon.text.trim());
+    final price = _price;
     final discount = double.tryParse(discountCon.text.trim());
     if (price == null || price <= 0 || discount == null || discount < 0) {
       return null;
     }
-    return (discount / price) * 100;
+    return discount / price * 100;
   }
 
-  /// Triggered on any form field change so the UI rebuilds
-  /// (discount percentage, hero progress, ...).
-  void notifyFormChanged() {
-    emit(AddNewAdSelectionChanged());
+  /// Rebuilds the form after a text field changed.
+  void notifyFormChanged() => _changed();
+
+  /// Defaults the location to the user's own city / center.
+  void initLocation({int? defaultCityId, int? defaultCenterId}) {
+    cityId ??= defaultCityId;
+    centerId ??= defaultCenterId;
+  }
+
+  /// Pre-fills the form with [ad]. City and center fall back to the
+  /// user's profile when the ad doesn't carry them.
+  void fillFromAd(Ads ad, {int? profileCityId, int? profileCenterId}) {
+    editingAdId = ad.id ?? 0;
+    nameCon.text = ad.name ?? '';
+    final desc = ad.desc?.trim() ?? '';
+    descCon.text = desc.isNotEmpty ? ad.desc! : (ad.description ?? '');
+    priceCon.text = ad.price ?? '';
+    discountCon.text = ad.discount?.toString() ?? '';
+    isNegotiable = ad.isNegotiable == true;
+    isUrgent = ad.isUrgent == true;
+    categoryId = ad.categoryId;
+    subCategoryId = ad.subCategoryId;
+    final shipping = ad.shippingType?.toString();
+    if (shipping == 'free' || shipping == 'paid') shippingType = shipping!;
+    final adCondition = ad.condition?.toString();
+    if (adCondition == 'new' || adCondition == 'used') {
+      condition = adCondition!;
+    }
+    cityId = asIntOrNull(ad.cityId) ?? profileCityId;
+    centerId = asIntOrNull(ad.centerId) ?? profileCenterId;
+    existingImages = [
+      for (final image in ad.images ?? const <Images>[])
+        if (image.image?.trim().isNotEmpty ?? false) image.image!.trim(),
+    ];
+  }
+
+  /// Adds images from [source], up to [maxImages] in total. Returns true
+  /// when the limit kept some (or all) of them out.
+  Future<bool> addImages(ImageSource source) async {
+    final room = maxImages - totalImagesCount;
+    if (room <= 0) return true;
+
+    final List<XFile> picked;
+    try {
+      picked = source == ImageSource.camera
+          ? [?await _pickOne(source)]
+          : await _picker.pickMultiImage(
+              maxWidth: _maxImageDimension,
+              maxHeight: _maxImageDimension,
+              imageQuality: _imageQuality,
+            );
+    } catch (e) {
+      logWarning('AddNewAdCubit addImages failed: $e');
+      return false;
+    }
+    if (picked.isEmpty || isClosed) return false;
+
+    images = [...images, ...picked.take(room).map((x) => File(x.path))];
+    _changed();
+    return picked.length > room;
+  }
+
+  Future<XFile?> _pickOne(ImageSource source) => _picker.pickImage(
+    source: source,
+    maxWidth: _maxImageDimension,
+    maxHeight: _maxImageDimension,
+    imageQuality: _imageQuality,
+  );
+
+  void removeImage(int index) {
+    if (index < 0 || index >= images.length) return;
+    images = [...images]..removeAt(index);
+    _changed();
+  }
+
+  void removeExistingImage(int index) {
+    if (index < 0 || index >= existingImages.length) return;
+    existingImages = [...existingImages]..removeAt(index);
+    _changed();
+  }
+
+  /// The sub-category depends on the category, so it is reset.
+  void selectCategory(int? id) {
+    categoryId = id;
+    subCategoryId = null;
+    _changed();
+  }
+
+  void selectSubCategory(int? id) {
+    subCategoryId = id;
+    _changed();
+  }
+
+  void toggleNegotiable(bool value) {
+    isNegotiable = value;
+    _changed();
+  }
+
+  void toggleUrgent(bool value) {
+    isUrgent = value;
+    _changed();
+  }
+
+  void selectShipping(String value) {
+    shippingType = value;
+    _changed();
+  }
+
+  void selectCondition(String value) {
+    condition = value;
+    _changed();
+  }
+
+  /// The center depends on the city, so it is reset.
+  void selectCity(int? id) {
+    cityId = id;
+    centerId = null;
+    _changed();
+  }
+
+  void selectCenter(int? id) {
+    centerId = id;
+    _changed();
+  }
+
+  /// What is still missing in [step], or null when it is complete.
+  AdFormError? validateStep(AdFormStep step) {
+    switch (step) {
+      case AdFormStep.category:
+        if (categoryId == null) return AdFormError.categoryRequired;
+        if (subCategoryId == null) return AdFormError.subCategoryRequired;
+      case AdFormStep.details:
+        if (nameCon.text.trim().isEmpty) return AdFormError.nameRequired;
+        if (descCon.text.trim().isEmpty) return AdFormError.descRequired;
+      case AdFormStep.price:
+        if ((_price ?? 0) <= 0) return AdFormError.priceRequired;
+      case AdFormStep.images:
+        if (totalImagesCount < 1) return AdFormError.imagesRequired;
+      case AdFormStep.shipping:
+        // Shipping type and condition always have a value.
+        break;
+      case AdFormStep.location:
+        if (cityId == null) return AdFormError.cityRequired;
+        if (centerId == null) return AdFormError.centerRequired;
+    }
+    return null;
+  }
+
+  /// The first thing missing in the whole form, or null.
+  AdFormError? validate() {
+    for (final step in AdFormStep.values) {
+      final error = validateStep(step);
+      if (error != null) return error;
+    }
+    return null;
+  }
+
+  /// Publishes a new ad. [payment] is omitted when the package covers it.
+  Future<void> submit({AdPayment? payment}) async {
+    final request = _buildRequest();
+    if (request == null) return;
+    emit(AddNewAdSubmittingState());
+    final result = await addAdvertisementsRepos.addNewAd(
+      request,
+      payment: payment,
+    );
+    _handleResult('submit', result, detectPaymentRequired: true);
+  }
+
+  /// Saves the changes to the ad being edited.
+  Future<void> submitEdit() async {
+    final adId = editingAdId;
+    if (adId == null) return;
+    final request = _buildRequest();
+    if (request == null) return;
+    emit(AddNewAdSubmittingState());
+    final result = await addAdvertisementsRepos.editAd(adId, request);
+    _handleResult('submitEdit', result);
+  }
+
+  /// The publishing fee shown in the payment step.
+  Future<Either<Failure, AdPublishingSettingsModel>> loadPublishingSettings() =>
+      addAdvertisementsRepos.getAdPublishingSettings();
+
+  /// Null while submitting or when the form is incomplete, so a request is
+  /// never sent twice or with missing ids.
+  AdRequest? _buildRequest() {
+    if (isSubmitting) return null;
+    final error = validate();
+    if (error != null) {
+      logWarning('AddNewAdCubit: form is incomplete ($error)');
+      return null;
+    }
+    final discount = discountCon.text.trim();
+    return AdRequest(
+      name: nameCon.text.trim(),
+      description: descCon.text.trim(),
+      price: priceCon.text.trim(),
+      discount: discount.isEmpty ? null : discount,
+      isNegotiable: isNegotiable,
+      isUrgent: isUrgent,
+      categoryId: categoryId!,
+      subCategoryId: subCategoryId!,
+      shippingType: shippingType,
+      condition: condition,
+      cityId: cityId!,
+      centerId: centerId!,
+      images: images,
+    );
+  }
+
+  void _handleResult(
+    String action,
+    Either<Failure, GeneralModel> result, {
+    bool detectPaymentRequired = false,
+  }) {
+    if (isClosed) return;
+    result.fold(
+      (failure) {
+        logWarning('AddNewAdCubit $action failed: ${failure.errMessage}');
+        final fields = failure is ServerFailure ? failure.fieldErrors : null;
+        if (detectPaymentRequired &&
+            fields != null &&
+            _paymentFields.any(fields.containsKey)) {
+          emit(AddNewAdPaymentRequiredState(failure.errMessage));
+        } else {
+          emit(AddNewAdErrorState(failure.errMessage));
+        }
+      },
+      (model) {
+        if (model.status != true) {
+          emit(AddNewAdErrorState(model.message ?? 'Something went wrong'));
+          return;
+        }
+        emit(AddNewAdSuccessState(model.message));
+        AdsChanges.notify();
+      },
+    );
+  }
+
+  void _changed() {
+    if (!isClosed) emit(AddNewAdFormChangedState());
   }
 
   @override
@@ -94,276 +340,12 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
     discountCon.dispose();
     return super.close();
   }
-
-  /// Pre-fill city/center from the user's profile data.
-  void initLocation({int? defaultCityId, int? defaultCenterId}) {
-    cityId ??= defaultCityId;
-    centerId ??= defaultCenterId;
-  }
-
-  Future<void> pickFromCamera(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    if (totalImagesCount >= maxImages) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(LocaleKeys.maxImagesReached.tr(args: ['$maxImages'])),
-        ),
-      );
-      return;
-    }
-    final x = await picker.pickImage(
-      source: ImageSource.camera,
-      maxWidth: _maxImageDimension,
-      maxHeight: _maxImageDimension,
-      imageQuality: _imageQuality,
-    );
-    if (x != null) {
-      images = [...images, File(x.path)];
-      emit(AddNewAdImagesChanged());
-    }
-  }
-
-  Future<void> pickImages(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final warning = SnackBar(
-      content: Text(LocaleKeys.maxImagesReached.tr(args: ['$maxImages'])),
-    );
-    final selected = await picker.pickMultiImage(
-      maxWidth: _maxImageDimension,
-      maxHeight: _maxImageDimension,
-      imageQuality: _imageQuality,
-    );
-    if (selected.isEmpty) return;
-    final room = maxImages - totalImagesCount;
-    if (room <= 0) {
-      messenger.showSnackBar(warning);
-      emit(AddNewAdImagesChanged());
-      return;
-    }
-    images = [...images, ...selected.take(room).map((x) => File(x.path))];
-    if (selected.length > room) {
-      messenger.showSnackBar(warning);
-    }
-    emit(AddNewAdImagesChanged());
-  }
-
-  void removeImage(int index) {
-    if (index < 0 || index >= images.length) return;
-    images.removeAt(index);
-    emit(AddNewAdImagesChanged());
-  }
-
-  void selectCategory(int? id) {
-    categoryId = id;
-    // Sub-category always depends on the chosen category.
-    subCategoryId = null;
-    emit(AddNewAdSelectionChanged());
-  }
-
-  void selectSubCategory(int? id) {
-    subCategoryId = id;
-    emit(AddNewAdSelectionChanged());
-  }
-
-  void toggleNegotiable(bool value) {
-    isNegotiable = value ? 1 : 0;
-    emit(AddNewAdSelectionChanged());
-  }
-
-  void toggleUrgent(bool value) {
-    isUrgent = value ? 1 : 0;
-    emit(AddNewAdSelectionChanged());
-  }
-
-  void selectShipping(String value) {
-    shippingType = value;
-    emit(AddNewAdSelectionChanged());
-  }
-
-  void selectCondition(String value) {
-    condition = value;
-    emit(AddNewAdSelectionChanged());
-  }
-
-  void selectCity(int? id) {
-    cityId = id;
-    // Center always depends on the chosen city.
-    centerId = null;
-    emit(AddNewAdSelectionChanged());
-  }
-
-  void selectCenter(int? id) {
-    centerId = id;
-    emit(AddNewAdSelectionChanged());
-  }
-
-  /// Pre-fill the form from an existing ad for editing.
-  /// City/center fall back to the user's profile data when the ad
-  /// doesn't carry them.
-  void fillForEdit({
-    required int adId,
-    String? name,
-    String? description,
-    String? price,
-    String? discount,
-    int? negotiable,
-    int? urgent,
-    int? categoryId,
-    int? subCategoryId,
-    String? shipping,
-    String? conditionValue,
-    int? cityIdValue,
-    int? centerIdValue,
-    List<String> imageUrls = const [],
-    int? profileCityId,
-    int? profileCenterId,
-  }) {
-    editingAdId = adId;
-    nameCon.text = name ?? '';
-    descCon.text = description ?? '';
-    priceCon.text = price ?? '';
-    discountCon.text = discount ?? '';
-    isNegotiable = negotiable ?? 0;
-    isUrgent = urgent ?? 0;
-    this.categoryId = categoryId;
-    this.subCategoryId = subCategoryId;
-    if (shipping == 'paid' || shipping == 'free') {
-      shippingType = shipping!;
-    }
-    if (conditionValue == 'new' || conditionValue == 'used') {
-      condition = conditionValue!;
-    }
-    cityId = cityIdValue ?? profileCityId;
-    centerId = centerIdValue ?? profileCenterId;
-    existingImages = imageUrls.where((u) => u.trim().isNotEmpty).toList();
-  }
-
-  void removeExistingImage(int index) {
-    if (index < 0 || index >= existingImages.length) return;
-    existingImages.removeAt(index);
-    emit(AddNewAdImagesChanged());
-  }
-
-  /// Returns an error message key-free string when something is missing.
-  String? validate() {
-    if (totalImagesCount < 1) return 'imagesRequired';
-    if (nameCon.text.trim().isEmpty) return 'nameRequired';
-    if (descCon.text.trim().isEmpty) return 'descRequired';
-    if (priceCon.text.trim().isEmpty) return 'priceRequired';
-    if (categoryId == null) return 'categoryRequired';
-    if (subCategoryId == null) return 'subCategoryRequired';
-    if (cityId == null) return 'cityRequired';
-    if (centerId == null) return 'centerRequired';
-    return null;
-  }
-
-  Future<void> submit({
-    String? paymentMethod,
-    String? receiptPath,
-    String? transferReference,
-  }) async {
-    emit(AddNewAdLoading());
-    final result = await addAdvertisementsRepos!.addNewAd(
-      name: nameCon.text.trim(),
-      description: descCon.text.trim(),
-      price: priceCon.text.trim(),
-      discount: discountCon.text.trim().isEmpty
-          ? null
-          : discountCon.text.trim(),
-      isNegotiable: isNegotiable,
-      isUrgent: isUrgent,
-      categoryId: categoryId!,
-      subCategoryId: subCategoryId!,
-      shippingType: shippingType,
-      condition: condition,
-      cityId: cityId!,
-      centerId: centerId!,
-      images: images,
-      paymentMethod: paymentMethod,
-      receiptPath: receiptPath,
-      transferReference: transferReference,
-    );
-    return result.fold(
-      (failure) {
-        logWarning('AddNewAdCubit submit failed: ${failure.errMessage}');
-        // The package/free ads ran out mid-flow → reopen the payment step.
-        if (failure is ServerFailure &&
-            failure.fieldErrors != null &&
-            const [
-              'payment_method',
-              'receipt',
-              'transfer_reference',
-            ].any(failure.fieldErrors!.containsKey)) {
-          emit(AddNewAdPaymentRequired(failure.errMessage));
-          return;
-        }
-        emit(AddNewAdError(failure.errMessage));
-      },
-      (data) {
-        if (data.status == true) {
-          emit(AddNewAdSuccess(data.message));
-          AdsChanges.notify();
-        } else {
-          emit(AddNewAdError(data.message ?? 'Something went wrong'));
-        }
-      },
-    );
-  }
-
-  /// Whether publishing is still covered by the subscription package:
-  /// `remaining_ads > 0` and `ends_at` hasn't arrived yet. In that case
-  /// the ad is deducted from the package — no wallet/balance deduction.
-  ///
-  /// Returns null when the check itself failed so the caller can fall
-  /// back to the profile package instead of forcing a payment.
-  Future<bool?> isPublishingCovered() async {
-    final result = await addAdvertisementsRepos!.getCurrentSubscription();
-    return result.fold((_) => null, (subscription) => subscription.isCovered);
-  }
-
-  /// Fixed publishing fee shown in the payment step.
-  Future<Either<Failure, AdPublishingSettingsModel>> loadPublishingSettings() {
-    return addAdvertisementsRepos!.getAdPublishingSettings();
-  }
-
-  Future<void> submitEdit() async {
-    final adId = editingAdId;
-    if (adId == null) {
-      emit(AddNewAdError(LocaleKeys.errorUnexpected.tr()));
-      return;
-    }
-    emit(AddNewAdLoading());
-    final result = await addAdvertisementsRepos!.editAd(
-      adId: adId,
-      name: nameCon.text.trim(),
-      description: descCon.text.trim(),
-      price: priceCon.text.trim(),
-      discount: discountCon.text.trim().isEmpty
-          ? null
-          : discountCon.text.trim(),
-      isNegotiable: isNegotiable,
-      isUrgent: isUrgent,
-      categoryId: categoryId!,
-      subCategoryId: subCategoryId!,
-      shippingType: shippingType,
-      condition: condition,
-      cityId: cityId!,
-      centerId: centerId!,
-      images: images,
-    );
-    return result.fold(
-      (failure) {
-        logWarning('AddNewAdCubit submitEdit failed: ${failure.errMessage}');
-        emit(AddNewAdError(failure.errMessage));
-      },
-      (data) {
-        if (data.status == true) {
-          emit(AddNewAdSuccess(data.message));
-          AdsChanges.notify();
-        } else {
-          emit(AddNewAdError(data.message ?? 'Something went wrong'));
-        }
-      },
-    );
-  }
 }
+
+/// Loose int coercion: ids may arrive as int, double or String.
+int? asIntOrNull(dynamic value) => switch (value) {
+  final int v => v,
+  final double v => v.toInt(),
+  final String v => int.tryParse(v),
+  _ => null,
+};

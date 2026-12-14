@@ -1,7 +1,5 @@
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_states.dart';
 import 'package:by3ly/features/allCategories/data/models/all_categories_model.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_cubit.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_states.dart';
@@ -11,7 +9,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../view_model/add_new_ad_cubit.dart';
+import '../../view_model/add_new_ad_states.dart';
 import 'dropdown_decoration.dart';
+import 'dropdown_status_box.dart';
 
 /// Top-level category picker. Picking one resets the sub-category and
 /// re-fetches the matching sub-categories. Locked sections (`is_available: 0`)
@@ -34,16 +35,7 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
         return BlocBuilder<AllCategoriesCubit, AllCategoriesStates>(
           builder: (context, state) {
             if (state is GetAllCategoriesLoading) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
-              );
+              return const DropdownSpinner();
             }
             final categories =
                 context
