@@ -8,7 +8,7 @@ import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repos_imple.dart
 import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos_imple.dart';
 import 'package:by3ly/features/advertisements/data/repos/advertisements_repos_imple.dart';
 import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';
-import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repos_imple.dart';
+import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repo_imple.dart';
 import 'package:by3ly/features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos_imple.dart';
 import 'package:by3ly/features/changePassword/data/repos/change_password_repo_imple.dart';
 import 'package:by3ly/features/chat/data/repos/chat_repository_impl.dart';

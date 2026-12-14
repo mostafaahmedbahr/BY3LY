@@ -1,8 +1,11 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
+import 'all_sub_categories_widgets/all_sub_categories_app_bar.dart';
 import 'all_sub_categories_widgets/all_sub_categories_view_body.dart';
 
+/// Sub-sections of one main category. The route provides an
+/// [AllSubCategoriesCubit] that has already started loading them.
 class AllSubCategoriesView extends StatelessWidget {
   const AllSubCategoriesView({
     super.key,
@@ -21,35 +24,7 @@ class AllSubCategoriesView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.darkMainColor,
-        elevation: 0,
-        surfaceTintColor: AppColors.mainColor,
-        iconTheme: const IconThemeData(color: Colors.white),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                AppColors.darkMainColor,
-                AppColors.mainColor,
-                AppColors.secondColor,
-              ],
-              stops: [0.0, 0.55, 1.0],
-            ),
-          ),
-        ),
-        title: Text(
-          mainCategoryName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
+      appBar: AllSubCategoriesAppBar(title: mainCategoryName),
       body: AllSubCategoriesViewBody(
         mainCategoryId: mainCategoryId,
         mainCategoryName: mainCategoryName,

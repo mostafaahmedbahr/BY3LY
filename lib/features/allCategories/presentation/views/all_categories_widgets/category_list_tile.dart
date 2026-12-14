@@ -192,10 +192,9 @@ class _ArrowCircle extends StatelessWidget {
         color: AppColors.mainColor.withValues(alpha: 0.08),
         shape: BoxShape.circle,
       ),
+      // arrow_forward_ios_rounded mirrors itself in RTL.
       child: Icon(
-        Directionality.of(context) == TextDirection.rtl
-            ? Icons.arrow_back_ios_rounded
-            : Icons.arrow_forward_ios_rounded,
+        Icons.arrow_forward_ios_rounded,
         color: AppColors.mainColor,
         size: 14.sp,
       ),

@@ -8,7 +8,7 @@ import 'package:by3ly/features/splash/presentation/views/splash_view.dart';
 import '../../features/allCategories/data/repos/all_categories_repo_imple.dart';
 import '../../features/allCategories/presentation/view_model/all_categories_cubit.dart';
 import '../../features/allCategories/presentation/views/all_categories_view.dart';
-import '../../features/allSubCategories/data/repos/all_sub_categories_repos_imple.dart';
+import '../../features/allSubCategories/data/repos/all_sub_categories_repo_imple.dart';
 import '../../features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
 import '../../features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos_imple.dart';
 import '../../features/allSubCategoriesProducts/presentation/view_model/all_sub_categories_products_cubit.dart';
@@ -88,16 +88,26 @@ class AppRouter {
         );
       case Routes.allSubCategoriesView:
         final args = arguments as Map<String, dynamic>;
+        final mainCategoryId = args["mainCategoryId"] as int;
+        final mainCategoryIsAvailable =
+            (args["mainCategoryIsAvailable"] as bool?) ?? true;
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) =>
-                AllSubCategoriesCubit(getIt.get<AllSubCategoriesRepoImpl>()),
+            create: (context) {
+              final cubit = AllSubCategoriesCubit(
+                getIt.get<AllSubCategoriesRepoImpl>(),
+              );
+              // A locked category shows a placeholder: nothing to load.
+              if (mainCategoryIsAvailable) {
+                cubit.getAllSubCategories(categoryId: mainCategoryId);
+              }
+              return cubit;
+            },
             child: AllSubCategoriesView(
-              mainCategoryName: args["mainCategoryName"],
-              mainCategoryId: args["mainCategoryId"],
-              mainCategoryImage: args["mainCategoryImage"],
-              mainCategoryIsAvailable:
-                  (args["mainCategoryIsAvailable"] as bool?) ?? true,
+              mainCategoryName: args["mainCategoryName"] as String? ?? '',
+              mainCategoryId: mainCategoryId,
+              mainCategoryImage: args["mainCategoryImage"] as String? ?? '',
+              mainCategoryIsAvailable: mainCategoryIsAvailable,
             ),
           ),
         );

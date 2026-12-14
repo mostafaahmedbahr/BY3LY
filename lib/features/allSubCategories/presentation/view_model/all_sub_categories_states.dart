@@ -1,17 +1,37 @@
 import '../../data/models/all_sub_categories_model.dart';
 
-abstract class AllSubCategoriesStates {}
+sealed class AllSubCategoriesStates {}
 
-class AllSubCategoriesInitState extends AllSubCategoriesStates {}
+class AllSubCategoriesInitState extends AllSubCategoriesStates {
+  @override
+  String toString() => 'AllSubCategoriesInitState';
+}
 
-class GetAllSubCategoriesLoading extends AllSubCategoriesStates {}
+class GetAllSubCategoriesLoading extends AllSubCategoriesStates {
+  GetAllSubCategoriesLoading(this.categoryId);
+  final int categoryId;
+
+  @override
+  String toString() => 'GetAllSubCategoriesLoading(categoryId: $categoryId)';
+}
 
 class GetAllSubCategoriesSuccess extends AllSubCategoriesStates {
-  final AllSubCategoriesModel allSubCategoriesModel;
-  GetAllSubCategoriesSuccess(this.allSubCategoriesModel);
+  GetAllSubCategoriesSuccess(this.categoryId, this.subCategories);
+  final int categoryId;
+  final List<SubCategory> subCategories;
+
+  @override
+  String toString() =>
+      'GetAllSubCategoriesSuccess(categoryId: $categoryId, '
+      'subCategories: ${subCategories.length})';
 }
 
 class GetAllSubCategoriesError extends AllSubCategoriesStates {
+  GetAllSubCategoriesError(this.categoryId, this.message);
+  final int categoryId;
   final String message;
-  GetAllSubCategoriesError(this.message);
+
+  @override
+  String toString() =>
+      'GetAllSubCategoriesError(categoryId: $categoryId, message: $message)';
 }

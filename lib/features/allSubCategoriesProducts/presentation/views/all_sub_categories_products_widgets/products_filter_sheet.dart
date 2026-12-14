@@ -5,7 +5,7 @@ import 'package:by3ly/features/allSubCategories/data/models/all_sub_categories_m
 import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_cubit.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_states.dart';
-import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repos_imple.dart';
+import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repo_imple.dart';
 import 'package:by3ly/features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
 import 'package:by3ly/features/chooseLocation/data/models/cities_centers_model.dart';
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
@@ -102,7 +102,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
   late final TextEditingController _maxController;
 
   List<cats.MainCategory> _categories = [];
-  List<subs.SubCategories> _subCategories = [];
+  List<subs.SubCategory> _subCategories = const [];
   bool _loadingCats = false;
   bool _loadingSubs = false;
   String? _catsError;
@@ -225,8 +225,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
 
   Future<void> _loadSubCategories(int categoryId) async {
     // Session cache first: no network call on reopen.
-    final cachedSubs =
-        AllSubCategoriesCubit.cachedFor(categoryId)?.data?.subCategories ?? [];
+    final cachedSubs = AllSubCategoriesCubit.cachedFor(categoryId) ?? const [];
     if (cachedSubs.isNotEmpty) {
       if (!mounted || _categoryId != categoryId) return;
       setState(() {
@@ -254,9 +253,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     if (!mounted || _categoryId != categoryId) return;
     setState(() {
       _loadingSubs = false;
-      _subCategories = context
-          .read<AllSubCategoriesCubit>()
-          .allSubCategoriesList;
+      _subCategories = context.read<AllSubCategoriesCubit>().subCategories;
     });
   }
 

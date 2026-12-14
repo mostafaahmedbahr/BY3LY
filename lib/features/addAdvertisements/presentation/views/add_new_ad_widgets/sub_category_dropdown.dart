@@ -50,15 +50,11 @@ class _SubCategoryDropdownState extends State<SubCategoryDropdown> {
             if (state is GetAllSubCategoriesLoading) {
               return const DropdownSpinner();
             }
-            final subs =
-                AllSubCategoriesCubit.get(
-                  context,
-                ).allSubCategoriesModel?.data?.subCategories ??
-                [];
+            final subs = AllSubCategoriesCubit.get(context).subCategories;
             // Guard: a stale subCategoryId (e.g. category just changed
             // and the new list hasn't arrived) crashes the dropdown.
             final availableIds = subs
-                .where((s) => isCategoryAvailable(s.isAvailable))
+                .where((s) => s.isAvailable)
                 .map((s) => s.id)
                 .toSet();
             final safeSub = availableIds.contains(adCubit.subCategoryId)
@@ -71,19 +67,18 @@ class _SubCategoryDropdownState extends State<SubCategoryDropdown> {
               initialValue: safeSub,
               isExpanded: true,
               items: subs.map((s) {
-                final locked = !isCategoryAvailable(s.isAvailable);
                 return DropdownMenuItem<int>(
                   value: s.id,
-                  child: categoryDropdownLabel(s.name, locked: locked),
+                  child: categoryDropdownLabel(s.name, locked: !s.isAvailable),
                 );
               }).toList(),
               onChanged: (value) async {
                 if (value == null) return;
                 final selected = subs.firstWhere(
                   (s) => s.id == value,
-                  orElse: () => SubCategories(),
+                  orElse: () => const SubCategory(),
                 );
-                if (!isCategoryAvailable(selected.isAvailable)) {
+                if (!selected.isAvailable) {
                   await showCategoryUnavailableDialog(context);
                   if (mounted) setState(() => _rejectVersion++);
                   return;

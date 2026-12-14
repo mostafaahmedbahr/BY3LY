@@ -11,12 +11,14 @@ class MainCategoryInfo extends StatelessWidget {
     super.key,
     required this.mainCategoryName,
     required this.mainCategoryImage,
-    required this.mainCategoryTypesCount,
+    required this.subCategoriesCount,
   });
 
   final String mainCategoryName;
   final String mainCategoryImage;
-  final int mainCategoryTypesCount;
+
+  /// Hidden while the sub-sections are still loading.
+  final int? subCategoriesCount;
 
   @override
   Widget build(BuildContext context) {
@@ -76,25 +78,27 @@ class MainCategoryInfo extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.view_quilt_outlined,
-                      size: 13,
-                      color: Colors.white70,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '$mainCategoryTypesCount ${context.tr(LocaleKeys.classificationsSuffix)}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                if (subCategoriesCount case final count?) ...[
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.view_quilt_outlined,
+                        size: 13,
+                        color: Colors.white70,
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$count ${context.tr(LocaleKeys.classificationsSuffix)}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

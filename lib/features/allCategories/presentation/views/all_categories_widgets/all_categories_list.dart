@@ -66,11 +66,13 @@ class _CategoryItem extends StatelessWidget {
       showCategoryUnavailableDialog(context);
       return;
     }
+    final id = category.id;
+    if (id == null) return;
     context.pushNamed(
       Routes.allSubCategoriesView,
       arguments: {
         'mainCategoryName': category.name ?? '',
-        'mainCategoryId': category.id,
+        'mainCategoryId': id,
         'mainCategoryImage': category.image ?? '',
         'mainCategoryIsAvailable': true,
       },

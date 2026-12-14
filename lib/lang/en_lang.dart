@@ -368,6 +368,7 @@ class EnLang {
     "allCategoriesTitle": "All Categories",
     "subCategoriesSuffix": "sub-sections",
     "noCategoriesYet": "No categories yet",
+    "noSubCategoriesYet": "No sub-sections in this category yet",
     "classificationsSuffix": "sub-sections",
     "noProductsInSection": "No products in this section yet",
     "discoverProducts": "Discover products",

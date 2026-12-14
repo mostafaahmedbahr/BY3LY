@@ -1,110 +1,75 @@
-int? _asInt(dynamic v) {
-  if (v == null) return null;
-  if (v is int) return v;
-  if (v is num) return v.toInt();
-  if (v is bool) return v ? 1 : 0;
-  if (v is String) return int.tryParse(v.trim());
-  return null;
-}
-
-String? _asString(dynamic v) => v?.toString();
-
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v;
-  if (v is int) return v != 0;
-  if (v is String) {
-    final lower = v.toLowerCase().trim();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
-  }
-  return null;
-}
+import 'package:by3ly/core/general_models/json_value.dart';
 
 /// GET getSubCategories?category_id={id} →
-/// { status, message, data: { subCategories: [...] } }
+/// `{ status, message, data: { subCategories: [...] } }`
 ///
-/// Parsing is tolerant: the API may send numeric/boolean fields as
-/// strings depending on the environment.
+/// Parsing is lenient (see `json_value.dart`): the API may send numeric or
+/// boolean fields as strings depending on the environment.
 class AllSubCategoriesModel {
-  bool? status;
-  String? message;
-  Data? data;
+  const AllSubCategoriesModel({
+    this.status,
+    this.message,
+    this.subCategories = const [],
+  });
 
-  AllSubCategoriesModel({this.status, this.message, this.data});
+  factory AllSubCategoriesModel.fromJson(Map<String, dynamic> json) =>
+      AllSubCategoriesModel(
+        status: jsonBool(json['status']),
+        message: jsonString(json['message']),
+        subCategories:
+            jsonList(
+              jsonMap(json['data'])?['subCategories'],
+              SubCategory.fromJson,
+            ) ??
+            const [],
+      );
 
-  AllSubCategoriesModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]);
-    message = _asString(json["message"]);
-    data = json["data"] == null ? null : Data.fromJson(json["data"]);
-  }
+  final bool? status;
+  final String? message;
+  final List<SubCategory> subCategories;
 
-  Map<String, dynamic> toJson() {
-    final jsonData = <String, dynamic>{};
-    jsonData["status"] = status;
-    jsonData["message"] = message;
-    if (data != null) {
-      jsonData["data"] = data?.toJson();
-    }
-    return jsonData;
-  }
+  Map<String, dynamic> toJson() => {
+    'status': status,
+    'message': message,
+    'data': {'subCategories': subCategories.map((e) => e.toJson()).toList()},
+  };
 }
 
-class Data {
-  List<SubCategories>? subCategories;
-
-  Data({this.subCategories});
-
-  Data.fromJson(Map<String, dynamic> json) {
-    subCategories = json["subCategories"] == null
-        ? null
-        : (json["subCategories"] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((e) => SubCategories.fromJson(e))
-              .toList();
-  }
-
-  Map<String, dynamic> toJson() {
-    final jsonData = <String, dynamic>{};
-    if (subCategories != null) {
-      jsonData["subCategories"] = subCategories
-          ?.map((e) => e.toJson())
-          .toList();
-    }
-    return jsonData;
-  }
-}
-
-class SubCategories {
-  int? id;
-  String? name;
-  String? image;
-  int? productsCount;
-  int? isAvailable;
-
-  SubCategories({
+/// A sub-section of a main category, with the number of products in it.
+class SubCategory {
+  const SubCategory({
     this.id,
     this.name,
     this.image,
-    this.productsCount,
-    this.isAvailable,
+    this.productsCount = 0,
+    this.isAvailable = true,
   });
 
-  SubCategories.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    name = _asString(json["name"]);
-    image = _asString(json["image"]);
-    productsCount = _asInt(json["products_count"]);
-    isAvailable = _asInt(json["is_available"]);
-  }
+  factory SubCategory.fromJson(Map<String, dynamic> json) => SubCategory(
+    id: jsonInt(json['id']),
+    name: jsonString(json['name']),
+    image: jsonString(json['image']),
+    productsCount: jsonInt(json['products_count']) ?? 0,
+    // A missing or unreadable `is_available` keeps the section available,
+    // so older API responses without the key still work.
+    isAvailable: jsonBool(json['is_available']) ?? true,
+  );
 
-  Map<String, dynamic> toJson() {
-    final jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["name"] = name;
-    jsonData["image"] = image;
-    jsonData["products_count"] = productsCount;
-    jsonData["is_available"] = isAvailable;
-    return jsonData;
-  }
+  final int? id;
+  final String? name;
+  final String? image;
+  final int productsCount;
+
+  /// False when the backend locks the section (`is_available: 0`).
+  final bool isAvailable;
+
+  bool get hasProducts => productsCount > 0;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'image': image,
+    'products_count': productsCount,
+    'is_available': isAvailable ? 1 : 0,
+  };
 }

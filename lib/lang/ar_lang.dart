@@ -356,6 +356,7 @@ class ArLang {
     "allCategoriesTitle": "جميع الفئات",
     "subCategoriesSuffix": "قسم فرعي",
     "noCategoriesYet": "لا توجد أقسام حالياً",
+    "noSubCategoriesYet": "لا توجد تصنيفات في هذا القسم حالياً",
     "classificationsSuffix": "تصنيفات",
     "noProductsInSection": "لا يوجد منتجات في هذا القسم",
     "discoverProducts": "اكتشف المنتجات",
