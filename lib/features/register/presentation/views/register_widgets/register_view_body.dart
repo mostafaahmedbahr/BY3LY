@@ -1,30 +1,31 @@
-import 'package:by3ly/features/register/presentation/views/register_widgets/register_buttons_widget.dart';
-import 'package:by3ly/features/register/presentation/views/register_widgets/register_form_widget.dart';
-import 'package:by3ly/main_importants.dart';
-import 'app_bar_with_upload_image_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
+
+import '../../view_model/register_cubit.dart';
+import 'register_form.dart';
+import 'register_header.dart';
+import 'register_submit_button.dart';
 
 class RegisterViewBody extends StatelessWidget {
   const RegisterViewBody({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final formKey = GlobalKey<FormState>();
     return Column(
       children: [
-        const AppBarWithUploadImage(),
+        const RegisterHeader(),
         Expanded(
-          child: Padding(
-            padding: EdgeInsets.all(20.0.r),
-            child: Form(
-              key: formKey,
-              child: ListView(
-                children: [
-                  Gap(20.h),
-                  const RegisterForm(),
-                  Gap(20.h),
-                  RegisterButtons(formKey: formKey),
-                ],
-              ),
+          child: Form(
+            key: RegisterCubit.get(context).formKey,
+            child: ListView(
+              padding: EdgeInsets.all(20.r),
+              children: [
+                Gap(20.h),
+                const RegisterForm(),
+                Gap(20.h),
+                const RegisterSubmitButton(),
+              ],
             ),
           ),
         ),

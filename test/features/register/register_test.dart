@@ -1,9 +1,12 @@
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
 import 'package:by3ly/core/utils/app_theme/app_theme.dart';
 import 'package:by3ly/features/register/data/models/register_model.dart';
+import 'package:by3ly/features/register/data/models/register_request.dart';
 import 'package:by3ly/features/register/data/repos/register_repo.dart';
+import 'package:by3ly/features/register/presentation/view_model/birth_date.dart';
 import 'package:by3ly/features/register/presentation/view_model/register_cubit.dart';
 import 'package:by3ly/features/register/presentation/view_model/register_states.dart';
 import 'package:by3ly/features/register/presentation/views/register_view.dart';
@@ -40,19 +43,28 @@ final Map<String, dynamic> _successJson = {
 class FakeRegisterRepo implements RegisterRepo {
   int calls = 0;
   bool shouldFail = false;
-  Map<String, dynamic>? recordedPayload;
+  RegisterRequest? lastRequest;
 
   @override
-  Future<Either<Failure, RegisterModel>> register({
-    required dynamic data,
-  }) async {
+  Future<Either<Failure, RegisterModel>> register(
+    RegisterRequest request,
+  ) async {
     calls++;
+    lastRequest = request;
     if (shouldFail) return Left(ServerFailure('fetch failed'));
     return Right(
       RegisterModel.fromJson(Map<String, dynamic>.from(_successJson)),
     );
   }
 }
+
+const _request = RegisterRequest(
+  phone: '01012345678',
+  name: 'أحمد محمود',
+  email: 'ahmed@mail.com',
+  password: 'Aa1!abcd',
+  age: 28,
+);
 
 Widget _harness({
   required Widget child,
@@ -167,129 +179,143 @@ void main() {
     });
   });
 
+  group('birth date helpers', () {
+    test('ageOn counts full years only', () {
+      final born = DateTime(2000, 6, 15);
+      expect(ageOn(born, DateTime(2026, 6, 14)), 25);
+      expect(ageOn(born, DateTime(2026, 6, 15)), 26);
+      expect(ageOn(born, DateTime(2026, 12, 1)), 26);
+    });
+
+    test('latestAllowedBirthDate is exactly minRegisterAge years ago', () {
+      final today = DateTime(2026, 3, 9);
+      final latest = latestAllowedBirthDate(today);
+      expect(latest, DateTime(2026 - minRegisterAge, 3, 9));
+      expect(ageOn(latest, today), minRegisterAge);
+    });
+
+    test('formatBirthDate pads day and month', () {
+      expect(formatBirthDate(DateTime(1999, 2, 3)), '03/02/1999');
+    });
+  });
+
+  group('RegisterRequest', () {
+    test('form data carries every field the API expects', () async {
+      final form = await _request.toFormData();
+      final fields = Map.fromEntries(form.fields);
+      expect(fields['phone'], '01012345678');
+      expect(fields['email'], 'ahmed@mail.com');
+      expect(fields['age'], '28');
+      expect(fields['center_id'], '1');
+      expect(fields['city_id'], '1');
+      expect(fields['registration_source'], 'app');
+      expect(form.files, isEmpty);
+    });
+  });
+
   group('RegisterCubit', () {
     test('initial state and password toggles', () async {
       final cubit = RegisterCubit(FakeRegisterRepo());
-      expect(cubit.state, isA<RegisterInitState>());
-      expect(cubit.isVisible, isTrue);
-      expect(cubit.isVisible2, isTrue);
+      expect(cubit.state, isA<RegisterInitialState>());
+      expect(cubit.obscurePassword, isTrue);
+      expect(cubit.obscureConfirmPassword, isTrue);
 
       final events = <RegisterStates>[];
       final sub = cubit.stream.listen(events.add);
-      cubit.changeSuffixIcon();
-      cubit.changeSuffixIcon2();
+      cubit.togglePasswordVisibility();
+      cubit.toggleConfirmPasswordVisibility();
       await Future<void>.delayed(Duration.zero);
 
-      expect(cubit.isVisible, isFalse);
-      expect(cubit.isVisible2, isFalse);
-      expect(events[0], isA<ChangeSuffixIconState>());
-      expect(events[1], isA<ChangeSuffixIconState2>());
+      expect(cubit.obscurePassword, isFalse);
+      expect(cubit.obscureConfirmPassword, isFalse);
+      expect(
+        events,
+        everyElement(isA<RegisterPasswordVisibilityChangedState>()),
+      );
+      expect(events, hasLength(2));
       await sub.cancel();
       await cubit.close();
     });
 
-    test(
-      'signUp success emits Loading then Success and caches the email',
-      () async {
-        final repo = FakeRegisterRepo();
-        final cubit = RegisterCubit(repo);
-        final events = <RegisterStates>[];
-        final sub = cubit.stream.listen(events.add);
+    test('setBirthDate stores the date, the label and the age', () async {
+      final cubit = RegisterCubit(FakeRegisterRepo());
+      final born = DateTime(DateTime.now().year - 30, 1, 1);
+      cubit.setBirthDate(born, label: 'label');
+      expect(cubit.birthDate, born);
+      expect(cubit.birthDateController.text, 'label');
+      expect(cubit.age, 30);
+      expect(cubit.state, isA<RegisterBirthDateChangedState>());
+      await cubit.close();
+    });
 
-        await cubit.signUp(
-          image: null,
-          phoneNumber: '01012345678',
-          name: 'أحمد محمود',
-          email: 'ahmed@mail.com',
-          password: 'Aa1!abcd',
-          age: '28',
-        );
-        await Future<void>.delayed(Duration.zero);
+    test('register success emits Submitting then Success, caches the email '
+        'and clears the form', () async {
+      final repo = FakeRegisterRepo();
+      final cubit = RegisterCubit(repo);
+      cubit.nameController.text = 'x';
+      cubit.setBirthDate(DateTime(1990), label: 'x');
+      final events = <RegisterStates>[];
+      final sub = cubit.stream.listen(events.add);
 
-        expect(repo.calls, 1);
-        expect(events.first, isA<SignUpLoading>());
-        expect(events.last, isA<SignUpSuccess>());
-        expect(CacheHelper.getData(key: 'email'), 'resolved@mail.com');
-        expect((events.last as SignUpSuccess).registerModel.data?.otp, '5678');
-        await sub.cancel();
-        await cubit.close();
-      },
-    );
+      await cubit.register(_request);
+      await Future<void>.delayed(Duration.zero);
 
-    test('signUp failure emits Loading then Error', () async {
+      expect(repo.calls, 1);
+      expect(events.first, isA<RegisterSubmittingState>());
+      final success = events.last as RegisterSuccessState;
+      expect(success.email, 'resolved@mail.com');
+      expect(success.otp, '5678');
+      expect(success.message, 'تم إنشاء الحساب');
+      expect(CacheHelper.getData(key: StorageKeys.email), 'resolved@mail.com');
+      expect(
+        CacheHelper.getData(key: StorageKeys.pendingFreeAdsWelcome),
+        'resolved@mail.com',
+      );
+      expect(cubit.nameController.text, isEmpty);
+      expect(cubit.birthDate, isNull);
+      expect(cubit.birthDateController.text, isEmpty);
+      await sub.cancel();
+      await cubit.close();
+    });
+
+    test('register failure emits Submitting then Error', () async {
       final repo = FakeRegisterRepo()..shouldFail = true;
       final cubit = RegisterCubit(repo);
       final events = <RegisterStates>[];
       final sub = cubit.stream.listen(events.add);
 
-      await cubit.signUp(
-        image: null,
-        phoneNumber: '01012345678',
-        name: 'أحمد محمود',
-        email: 'ahmed@mail.com',
-        password: 'Aa1!abcd',
-        age: '28',
-      );
+      await cubit.register(_request);
       await Future<void>.delayed(Duration.zero);
 
-      expect(events.first, isA<SignUpLoading>());
-      expect((events.last as SignUpError).message, 'fetch failed');
+      expect(events.first, isA<RegisterSubmittingState>());
+      expect((events.last as RegisterErrorState).error, 'fetch failed');
       await sub.cancel();
       await cubit.close();
     });
 
     test(
-      'signUp with status false emits Error with the server message',
+      'register with status false emits Error with the server message',
       () async {
-        // Fake repo that returns the failure-envelope shape.
         final cubit = RegisterCubit(_StatusFalseRepo());
         final events = <RegisterStates>[];
         final sub = cubit.stream.listen(events.add);
 
-        await cubit.signUp(
-          image: null,
-          phoneNumber: '01012345678',
-          name: 'أحمد محمود',
-          email: 'ahmed@mail.com',
-          password: 'Aa1!abcd',
-          age: '28',
-        );
+        await cubit.register(_request);
         await Future<void>.delayed(Duration.zero);
 
-        expect(events.last, isA<SignUpError>());
-        expect((events.last as SignUpError).message, 'البريد مستخدم');
+        expect((events.last as RegisterErrorState).error, 'البريد مستخدم');
         await sub.cancel();
         await cubit.close();
       },
     );
 
-    test(
-      'clearData empties every controller and emits ClearDataSuccess',
-      () async {
-        final cubit = RegisterCubit(FakeRegisterRepo());
-        cubit.nameCon.text = 'x';
-        cubit.mobileCon.text = 'x';
-        cubit.emailCon.text = 'x';
-        cubit.passCon.text = 'x';
-        cubit.confirmPassCon.text = 'x';
-        cubit.ageCon.text = 'x';
-
-        final events = <RegisterStates>[];
-        final sub = cubit.stream.listen(events.add);
-        cubit.clearData();
-        await Future<void>.delayed(Duration.zero);
-
-        expect(cubit.nameCon.text, isEmpty);
-        expect(cubit.mobileCon.text, isEmpty);
-        expect(cubit.emailCon.text, isEmpty);
-        expect(cubit.passCon.text, isEmpty);
-        expect(cubit.confirmPassCon.text, isEmpty);
-        expect(cubit.ageCon.text, isEmpty);
-        expect(events.single, isA<ClearDataSuccess>());
-        await sub.cancel();
-        await cubit.close();
-      },
-    );
+    test('submit without a mounted form sends nothing', () async {
+      final repo = FakeRegisterRepo();
+      final cubit = RegisterCubit(repo);
+      await cubit.submit();
+      expect(repo.calls, 0);
+      await cubit.close();
+    });
   });
 
   group('Register widgets', () {
@@ -335,10 +361,10 @@ void main() {
       );
       await _settle(tester);
 
-      expect(cubit.isVisible, isTrue);
+      expect(cubit.obscurePassword, isTrue);
       await tester.tap(find.byIcon(Icons.visibility_off).first);
       await _settle(tester);
-      expect(cubit.isVisible, isFalse);
+      expect(cubit.obscurePassword, isFalse);
       expect(find.byIcon(Icons.visibility), findsOneWidget);
     });
 
@@ -376,12 +402,13 @@ void main() {
 
       final repo = FakeRegisterRepo();
       final cubit = RegisterCubit(repo);
-      cubit.mobileCon.text = '01012345678';
-      cubit.nameCon.text = 'أحمد محمود';
-      cubit.emailCon.text = 'ahmed@mail.com';
-      cubit.ageCon.text = '28';
-      cubit.passCon.text = 'Aa1!abcd';
-      cubit.confirmPassCon.text = 'Aa1!abcd';
+      cubit.phoneController.text = '01012345678';
+      cubit.nameController.text = 'أحمد محمود';
+      cubit.emailController.text = 'ahmed@mail.com';
+      cubit.passwordController.text = 'Aa1!abcd';
+      cubit.confirmPasswordController.text = 'Aa1!abcd';
+      final born = DateTime(DateTime.now().year - 28, 1, 1);
+      cubit.setBirthDate(born, label: '01/01/${born.year}');
 
       await tester.pumpWidget(
         _harness(
@@ -395,10 +422,12 @@ void main() {
       await _settle(tester);
 
       expect(repo.calls, 1);
+      expect(repo.lastRequest!.age, 28);
+      expect(repo.lastRequest!.phone, '01012345678');
       expect(find.text('otp-screen'), findsOneWidget);
-      expect(CacheHelper.getData(key: 'email'), 'resolved@mail.com');
+      expect(CacheHelper.getData(key: StorageKeys.email), 'resolved@mail.com');
       // Fields are cleared after a successful registration.
-      expect(cubit.mobileCon.text, isEmpty);
+      expect(cubit.phoneController.text, isEmpty);
     });
   });
 }
@@ -406,9 +435,9 @@ void main() {
 /// Repo stub: the server responds with `{status: false, message: ...}`.
 class _StatusFalseRepo implements RegisterRepo {
   @override
-  Future<Either<Failure, RegisterModel>> register({
-    required dynamic data,
-  }) async {
+  Future<Either<Failure, RegisterModel>> register(
+    RegisterRequest request,
+  ) async {
     return Right(
       RegisterModel.fromJson({'status': false, 'message': 'البريد مستخدم'}),
     );

@@ -1,34 +1,41 @@
 import 'package:by3ly/core/errors/failure.dart';
-import 'package:by3ly/features/register/data/repos/register_repo.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+
 import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
 import '../models/register_model.dart';
+import '../models/register_request.dart';
+import 'register_repo.dart';
 
 class RegisterRepoImpl implements RegisterRepo {
-  final ApiService? apiService;
-
   RegisterRepoImpl(this.apiService);
 
+  final ApiService apiService;
+
   @override
-  Future<Either<Failure, RegisterModel>> register({
-    required dynamic data,
-  }) async {
+  Future<Either<Failure, RegisterModel>> register(
+    RegisterRequest request,
+  ) async {
     try {
-      var response = await apiService!.postData(
+      final response = await apiService.postData(
         endPoint: EndPoints.register,
-        data: data,
+        data: await request.toFormData(),
         isMultipart: true,
       );
-      RegisterModel result = RegisterModel.fromJson(response.data);
+      final result = RegisterModel.fromJson(response.data);
+      logWarning(
+        'RegisterRepoImpl register: '
+        'status=${result.status} msg=${result.message}',
+      );
       return right(result);
-    } catch (e) {
-      if (e is DioException) {
-        return left(ServerFailure.fromDioError(e));
-      } else {
-        return left(ServerFailure(e.toString()));
-      }
+    } on DioException catch (e) {
+      logWarning('RegisterRepoImpl register error: $e');
+      return left(ServerFailure.fromDioError(e));
+    } catch (e, s) {
+      logWarning('RegisterRepoImpl register error: $e\n$s');
+      return left(ServerFailure(e.toString()));
     }
   }
 }

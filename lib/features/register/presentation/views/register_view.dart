@@ -1,6 +1,10 @@
-import 'package:by3ly/features/register/presentation/views/register_widgets/register_view_body.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
 
+import 'register_widgets/register_listener.dart';
+import 'register_widgets/register_view_body.dart';
+
+/// Sign-up screen. Expects a [RegisterCubit] above it.
 class RegisterView extends StatelessWidget {
   const RegisterView({super.key});
 
@@ -14,8 +18,7 @@ class RegisterView extends StatelessWidget {
         toolbarHeight: 0,
         scrolledUnderElevation: 0,
       ),
-      body: const RegisterViewBody(),
+      body: const RegisterListener(child: RegisterViewBody()),
     );
   }
 }
-
