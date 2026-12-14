@@ -1,84 +1,33 @@
-import 'package:by3ly/features/reportProduct/data/report_product_models/add_complaint_model.dart';
-import 'package:by3ly/features/reportProduct/data/report_product_models/report_product_model.dart';
+import 'report_reason.dart';
 
 abstract class ReportProductStates {}
 
-class ReportProductInitState extends ReportProductStates {}
-
-class ReportProductChooseReasonState extends ReportProductStates {}
-
-class GetComplaintsTypesLoading extends ReportProductStates {}
-
-class GetComplaintsTypesSuccess extends ReportProductStates {
-  final ReportProductComplaintsTypesModel reportProductComplaintsTypesModel;
-  GetComplaintsTypesSuccess(this.reportProductComplaintsTypesModel);
-}
-
-class GetComplaintsTypesError extends ReportProductStates {
-  final String message;
-  GetComplaintsTypesError(this.message);
-}
-
-class AddComplaintLoading extends ReportProductStates {}
-
-class AddComplaintSuccess extends ReportProductStates {
-  final AddComplaintModel addComplaintModel;
-  AddComplaintSuccess(this.addComplaintModel);
-}
-
-class AddComplaintError extends ReportProductStates {
-  final String message;
-  AddComplaintError(this.message);
-}
-
-class ResetValuesState extends ReportProductStates {
+class ReportProductInitialState extends ReportProductStates {
   @override
-  String toString() => 'ResetValuesState';
+  String toString() => 'ReportProductInitialState';
 }
 
-class GetReportReasonsLoading extends ReportProductStates {
-  @override
-  String toString() => 'GetReportReasonsLoading';
-}
-
-class GetReportReasonsSuccess extends ReportProductStates {
-  @override
-  String toString() => 'GetReportReasonsSuccess';
-}
-
-class GetReportReasonsError extends ReportProductStates {
-  final String message;
-  GetReportReasonsError(this.message);
+class ReportReasonsLoadingState extends ReportProductStates {
+  ReportReasonsLoadingState(this.flow);
+  final ReportFlow flow;
 
   @override
-  String toString() => 'GetReportReasonsError(message: $message)';
+  String toString() => 'ReportReasonsLoadingState(flow: $flow)';
 }
 
-class ReportReasonSelected extends ReportProductStates {
-  final String reasonKey;
-  ReportReasonSelected(this.reasonKey);
+class ReportReasonsSuccessState extends ReportProductStates {
+  ReportReasonsSuccessState(this.flow);
+  final ReportFlow flow;
 
   @override
-  String toString() => 'ReportReasonSelected(reasonKey: $reasonKey)';
+  String toString() => 'ReportReasonsSuccessState(flow: $flow)';
 }
 
-class ReportAdLoading extends ReportProductStates {
-  @override
-  String toString() => 'ReportAdLoading';
-}
-
-class ReportAdSuccess extends ReportProductStates {
-  final String? message;
-  ReportAdSuccess(this.message);
+class ReportReasonsErrorState extends ReportProductStates {
+  ReportReasonsErrorState(this.flow, this.error);
+  final ReportFlow flow;
+  final String error;
 
   @override
-  String toString() => 'ReportAdSuccess(message: $message)';
-}
-
-class ReportAdError extends ReportProductStates {
-  final String message;
-  ReportAdError(this.message);
-
-  @override
-  String toString() => 'ReportAdError(message: $message)';
+  String toString() => 'ReportReasonsErrorState(flow: $flow, error: $error)';
 }

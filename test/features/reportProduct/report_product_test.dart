@@ -4,10 +4,12 @@ import 'package:by3ly/features/reportProduct/data/report_product_models/add_comp
 import 'package:by3ly/features/reportProduct/data/report_product_models/report_model.dart';
 import 'package:by3ly/features/reportProduct/data/report_product_models/report_product_model.dart';
 import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos.dart';
+import 'package:by3ly/features/reportProduct/presentation/view_model/report_form_cubit.dart';
+import 'package:by3ly/features/reportProduct/presentation/view_model/report_form_states.dart';
 import 'package:by3ly/features/reportProduct/presentation/view_model/report_product_cubit.dart';
 import 'package:by3ly/features/reportProduct/presentation/view_model/report_product_states.dart';
-import 'package:by3ly/features/reportProduct/presentation/views/report_product_widgets/report_ad_view_body.dart';
-import 'package:by3ly/features/reportProduct/presentation/views/report_product_widgets/report_the_product_view_body.dart';
+import 'package:by3ly/features/reportProduct/presentation/view_model/report_reason.dart';
+import 'package:by3ly/features/reportProduct/presentation/views/report_product_widgets/report_product_view_body.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -206,173 +208,205 @@ void main() {
     });
   });
 
+  group('ReportReason mapping', () {
+    test('complaints map to string ids and drop id-less rows', () {
+      final reasons = ReportReason.fromComplaintsModel(
+        ReportProductComplaintsTypesModel.fromJson({
+          'data': {
+            'complaints': [
+              {'id': 1, 'text': 'a'},
+              {'text': 'no id'},
+            ],
+          },
+        }),
+      );
+      expect(reasons.map((r) => r.id), ['1']);
+      expect(reasons.single.label, 'a');
+    });
+
+    test('ad reasons fall back to the id as label', () {
+      final reasons = ReportReason.fromReportModel(
+        ReportModel.fromJson({
+          'data': {
+            'reasons': [
+              {'id': 'r1'},
+              {'id': '', 'name': 'empty id'},
+            ],
+          },
+        }),
+      );
+      expect(reasons.single.id, 'r1');
+      expect(reasons.single.label, 'r1');
+    });
+  });
+
   group('ReportProductCubit', () {
     test('initial state', () {
       final cubit = ReportProductCubit(FakeReportProductsRepos());
-      expect(cubit.state, isA<ReportProductInitState>());
-      expect(cubit.reasonIndex, isNull);
+      expect(cubit.state, isA<ReportProductInitialState>());
+      expect(cubit.reasonsFor(ReportFlow.ad), isEmpty);
+      expect(cubit.reasonsFor(ReportFlow.complaint), isEmpty);
       cubit.close();
     });
 
-    test('getAllComplaintsTypesData success populates the list once', () async {
+    test('complaint reasons load and a refetch replaces the list', () async {
       final repo = FakeReportProductsRepos();
       final cubit = ReportProductCubit(repo);
       final events = <ReportProductStates>[];
       final sub = cubit.stream.listen(events.add);
 
-      await cubit.getAllComplaintsTypesData();
+      await cubit.getReasons(ReportFlow.complaint);
       await Future<void>.delayed(Duration.zero);
       expect(repo.getComplaintsTypesCalls, 1);
-      expect(cubit.allComplaintsTypesList.length, 3);
-      expect(events.first, isA<GetComplaintsTypesLoading>());
-      expect(events.last, isA<GetComplaintsTypesSuccess>());
+      expect(cubit.reasonsFor(ReportFlow.complaint).length, 3);
+      expect(events.first, isA<ReportReasonsLoadingState>());
+      expect(events.last, isA<ReportReasonsSuccessState>());
       await sub.cancel();
 
-      // Refetch must REPLACE the list, not accumulate duplicates.
-      await cubit.getAllComplaintsTypesData();
-      expect(cubit.allComplaintsTypesList.length, 3);
+      await cubit.getReasons(ReportFlow.complaint);
+      expect(cubit.reasonsFor(ReportFlow.complaint).length, 3);
       await cubit.close();
     });
 
-    test('getAllComplaintsTypesData failure emits Error', () async {
+    test('a failure emits an error state for that flow', () async {
       final repo = FakeReportProductsRepos()..complaintsShouldFail = true;
       final cubit = ReportProductCubit(repo);
       final events = <ReportProductStates>[];
       final sub = cubit.stream.listen(events.add);
 
-      await cubit.getAllComplaintsTypesData();
+      await cubit.getReasons(ReportFlow.complaint);
       await Future<void>.delayed(Duration.zero);
 
-      expect(events.first, isA<GetComplaintsTypesLoading>());
-      expect((events.last as GetComplaintsTypesError).message, 'fetch failed');
-      expect(cubit.allComplaintsTypesList, isEmpty);
+      final error = events.last as ReportReasonsErrorState;
+      expect(error.flow, ReportFlow.complaint);
+      expect(error.error, 'fetch failed');
+      expect(cubit.reasonsFor(ReportFlow.complaint), isEmpty);
+      expect(cubit.isLoading(ReportFlow.complaint), isFalse);
       await sub.cancel();
-      await cubit.close();
-    });
-
-    test('chooseReason selects, deselects via null and resets', () {
-      final cubit = ReportProductCubit(FakeReportProductsRepos());
-      cubit.chooseReason(2);
-      expect(cubit.reasonIndex, 2);
-      cubit.chooseReason(null);
-      expect(cubit.reasonIndex, isNull);
-      cubit.chooseReason(1);
-      cubit.resetValues();
-      expect(cubit.reasonIndex, isNull);
-      expect(cubit.messageCon.text, isEmpty);
-      cubit.close();
-    });
-
-    test('addComplaint success and failure flows', () async {
-      final repo = FakeReportProductsRepos();
-      final cubit = ReportProductCubit(repo);
-      final events = <ReportProductStates>[];
-      final sub = cubit.stream.listen(events.add);
-
-      await cubit.addComplaint(
-        message: 'تفاصيل',
-        complaintId: 3,
-        sellerId: 7,
-        productId: 11,
-      );
-      await Future<void>.delayed(Duration.zero);
-
-      expect(repo.addComplaintCalls, 1);
-      expect(repo.lastComplaintId, 3);
-      expect(events.first, isA<AddComplaintLoading>());
-      expect(events.last, isA<AddComplaintSuccess>());
-      await sub.cancel();
-      await cubit.close();
-
-      final failRepo = FakeReportProductsRepos()..addComplaintShouldFail = true;
-      final failCubit = ReportProductCubit(failRepo);
-      final failEvents = <ReportProductStates>[];
-      final failSub = failCubit.stream.listen(failEvents.add);
-
-      await failCubit.addComplaint(message: 'x', complaintId: 1);
-      await Future<void>.delayed(Duration.zero);
-
-      expect((failEvents.last as AddComplaintError).message, 'submit failed');
-      await failSub.cancel();
-      await failCubit.close();
-    });
-
-    test('getReportReasons is fetched once and cached', () async {
-      final repo = FakeReportProductsRepos();
-      final cubit = ReportProductCubit(repo);
-
-      await cubit.getReportReasons();
-      await cubit.getReportReasons();
-
-      expect(repo.getReportReasonsCalls, 1);
-      expect(cubit.reportReasons.length, 2);
       await cubit.close();
     });
 
     test(
-      'submitReportAd without a selection emits selectReason and skips the repo',
+      'loadIfNeeded fetches once; refreshLoaded refetches loaded flows',
       () async {
         final repo = FakeReportProductsRepos();
         final cubit = ReportProductCubit(repo);
-        final events = <ReportProductStates>[];
+
+        cubit.loadIfNeeded(ReportFlow.ad);
+        cubit.loadIfNeeded(ReportFlow.ad); // still loading → ignored
+        await Future<void>.delayed(Duration.zero);
+        cubit.loadIfNeeded(ReportFlow.ad); // loaded → ignored
+        expect(repo.getReportReasonsCalls, 1);
+        expect(cubit.reasonsFor(ReportFlow.ad).length, 2);
+
+        cubit.refreshLoaded();
+        await Future<void>.delayed(Duration.zero);
+        expect(repo.getReportReasonsCalls, 2);
+        expect(repo.getComplaintsTypesCalls, 0);
+        await cubit.close();
+      },
+    );
+  });
+
+  group('ReportFormCubit', () {
+    test('flow follows the ids', () {
+      final repo = FakeReportProductsRepos();
+      expect(
+        ReportFormCubit(repo, sellerId: 7, productId: 11).flow,
+        ReportFlow.ad,
+      );
+      expect(ReportFormCubit(repo, sellerId: 7).flow, ReportFlow.complaint);
+      expect(ReportFormCubit(repo).flow, ReportFlow.complaint);
+    });
+
+    test(
+      'submit without a reason emits MissingReason and sends nothing',
+      () async {
+        final repo = FakeReportProductsRepos();
+        final cubit = ReportFormCubit(repo, sellerId: 7, productId: 11);
+        final events = <ReportFormStates>[];
         final sub = cubit.stream.listen(events.add);
 
-        await cubit.submitReportAd(sellerId: 7, productId: 11);
+        await cubit.submit();
         await Future<void>.delayed(Duration.zero);
 
-        expect(events.single, isA<ReportAdError>());
-        expect((events.single as ReportAdError).message, 'selectReason');
+        expect(events.single, isA<ReportFormMissingReasonState>());
         expect(repo.reportAdCalls, 0);
         await sub.cancel();
         await cubit.close();
       },
     );
 
-    test('submitReportAd success resets the selection afterwards', () async {
+    test(
+      'ad report sends reason + trimmed notes and clears the form',
+      () async {
+        final repo = FakeReportProductsRepos();
+        final cubit = ReportFormCubit(repo, sellerId: 7, productId: 11);
+        final events = <ReportFormStates>[];
+        final sub = cubit.stream.listen(events.add);
+
+        cubit.selectReason('r1');
+        cubit.notesController.text = ' احتيال واضح ';
+        await cubit.submit();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(repo.reportAdCalls, 1);
+        expect(repo.lastReportReason, 'r1');
+        expect(repo.lastReportDescription, 'احتيال واضح');
+        expect(events.last, isA<ReportFormSuccessState>());
+        expect(cubit.selectedReasonId, isNull);
+        expect(cubit.notesController.text, isEmpty);
+        await sub.cancel();
+        await cubit.close();
+      },
+    );
+
+    test('complaint sends the int id; a failure keeps the form', () async {
       final repo = FakeReportProductsRepos();
-      final cubit = ReportProductCubit(repo);
-      final events = <ReportProductStates>[];
-      final sub = cubit.stream.listen(events.add);
-
-      cubit.selectReportReason('r1');
-      cubit.reportDescCon.text = 'احتيال واضح';
-      await cubit.submitReportAd(sellerId: 7, productId: 11);
-      await Future<void>.delayed(Duration.zero);
-
-      expect(repo.reportAdCalls, 1);
-      expect(repo.lastReportReason, 'r1');
-      expect(repo.lastReportDescription, 'احتيال واضح');
-      expect(events.whereType<ReportAdSuccess>(), hasLength(1));
-      expect(cubit.selectedReasonKey, isNull);
-      expect(cubit.reportDescCon.text, isEmpty);
-      await sub.cancel();
+      final cubit = ReportFormCubit(repo);
+      cubit.selectReason('3');
+      await cubit.submit();
+      expect(repo.addComplaintCalls, 1);
+      expect(repo.lastComplaintId, 3);
+      expect(cubit.state, isA<ReportFormSuccessState>());
       await cubit.close();
+
+      final failRepo = FakeReportProductsRepos()..addComplaintShouldFail = true;
+      final failCubit = ReportFormCubit(failRepo);
+      failCubit.selectReason('1');
+      await failCubit.submit();
+      expect((failCubit.state as ReportFormErrorState).error, 'submit failed');
+      expect(failCubit.selectedReasonId, '1');
+      await failCubit.close();
     });
   });
 
   group('Report widgets', () {
-    testWidgets('complaint body renders reasons and submits the selection', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(390, 1400);
+    void tallView(WidgetTester tester) {
+      tester.view.physicalSize = const Size(390, 1500);
       tester.view.devicePixelRatio = 1;
       addTearDown(() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       });
+    }
 
+    testWidgets('complaint body loads reasons and submits the selection', (
+      tester,
+    ) async {
+      tallView(tester);
       final repo = FakeReportProductsRepos();
       final cubit = ReportProductCubit(repo);
-      await cubit.getAllComplaintsTypesData();
 
       await tester.pumpWidget(
         _harness(
           providers: [BlocProvider<ReportProductCubit>.value(value: cubit)],
-          child: const ReportTheProductViewBody(),
+          child: const ReportProductViewBody(),
         ),
       );
       await _settle(tester);
 
+      expect(repo.getComplaintsTypesCalls, 1);
       expect(find.text('احتيال ونصب'), findsOneWidget);
       expect(find.text('إعلان مضلل'), findsOneWidget);
 
@@ -381,11 +415,8 @@ void main() {
       await _settle(tester);
       expect(repo.addComplaintCalls, 0);
 
-      // Select a reason and send.
       await tester.tap(find.text('محتوى غير لائق'));
       await _settle(tester);
-      expect(cubit.reasonIndex, 2);
-
       await tester.tap(find.text('ارسال'));
       await _settle(tester);
       expect(repo.addComplaintCalls, 1);
@@ -395,41 +426,53 @@ void main() {
     testWidgets('ad body loads reasons, selects one and submits', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(390, 1500);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
+      tallView(tester);
       final repo = FakeReportProductsRepos();
       final cubit = ReportProductCubit(repo);
 
       await tester.pumpWidget(
         _harness(
           providers: [BlocProvider<ReportProductCubit>.value(value: cubit)],
-          child: const ReportAdViewBody(sellerId: 7, productId: 11),
+          child: const ReportProductViewBody(sellerId: 7, productId: 11),
         ),
       );
       await _settle(tester);
 
       expect(repo.getReportReasonsCalls, 1);
+      expect(repo.getComplaintsTypesCalls, 0);
       expect(find.text('احتيال'), findsOneWidget);
 
-      // Submit without selecting — nothing is sent.
       await tester.tap(find.text('ارسال'));
       await _settle(tester);
       expect(repo.reportAdCalls, 0);
 
       await tester.tap(find.text('احتيال'));
       await _settle(tester);
-      expect(cubit.selectedReasonKey, 'r1');
-
       await tester.tap(find.text('ارسال'));
       await _settle(tester);
       expect(repo.reportAdCalls, 1);
       expect(repo.lastReportReason, 'r1');
-      expect(cubit.selectedReasonKey, isNull);
+    });
+
+    testWidgets('reasons error shows retry that refetches', (tester) async {
+      tallView(tester);
+      final repo = FakeReportProductsRepos()..reasonsShouldFail = true;
+      final cubit = ReportProductCubit(repo);
+
+      await tester.pumpWidget(
+        _harness(
+          providers: [BlocProvider<ReportProductCubit>.value(value: cubit)],
+          child: const ReportProductViewBody(sellerId: 7, productId: 11),
+        ),
+      );
+      await _settle(tester);
+      expect(repo.getReportReasonsCalls, 1);
+      expect(find.text('احتيال'), findsNothing);
+
+      repo.reasonsShouldFail = false;
+      await cubit.getReasons(ReportFlow.ad);
+      await _settle(tester);
+      expect(find.text('احتيال'), findsOneWidget);
     });
   });
 }

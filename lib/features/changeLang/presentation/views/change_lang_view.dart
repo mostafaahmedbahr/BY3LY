@@ -72,8 +72,8 @@ void refreshAllData(BuildContext context) {
   );
   _safeRefresh(
     context,
-    'ReportProductCubit.getAllComplaintsTypesData',
-    () => context.read<ReportProductCubit>().getAllComplaintsTypesData(),
+    'ReportProductCubit.refreshLoaded',
+    () => context.read<ReportProductCubit>().refreshLoaded(),
   );
   _safeRefresh(
     context,
