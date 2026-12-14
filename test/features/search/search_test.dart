@@ -6,6 +6,8 @@ import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'package:by3ly/features/search/data/models/all_products_search_model.dart';
 import 'package:by3ly/features/search/data/repos/search_repos.dart';
 import 'package:by3ly/features/search/presentation/view_model/search_cubit.dart';
+import 'package:by3ly/features/search/presentation/view_model/search_products_matcher.dart';
+import 'package:by3ly/features/search/presentation/view_model/search_query_cubit.dart';
 import 'package:by3ly/features/search/presentation/view_model/search_states.dart';
 import 'package:by3ly/features/search/presentation/views/search_widgets/search_view_body.dart';
 import 'package:by3ly/features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_widgets/products_filter.dart';
@@ -15,6 +17,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -246,7 +249,7 @@ void main() {
   group('SearchCubit', () {
     test('initial state and filter bookkeeping', () {
       final cubit = SearchCubit(FakeSearchRepos());
-      expect(cubit.state, isA<SearchInitState>());
+      expect(cubit.state, isA<SearchInitialState>());
       expect(cubit.currentPage, 1);
       expect(cubit.hasMore, isFalse);
       expect(cubit.searchFilter.isEmpty, isTrue);
@@ -263,12 +266,12 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(repo.calls, 1);
-      expect(cubit.allProductsForSearchList.length, 2);
+      expect(cubit.products.length, 2);
       expect(cubit.currentPage, 1);
       expect(cubit.lastPage, 2);
       expect(cubit.hasMore, isTrue);
-      expect(events.first, isA<GetAllProductsForSearchLoading>());
-      expect(events.last, isA<GetAllProductsForSearchSuccess>());
+      expect(events.first, isA<SearchLoadingState>());
+      expect(events.last, isA<SearchSuccessState>());
       await sub.cancel();
       await cubit.close();
     });
@@ -277,11 +280,11 @@ void main() {
       final repo = FakeSearchRepos();
       final cubit = SearchCubit(repo);
       await cubit.getAllProductsForSearch();
-      await cubit.getAllProductsForSearch(loadMore: true);
+      await cubit.loadMore();
 
       expect(repo.calls, 2);
-      expect(cubit.allProductsForSearchList.length, 3);
-      expect(cubit.allProductsForSearchList[2].id, 13);
+      expect(cubit.products.length, 3);
+      expect(cubit.products[2].id, 13);
       expect(cubit.hasMore, isFalse);
       await cubit.close();
     });
@@ -294,8 +297,8 @@ void main() {
       expect(cubit.lastPage, 2);
       expect(cubit.hasMore, isTrue);
 
-      await cubit.getAllProductsForSearch(loadMore: true);
-      expect(cubit.allProductsForSearchList.length, 3);
+      await cubit.loadMore();
+      expect(cubit.products.length, 3);
       expect(cubit.hasMore, isFalse);
       await cubit.close();
     });
@@ -309,11 +312,8 @@ void main() {
       await cubit.getAllProductsForSearch();
       await Future<void>.delayed(Duration.zero);
 
-      expect(
-        (events.last as GetAllProductsForSearchError).message,
-        'fetch failed',
-      );
-      expect(cubit.allProductsForSearchList, isEmpty);
+      expect((events.last as SearchErrorState).error, 'fetch failed');
+      expect(cubit.products, isEmpty);
       await sub.cancel();
       await cubit.close();
     });
@@ -327,11 +327,11 @@ void main() {
         final sub = cubit.stream.listen(events.add);
 
         await cubit.getAllProductsForSearch();
-        await cubit.getAllProductsForSearch(loadMore: true);
+        await cubit.loadMore();
         await Future<void>.delayed(Duration.zero);
 
-        expect(cubit.allProductsForSearchList.length, 2);
-        expect(events.last, isA<GetAllProductsForSearchPaginationError>());
+        expect(cubit.products.length, 2);
+        expect(events.last, isA<SearchPaginationErrorState>());
         await sub.cancel();
         await cubit.close();
       },
@@ -477,5 +477,126 @@ void main() {
         expect(cubit.searchFilter.isEmpty, isTrue);
       },
     );
+  });
+
+  group('SearchProductsMatcher', () {
+    final products = AllProductsSearchModel.fromJson(
+      _searchJsonPage1,
+    ).data!.products!;
+    final matcher = SearchProductsMatcher();
+
+    test('matches the query in name, case-insensitively', () {
+      final result = matcher.match(
+        products,
+        query: '  S24 ',
+        filter: const ProductsFilter.empty(),
+      );
+      expect(result.map((p) => p.id), [12]);
+    });
+
+    test('applies the price range locally', () {
+      final result = matcher.match(
+        products,
+        query: '',
+        filter: const ProductsFilter(minPrice: 20000),
+      );
+      expect(result.map((p) => p.id), [11]);
+    });
+
+    test('same inputs reuse the cached list', () {
+      const filter = ProductsFilter.empty();
+      final a = matcher.match(products, query: 'x', filter: filter);
+      final b = matcher.match(products, query: 'x', filter: filter);
+      expect(identical(a, b), isTrue);
+    });
+  });
+
+  group('SearchQueryCubit', () {
+    test('emits the query after the debounce; clear empties at once', () {
+      fakeAsync((async) {
+        final cubit = SearchQueryCubit();
+        cubit.controller.text = 'abc';
+        cubit.onChanged('abc');
+        async.elapse(const Duration(milliseconds: 50));
+        expect(cubit.state, '');
+        async.elapse(const Duration(milliseconds: 200));
+        expect(cubit.state, 'abc');
+        expect(cubit.hasQuery, isTrue);
+
+        cubit.clear();
+        expect(cubit.state, '');
+        expect(cubit.controller.text, isEmpty);
+        cubit.close();
+      });
+    });
+  });
+
+  group('Search widgets — refactor', () {
+    testWidgets('clear-all on the empty view resets query and filter', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final repo = FakeSearchRepos();
+      final cubit = SearchCubit(repo);
+      await cubit.getAllProductsForSearch();
+      await tester.pumpWidget(
+        _harness(
+          providers: [BlocProvider<SearchCubit>.value(value: cubit)],
+          child: const SearchViewBody(),
+        ),
+      );
+      await _settle(tester);
+
+      await tester.enterText(find.byType(EditableText).first, 'zzz');
+      await _settle(tester);
+      await tester.tap(find.byType(TextButton));
+      await _settle(tester);
+
+      expect(find.text('آيفون 15 برو'), findsOneWidget);
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).first)
+            .controller
+            .text,
+        isEmpty,
+      );
+      expect(cubit.searchFilter.isEmpty, isTrue);
+      await cubit.close();
+    });
+
+    testWidgets('scrolling near the bottom loads the next page', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final repo = FakeSearchRepos();
+      final cubit = SearchCubit(repo);
+      await cubit.getAllProductsForSearch();
+      await tester.pumpWidget(
+        _harness(
+          providers: [BlocProvider<SearchCubit>.value(value: cubit)],
+          child: const SearchViewBody(),
+        ),
+      );
+      await _settle(tester);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      await _settle(tester);
+
+      expect(repo.calls, 2);
+      expect(cubit.products.length, 3);
+      await cubit.close();
+    });
   });
 }

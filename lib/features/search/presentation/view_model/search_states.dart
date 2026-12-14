@@ -1,52 +1,46 @@
-import '../../data/models/all_products_search_model.dart';
-
 abstract class SearchStates {}
 
-class SearchInitState extends SearchStates {
+class SearchInitialState extends SearchStates {
   @override
-  String toString() => 'SearchInitState';
+  String toString() => 'SearchInitialState';
 }
 
-class GetAllProductsForSearchLoading extends SearchStates {
+/// First page is loading (full-screen shimmer when nothing is on screen).
+class SearchLoadingState extends SearchStates {
   @override
-  String toString() => 'GetAllProductsForSearchLoading';
+  String toString() => 'SearchLoadingState';
 }
 
-class GetAllProductsForSearchSuccess extends SearchStates {
-  final AllProductsSearchModel allProductsSearchModel;
-  GetAllProductsForSearchSuccess(this.allProductsSearchModel);
-
+class SearchSuccessState extends SearchStates {
   @override
-  String toString() =>
-      'GetAllProductsForSearchSuccess(status: ${allProductsSearchModel.status})';
+  String toString() => 'SearchSuccessState';
 }
 
-class GetAllProductsForSearchError extends SearchStates {
-  final String message;
-  GetAllProductsForSearchError(this.message);
+class SearchErrorState extends SearchStates {
+  SearchErrorState(this.error);
+  final String error;
 
   @override
-  String toString() => 'GetAllProductsForSearchError(message: $message)';
+  String toString() => 'SearchErrorState(error: $error)';
 }
 
-/// Emitted while the next page is loading (list keeps old items).
-class GetAllProductsForSearchPaginating extends SearchStates {
+/// Next page is loading — the list stays on screen with a footer loader.
+class SearchPaginatingState extends SearchStates {
   @override
-  String toString() => 'GetAllProductsForSearchPaginating';
+  String toString() => 'SearchPaginatingState';
 }
 
-/// Next-page request failed (list keeps old items, footer shows retry).
-class GetAllProductsForSearchPaginationError extends SearchStates {
-  final String message;
-  GetAllProductsForSearchPaginationError(this.message);
+/// Next page failed — the list stays on screen with a footer retry.
+class SearchPaginationErrorState extends SearchStates {
+  SearchPaginationErrorState(this.error);
+  final String error;
 
   @override
-  String toString() =>
-      'GetAllProductsForSearchPaginationError(message: $message)';
+  String toString() => 'SearchPaginationErrorState(error: $error)';
 }
 
-/// Emitted when the local search filter changes.
-class SearchFilterChanged extends SearchStates {
+/// The server-side filter changed (the filter button and chips rebuild).
+class SearchFilterChangedState extends SearchStates {
   @override
-  String toString() => 'SearchFilterChanged';
+  String toString() => 'SearchFilterChangedState';
 }
