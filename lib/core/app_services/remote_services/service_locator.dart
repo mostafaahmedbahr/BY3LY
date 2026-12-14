@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
-
 import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/routing/app_router.dart';
 import 'package:by3ly/core/security/certificate_pinning.dart';
@@ -35,7 +34,6 @@ import 'package:by3ly/features/register/data/repos/register_repo_imple.dart';
 import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos_imple.dart';
 import 'package:by3ly/features/search/data/repos/search_repos_imple.dart';
 import 'package:by3ly/features/seeAllBestView/data/repos/sell_all_best_view_repo_imple.dart';
-import 'package:by3ly/features/statistics/data/repos/statistics_repos_imple.dart';
 import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo_imple.dart';
 
 /// App-wide dependency container.
@@ -144,10 +142,6 @@ Future<void> setup() async {
   getIt.registerSingleton<WalletRepoImpl>(
     WalletRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<StatisticsRepoImpl>(
-    StatisticsRepoImpl(getIt.get<ApiService>()),
-  );
-
   getIt.registerSingleton<PrivacyRepoImpl>(
     PrivacyRepoImpl(getIt.get<ApiService>()),
   );
