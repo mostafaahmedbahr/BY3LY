@@ -36,7 +36,7 @@ class ForceUpdateWatcher {
   static Future<void> _onResume() async {
     if (checking.value) return;
     checking.value = true;
-    debugPrint('🟢 [ForceUpdate] app resumed: checking version');
+    logSuccess('[ForceUpdate] app resumed: checking version');
     try {
       final update = await ForceUpdateService.check();
       final navigator = getIt<AppRouter>().navigatorKey.currentState;
