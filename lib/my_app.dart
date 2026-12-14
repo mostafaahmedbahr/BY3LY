@@ -25,7 +25,6 @@ import 'features/search/data/repos/search_repos_imple.dart';
 import 'features/seeAllBestView/data/repos/see_all_best_view_repo_impl.dart';
 import 'features/seeAllBestView/presentation/view_model/see_all_best_view_cubit.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:by3ly/features/addBalance/presentation/view_model/add_balance_cubit.dart';
 import 'package:by3ly/features/confirmPayment/presentation/view_model/confirm_payment_cubit.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'features/helpSupportChat/presentation/view_model/help_support_chat_cubit.dart';
@@ -59,7 +58,6 @@ class MyApp extends StatelessWidget {
           create: (context) => PrivacyCubit(getIt.get<PrivacyRepoImpl>()),
         ),
         BlocProvider(create: (context) => HelpSupportCubit()),
-        BlocProvider(create: (context) => AddBalanceCubit()),
         BlocProvider(
           create: (context) => HelpSupportChatCubit(
             getIt.get<SupportChatRepositoryImpl>(),
