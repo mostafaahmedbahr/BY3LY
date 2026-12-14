@@ -1,8 +1,12 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// Premium gradient AppBar shared by the add/edit ad scaffolds.
-AppBar premiumAppBar({required String title, required IconData icon}) {
+/// Brand-gradient AppBar with an icon badge next to the title.
+AppBar premiumAppBar({
+  required String title,
+  required IconData icon,
+  double? titleSpacing,
+}) {
   return AppBar(
     backgroundColor: Colors.transparent,
     elevation: 0,
@@ -22,6 +26,7 @@ AppBar premiumAppBar({required String title, required IconData icon}) {
         ),
       ),
     ),
+    titleSpacing: titleSpacing,
     title: Row(
       children: [
         Container(

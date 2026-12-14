@@ -22,8 +22,8 @@ import 'features/privacy/data/repos/privacy_repo_imple.dart';
 import 'features/privacy/presentation/view_model/privacy_cubit.dart';
 import 'features/reportProduct/presentation/view_model/report_product_cubit.dart';
 import 'features/search/data/repos/search_repos_imple.dart';
-import 'features/seeAllBestView/data/repos/sell_all_best_view_repo_imple.dart';
-import 'features/seeAllBestView/presentation/view_model/sell_all_best_view_cubit.dart';
+import 'features/seeAllBestView/data/repos/see_all_best_view_repo_impl.dart';
+import 'features/seeAllBestView/presentation/view_model/see_all_best_view_cubit.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:by3ly/features/addBalance/presentation/view_model/add_balance_cubit.dart';
 import 'package:by3ly/features/confirmPayment/presentation/view_model/confirm_payment_cubit.dart';
@@ -87,7 +87,7 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) =>
-              SellAllBestViewCubit(getIt.get<SellAllBestViewRepoImpl>()),
+              SeeAllBestViewCubit(getIt.get<SeeAllBestViewRepoImpl>()),
         ),
         BlocProvider(create: (context) => HomeCubit(getIt.get<HomeRepoImpl>())),
         BlocProvider(

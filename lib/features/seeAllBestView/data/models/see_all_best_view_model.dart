@@ -30,14 +30,14 @@ bool? _asBool(dynamic v) {
   return null;
 }
 
-class SellAllBestViewModel {
+class SeeAllBestViewModel {
   bool? status;
   String? message;
   Data? data;
 
-  SellAllBestViewModel({this.status, this.message, this.data});
+  SeeAllBestViewModel({this.status, this.message, this.data});
 
-  SellAllBestViewModel.fromJson(Map<String, dynamic> json) {
+  SeeAllBestViewModel.fromJson(Map<String, dynamic> json) {
     status = _asBool(json["status"]);
     message = _asString(json["message"]);
     final raw = json["data"];

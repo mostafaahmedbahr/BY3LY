@@ -33,7 +33,7 @@ import 'package:by3ly/features/profile/data/repos/profile_repos_imple.dart';
 import 'package:by3ly/features/register/data/repos/register_repo_imple.dart';
 import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos_imple.dart';
 import 'package:by3ly/features/search/data/repos/search_repos_imple.dart';
-import 'package:by3ly/features/seeAllBestView/data/repos/sell_all_best_view_repo_imple.dart';
+import 'package:by3ly/features/seeAllBestView/data/repos/see_all_best_view_repo_impl.dart';
 import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo_imple.dart';
 
 /// App-wide dependency container.
@@ -64,8 +64,8 @@ Future<void> setup() async {
   );
   getIt.registerSingleton<HomeRepoImpl>(HomeRepoImpl(getIt.get<ApiService>()));
 
-  getIt.registerSingleton<SellAllBestViewRepoImpl>(
-    SellAllBestViewRepoImpl(getIt.get<ApiService>()),
+  getIt.registerSingleton<SeeAllBestViewRepoImpl>(
+    SeeAllBestViewRepoImpl(getIt.get<ApiService>()),
   );
 
   getIt.registerSingleton<LoginRepoImpl>(

@@ -5,11 +5,11 @@ import 'package:by3ly/core/shared_widgets/fav_heart_button.dart';
 import 'package:by3ly/features/fav/data/models/fav_model.dart';
 import 'package:by3ly/features/fav/data/repos/fav_repos.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
-import 'package:by3ly/features/seeAllBestView/data/models/sell_all_best_view_model.dart';
-import 'package:by3ly/features/seeAllBestView/data/repos/sell_all_best_view_repo.dart';
-import 'package:by3ly/features/seeAllBestView/presentation/view_model/sell_all_best_view_cubit.dart';
-import 'package:by3ly/features/seeAllBestView/presentation/view_model/sell_all_best_view_states.dart';
-import 'package:by3ly/features/seeAllBestView/presentation/views/see_all_best_view_widgets/see_all_best_view_body_list.dart';
+import 'package:by3ly/features/seeAllBestView/data/models/see_all_best_view_model.dart';
+import 'package:by3ly/features/seeAllBestView/data/repos/see_all_best_view_repo.dart';
+import 'package:by3ly/features/seeAllBestView/presentation/view_model/see_all_best_view_cubit.dart';
+import 'package:by3ly/features/seeAllBestView/presentation/view_model/see_all_best_view_states.dart';
+import 'package:by3ly/features/seeAllBestView/presentation/views/see_all_best_view_widgets/see_all_best_view_grid.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -70,12 +70,12 @@ Map<String, dynamic> _bestViewPage(int page, List<int> ids) {
   };
 }
 
-class FakeSellAllBestViewRepo implements SellAllBestViewRepo {
+class FakeSeeAllBestViewRepo implements SeeAllBestViewRepo {
   int calls = 0;
   int lastPage = 0;
   bool shouldFail = false;
 
-  FakeSellAllBestViewRepo({
+  FakeSeeAllBestViewRepo({
     this.pageOneFixture,
     this.pageTwoFixture,
     this.failPage,
@@ -86,7 +86,7 @@ class FakeSellAllBestViewRepo implements SellAllBestViewRepo {
   final int? failPage;
 
   @override
-  Future<Either<Failure, SellAllBestViewModel>> getAllBestViewProducts({
+  Future<Either<Failure, SeeAllBestViewModel>> getBestViewProducts({
     int page = 1,
   }) async {
     calls++;
@@ -97,7 +97,7 @@ class FakeSellAllBestViewRepo implements SellAllBestViewRepo {
         ? (pageTwoFixture ?? _fixture)
         : (pageOneFixture ?? _fixture);
     return Right(
-      SellAllBestViewModel.fromJson(Map<String, dynamic>.from(source)),
+      SeeAllBestViewModel.fromJson(Map<String, dynamic>.from(source)),
     );
   }
 }
@@ -163,10 +163,10 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
-Future<SellAllBestViewCubit> _loadedCubit() async {
-  final repo = FakeSellAllBestViewRepo();
-  final cubit = SellAllBestViewCubit(repo);
-  await cubit.getSellAllBestView();
+Future<SeeAllBestViewCubit> _loadedCubit() async {
+  final repo = FakeSeeAllBestViewRepo();
+  final cubit = SeeAllBestViewCubit(repo);
+  await cubit.getBestViewProducts();
   return cubit;
 }
 
@@ -178,9 +178,9 @@ void main() {
     await CacheHelper.init();
   });
 
-  group('SellAllBestViewModel parsing', () {
+  group('SeeAllBestViewModel parsing', () {
     test('parses envelope and products, skipping garbage entries', () {
-      final model = SellAllBestViewModel.fromJson(_fixture);
+      final model = SeeAllBestViewModel.fromJson(_fixture);
       expect(model.status, isTrue);
       final products = model.data!.products!;
       expect(products.length, 2);
@@ -191,7 +191,7 @@ void main() {
     });
 
     test('non-map data is dropped, not thrown', () {
-      final model = SellAllBestViewModel.fromJson({
+      final model = SeeAllBestViewModel.fromJson({
         'status': true,
         'data': 'nope',
       });
@@ -199,11 +199,11 @@ void main() {
     });
 
     test('pagination accepts total_pages and the last_page alias', () {
-      final model = SellAllBestViewModel.fromJson(_bestViewPage(1, [21]));
+      final model = SeeAllBestViewModel.fromJson(_bestViewPage(1, [21]));
       expect(model.data!.pagination!.totalPages, 2);
       expect(model.data!.pagination!.currentPage, 1);
 
-      final aliased = SellAllBestViewModel.fromJson({
+      final aliased = SeeAllBestViewModel.fromJson({
         'status': true,
         'data': {
           'products': [],
@@ -214,101 +214,102 @@ void main() {
     });
   });
 
-  group('SellAllBestViewCubit', () {
+  group('SeeAllBestViewCubit', () {
     test('initial state', () {
-      final cubit = SellAllBestViewCubit(FakeSellAllBestViewRepo());
-      expect(cubit.state, isA<SellAllBestViewInitState>());
+      final cubit = SeeAllBestViewCubit(FakeSeeAllBestViewRepo());
+      expect(cubit.state, isA<SeeAllBestViewInitialState>());
       cubit.close();
     });
 
     test('success emits Loading then Success and fills the model', () async {
-      final repo = FakeSellAllBestViewRepo();
-      final cubit = SellAllBestViewCubit(repo);
-      final events = <SellAllBestViewStates>[];
+      final repo = FakeSeeAllBestViewRepo();
+      final cubit = SeeAllBestViewCubit(repo);
+      final events = <SeeAllBestViewStates>[];
       final sub = cubit.stream.listen(events.add);
 
-      await cubit.getSellAllBestView();
+      await cubit.getBestViewProducts();
       await Future<void>.delayed(Duration.zero);
 
       expect(repo.calls, 1);
-      expect(events.first, isA<GetAllBestViewProductsLoadingState>());
-      expect(events.last, isA<GetAllBestViewProductsSuccessState>());
-      expect(cubit.sellAllBestViewModel?.data?.products?.length, 2);
+      expect(events.first, isA<SeeAllBestViewLoadingState>());
+      expect(events.last, isA<SeeAllBestViewSuccessState>());
+      expect(cubit.products.length, 2);
       await sub.cancel();
       await cubit.close();
     });
 
     test('failure emits Loading then Error', () async {
-      final repo = FakeSellAllBestViewRepo()..shouldFail = true;
-      final cubit = SellAllBestViewCubit(repo);
-      final events = <SellAllBestViewStates>[];
+      final repo = FakeSeeAllBestViewRepo()..shouldFail = true;
+      final cubit = SeeAllBestViewCubit(repo);
+      final events = <SeeAllBestViewStates>[];
       final sub = cubit.stream.listen(events.add);
 
-      await cubit.getSellAllBestView();
+      await cubit.getBestViewProducts();
       await Future<void>.delayed(Duration.zero);
 
       expect(
-        (events.last as GetAllBestViewProductsErrorState).error,
+        (events.last as SeeAllBestViewErrorState).error,
         'fetch failed',
       );
-      expect(cubit.sellAllBestViewModel, isNull);
+      expect(cubit.products, isEmpty);
+      expect(cubit.hasLoaded, isFalse);
       await sub.cancel();
       await cubit.close();
     });
 
     test('loadMore fetches page 2 and appends without duplicates', () async {
-      final repo = FakeSellAllBestViewRepo(
+      final repo = FakeSeeAllBestViewRepo(
         pageOneFixture: _bestViewPage(1, [21]),
         pageTwoFixture: _bestViewPage(2, [21, 22]),
       );
-      final cubit = SellAllBestViewCubit(repo);
-      final events = <SellAllBestViewStates>[];
+      final cubit = SeeAllBestViewCubit(repo);
+      final events = <SeeAllBestViewStates>[];
       final sub = cubit.stream.listen(events.add);
 
-      await cubit.getSellAllBestView();
+      await cubit.getBestViewProducts();
       expect(cubit.hasMore, isTrue);
-      await cubit.getSellAllBestView(loadMore: true);
+      await cubit.loadMore();
       await Future<void>.delayed(Duration.zero);
 
       expect(repo.calls, 2);
       expect(repo.lastPage, 2);
-      expect(cubit.sellAllBestViewModel!.data!.products!.map((p) => p.id), [
+      expect(cubit.products.map((p) => p.id), [
         21,
         22,
       ]);
       expect(cubit.isLoadingMore, isFalse);
       expect(cubit.hasMore, isFalse);
-      expect(events.last, isA<GetAllBestViewProductsSuccessState>());
+      expect(events.last, isA<SeeAllBestViewSuccessState>());
       await sub.cancel();
       await cubit.close();
     });
 
     test('loadMore is ignored once the last page is reached', () async {
-      final repo = FakeSellAllBestViewRepo();
-      final cubit = SellAllBestViewCubit(repo);
-      await cubit.getSellAllBestView();
+      final repo = FakeSeeAllBestViewRepo();
+      final cubit = SeeAllBestViewCubit(repo);
+      await cubit.getBestViewProducts();
       expect(cubit.hasMore, isFalse);
 
-      await cubit.getSellAllBestView(loadMore: true);
+      await cubit.loadMore();
       expect(repo.calls, 1);
       await cubit.close();
     });
 
     test('pagination error keeps earlier products on screen', () async {
-      final repo = FakeSellAllBestViewRepo(
+      final repo = FakeSeeAllBestViewRepo(
         pageOneFixture: _bestViewPage(1, [21]),
         failPage: 2,
       );
-      final cubit = SellAllBestViewCubit(repo);
-      final events = <SellAllBestViewStates>[];
+      final cubit = SeeAllBestViewCubit(repo);
+      final events = <SeeAllBestViewStates>[];
       final sub = cubit.stream.listen(events.add);
 
-      await cubit.getSellAllBestView();
-      await cubit.getSellAllBestView(loadMore: true);
+      await cubit.getBestViewProducts();
+      await cubit.loadMore();
       await Future<void>.delayed(Duration.zero);
 
-      expect(events.last, isA<GetAllBestViewProductsPaginationErrorState>());
-      expect(cubit.sellAllBestViewModel!.data!.products!.single.id, 21);
+      expect(events.last, isA<SeeAllBestViewPaginationErrorState>());
+      expect(cubit.products.single.id, 21);
       expect(cubit.isLoadingMore, isFalse);
       await sub.cancel();
       await cubit.close();
@@ -329,8 +330,8 @@ void main() {
       final cubit = await _loadedCubit();
       await tester.pumpWidget(
         _harness(
-          providers: [BlocProvider<SellAllBestViewCubit>.value(value: cubit)],
-          child: const SeeAllBestViewBodyList(),
+          providers: [BlocProvider<SeeAllBestViewCubit>.value(value: cubit)],
+          child: const SeeAllBestViewGrid(),
         ),
       );
       await _settle(tester);
@@ -358,8 +359,8 @@ void main() {
       final cubit = await _loadedCubit();
       await tester.pumpWidget(
         _harness(
-          providers: [BlocProvider<SellAllBestViewCubit>.value(value: cubit)],
-          child: const SeeAllBestViewBodyList(),
+          providers: [BlocProvider<SeeAllBestViewCubit>.value(value: cubit)],
+          child: const SeeAllBestViewGrid(),
         ),
       );
       await _settle(tester);
@@ -383,14 +384,14 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final repo = FakeSellAllBestViewRepo()..shouldFail = true;
-      final cubit = SellAllBestViewCubit(repo);
-      await cubit.getSellAllBestView();
+      final repo = FakeSeeAllBestViewRepo()..shouldFail = true;
+      final cubit = SeeAllBestViewCubit(repo);
+      await cubit.getBestViewProducts();
 
       await tester.pumpWidget(
         _harness(
-          providers: [BlocProvider<SellAllBestViewCubit>.value(value: cubit)],
-          child: const SeeAllBestViewBodyList(),
+          providers: [BlocProvider<SeeAllBestViewCubit>.value(value: cubit)],
+          child: const SeeAllBestViewGrid(),
         ),
       );
       await _settle(tester);
@@ -403,7 +404,7 @@ void main() {
       expect(repo.calls, 2);
     });
 
-    testWidgets('load-more button fetches and shows the next page', (
+    testWidgets('a first page too short to scroll pulls in the next one', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 1600);
@@ -413,29 +414,58 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final repo = FakeSellAllBestViewRepo(
+      final repo = FakeSeeAllBestViewRepo(
         pageOneFixture: _bestViewPage(1, [21]),
         pageTwoFixture: _bestViewPage(2, [22]),
       );
-      final cubit = SellAllBestViewCubit(repo);
-      await cubit.getSellAllBestView();
+      final cubit = SeeAllBestViewCubit(repo);
+      await cubit.getBestViewProducts();
       await tester.pumpWidget(
         _harness(
-          providers: [BlocProvider<SellAllBestViewCubit>.value(value: cubit)],
-          child: const SeeAllBestViewBodyList(),
+          providers: [BlocProvider<SeeAllBestViewCubit>.value(value: cubit)],
+          child: const SeeAllBestViewGrid(),
         ),
       );
       await _settle(tester);
 
-      expect(find.text('رؤية المزيد'), findsOneWidget);
-      expect(find.text('منتج 22'), findsNothing);
+      expect(repo.lastPage, 2);
+      expect(find.text('منتج 21'), findsOneWidget);
+      expect(find.text('منتج 22'), findsOneWidget);
+      expect(repo.calls, 2);
+      await cubit.close();
+    });
 
-      await tester.tap(find.text('رؤية المزيد'));
+    testWidgets('scrolling near the bottom loads the next page', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final repo = FakeSeeAllBestViewRepo(
+        pageOneFixture: _bestViewPage(1, List.generate(10, (i) => i + 1)),
+        pageTwoFixture: _bestViewPage(2, [99]),
+      );
+      final cubit = SeeAllBestViewCubit(repo);
+      await cubit.getBestViewProducts();
+      await tester.pumpWidget(
+        _harness(
+          providers: [BlocProvider<SeeAllBestViewCubit>.value(value: cubit)],
+          child: const SeeAllBestViewGrid(),
+        ),
+      );
+      await _settle(tester);
+      expect(repo.calls, 1);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -1200));
       await _settle(tester);
 
       expect(repo.lastPage, 2);
-      expect(find.text('منتج 22'), findsOneWidget);
-      expect(find.text('رؤية المزيد'), findsNothing);
+      expect(cubit.products.last.id, 99);
+      expect(cubit.hasMore, isFalse);
       await cubit.close();
     });
 
@@ -452,8 +482,8 @@ void main() {
       final cubit = await _loadedCubit();
       await tester.pumpWidget(
         _harness(
-          providers: [BlocProvider<SellAllBestViewCubit>.value(value: cubit)],
-          child: const SeeAllBestViewBodyList(),
+          providers: [BlocProvider<SeeAllBestViewCubit>.value(value: cubit)],
+          child: const SeeAllBestViewGrid(),
         ),
       );
       await _settle(tester);

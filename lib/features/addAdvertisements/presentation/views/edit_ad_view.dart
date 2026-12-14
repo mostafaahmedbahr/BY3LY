@@ -3,7 +3,7 @@ import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos_imple.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/views/add_new_ad_widgets/add_new_ad_view_body.dart';
-import 'package:by3ly/features/addAdvertisements/presentation/views/add_new_ad_widgets/premium_app_bar.dart';
+import 'package:by3ly/core/shared_widgets/premium_app_bar.dart';
 import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
 import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_cubit.dart';

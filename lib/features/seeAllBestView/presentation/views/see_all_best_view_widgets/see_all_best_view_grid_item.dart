@@ -2,12 +2,14 @@ import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/shared_widgets/product_cards.dart';
-import 'package:by3ly/features/seeAllBestView/data/models/sell_all_best_view_model.dart';
+import 'package:by3ly/features/seeAllBestView/data/models/see_all_best_view_model.dart';
 import 'package:flutter/material.dart';
 
-class SeeAllBestViewBodyListItem extends StatelessWidget {
-  const SeeAllBestViewBodyListItem({super.key, required this.product});
+class SeeAllBestViewGridItem extends StatelessWidget {
+  const SeeAllBestViewGridItem({super.key, required this.product});
+
   final Products product;
+
   @override
   Widget build(BuildContext context) {
     return ProductGridCard(
@@ -24,12 +26,10 @@ class SeeAllBestViewBodyListItem extends StatelessWidget {
       isUrgent: product.isUrgent == true,
       featured: isFeatured(product.status),
       views: product.views,
-      onTap: () {
-        context.pushNamed(
-          Routes.productDetailsView,
-          arguments: {"type": "home", "productId": product.id ?? 0},
-        );
-      },
+      onTap: () => context.pushNamed(
+        Routes.productDetailsView,
+        arguments: {"type": "home", "productId": product.id ?? 0},
+      ),
     );
   }
 }

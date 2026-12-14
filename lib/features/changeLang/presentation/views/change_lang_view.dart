@@ -16,7 +16,7 @@ import '../../../privacy/presentation/view_model/privacy_cubit.dart';
 import '../../../profile/presentation/view_model/profile_cubit.dart';
 import '../../../reportProduct/presentation/view_model/report_product_cubit.dart';
 import '../../../search/presentation/view_model/search_cubit.dart';
-import '../../../seeAllBestView/presentation/view_model/sell_all_best_view_cubit.dart';
+import '../../../seeAllBestView/presentation/view_model/see_all_best_view_cubit.dart';
 import '../view_model/change_lang_cubit.dart';
 
 /// Premium language picker shown as a full bottom sheet.
@@ -77,8 +77,8 @@ void refreshAllData(BuildContext context) {
   );
   _safeRefresh(
     context,
-    'SellAllBestViewCubit.getSellAllBestView',
-    () => context.read<SellAllBestViewCubit>().getSellAllBestView(),
+    'SeeAllBestViewCubit.getBestViewProducts',
+    () => context.read<SeeAllBestViewCubit>().getBestViewProducts(),
   );
 
   // Account-scoped data (skip for guests to avoid 401s).
