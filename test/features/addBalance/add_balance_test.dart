@@ -9,7 +9,8 @@ import 'package:by3ly/features/addBalance/presentation/view_model/add_balance_st
 import 'package:by3ly/features/addBalance/presentation/views/add_balance_widgets/add_balance_view_body.dart';
 import 'package:by3ly/features/packages/data/models/packages_model.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
-import 'package:by3ly/features/profile/data/repos/profile_repos_imple.dart';
+import 'package:by3ly/features/profile/data/models/logout_model.dart';
+import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/features/packages/data/repos/packages_repos_imple.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
@@ -37,12 +38,13 @@ class _FakePackagesRepo extends PackagesRepoImpl {
       right(PackagesModel());
 }
 
-class _FakeProfileRepo extends ProfileRepoImpl {
-  _FakeProfileRepo() : super(null);
-
+class _FakeProfileRepo implements ProfileRepos {
   @override
   Future<Either<Failure, ProfileModel>> getProfileData() async =>
       right(ProfileModel());
+
+  @override
+  Future<Either<Failure, LogoutModel>> logout() async => right(LogoutModel());
 }
 
 Widget _testApp({Widget? child}) {

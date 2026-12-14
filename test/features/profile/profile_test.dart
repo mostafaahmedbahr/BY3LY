@@ -1,10 +1,11 @@
+import 'dart:async';
+
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import 'package:by3ly/core/app_services/local_services/cache_token.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
-import 'package:by3ly/features/deleteAccount/data/models/delete_account_model.dart'
-    as delete_model;
 import 'package:by3ly/features/profile/data/models/logout_model.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
@@ -64,16 +65,20 @@ final Map<String, dynamic> _profileJson = {
 class FakeProfileRepos implements ProfileRepos {
   int getProfileCalls = 0;
   int logoutCalls = 0;
-  int deleteAccountCalls = 0;
   bool shouldFail = false;
+
+  /// What the next fetches return; [_profileJson] by default.
+  Map<String, dynamic> profileJson = _profileJson;
+
+  /// When set, fetches wait for it instead of answering at once.
+  Completer<void>? gate;
 
   @override
   Future<Either<Failure, ProfileModel>> getProfileData() async {
     getProfileCalls++;
+    await gate?.future;
     if (shouldFail) return Left(ServerFailure('fetch failed'));
-    return Right(
-      ProfileModel.fromJson(Map<String, dynamic>.from(_profileJson)),
-    );
+    return Right(ProfileModel.fromJson(Map<String, dynamic>.from(profileJson)));
   }
 
   @override
@@ -81,21 +86,7 @@ class FakeProfileRepos implements ProfileRepos {
     logoutCalls++;
     if (shouldFail) return Left(ServerFailure('logout failed'));
     return Right(
-      LogoutModel.fromJson({'status': true, 'number': 1, 'message': 'ok'}),
-    );
-  }
-
-  @override
-  Future<Either<Failure, delete_model.DeleteAccountModel>>
-  deleteAccount() async {
-    deleteAccountCalls++;
-    if (shouldFail) return Left(ServerFailure('delete failed'));
-    return Right(
-      delete_model.DeleteAccountModel.fromJson({
-        'status': true,
-        'number': 2,
-        'message': 'ok',
-      }),
+      LogoutModel.fromJson({'status': true, 'number': 1, 'message': 'bye'}),
     );
   }
 }
@@ -108,6 +99,13 @@ class ThrowingLogoutRepos extends FakeProfileRepos {
     throw Exception('offline');
   }
 }
+
+Map<String, dynamic> _profileWithUser(Map<String, dynamic> changes) => {
+  'status': true,
+  'data': {
+    'user': {...(_profileJson['data'] as Map)['user'] as Map, ...changes},
+  },
+};
 
 Widget _harness({
   required Widget child,
@@ -147,6 +145,8 @@ Widget _harness({
     ),
   );
 }
+
+Future<void> flush() => Future<void>.delayed(Duration.zero);
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
@@ -258,7 +258,7 @@ void main() {
       ]);
     });
 
-    test('logout and delete-account envelopes coerce scalars', () {
+    test('logout envelope coerces scalars', () {
       final logout = LogoutModel.fromJson({
         'status': '1',
         'number': '9',
@@ -266,161 +266,204 @@ void main() {
       });
       expect(logout.status, isTrue);
       expect(logout.number, 9);
-      final delete = delete_model.DeleteAccountModel.fromJson({
-        'status': 1,
-        'number': '2',
-        'message': 'ok',
-      });
-      expect(delete.status, isTrue);
-      expect(delete.number, 2);
     });
   });
 
   group('ProfileCubit', () {
-    test('initial state is ProfileInitState', () {
-      final cubit = ProfileCubit(FakeProfileRepos());
-      expect(cubit.state, isA<ProfileInitState>());
-      cubit.close();
-    });
+    late FakeProfileRepos repo;
+    late ProfileCubit cubit;
+    late List<ProfileStates> events;
+    late StreamSubscription<ProfileStates> sub;
 
-    test(
-      'getProfile success emits Loading → Success and fills the model',
-      () async {
-        final repo = FakeProfileRepos();
-        final cubit = ProfileCubit(repo);
-        final events = <ProfileStates>[];
-        final sub = cubit.stream.listen(events.add);
+    void start(FakeProfileRepos fake) {
+      repo = fake;
+      cubit = ProfileCubit(repo);
+      events = [];
+      sub = cubit.stream.listen(events.add);
+    }
 
-        await cubit.getProfile();
-        await Future<void>.delayed(Duration.zero);
+    setUp(() => start(FakeProfileRepos()));
 
-        expect(repo.getProfileCalls, 1);
-        expect(events.first, isA<GetProfileDataLoadingState>());
-        expect(events.last, isA<GetProfileDataSuccessState>());
-        expect(cubit.profileModel?.data?.user?.name, 'أحمد محمود');
-        await sub.cancel();
-        await cubit.close();
-      },
-    );
-
-    test('getProfile failure emits Loading → Error', () async {
-      final repo = FakeProfileRepos()..shouldFail = true;
-      final cubit = ProfileCubit(repo);
-      final events = <ProfileStates>[];
-      final sub = cubit.stream.listen(events.add);
-
-      await cubit.getProfile();
-      await Future<void>.delayed(Duration.zero);
-
-      expect(events.first, isA<GetProfileDataLoadingState>());
-      expect((events.last as GetProfileDataErrorState).error, 'fetch failed');
-      expect(cubit.profileModel, isNull);
+    tearDown(() async {
       await sub.cancel();
       await cubit.close();
     });
 
-    test('clearProfile drops cached data', () async {
-      final repo = FakeProfileRepos();
-      final cubit = ProfileCubit(repo);
-      await cubit.getProfile();
-      expect(cubit.profileModel, isNotNull);
-
-      cubit.clearProfile();
-      expect(cubit.profileModel, isNull);
-      await cubit.close();
+    test('initial state is ProfileInitialState', () {
+      expect(cubit.state, isA<ProfileInitialState>());
+      expect(cubit.user, isNull);
     });
 
-    test('logout success clears token and cache and emits Success', () async {
+    test('getProfile success emits Loading then Loaded', () async {
+      await cubit.getProfile();
+      await flush();
+
+      expect(repo.getProfileCalls, 1);
+      expect(events, [isA<ProfileLoadingState>(), isA<ProfileLoadedState>()]);
+      expect(cubit.user?.name, 'أحمد محمود');
+    });
+
+    test('getProfile failure emits Loading then Error', () async {
+      repo.shouldFail = true;
+      await cubit.getProfile();
+      await flush();
+
+      expect(events.first, isA<ProfileLoadingState>());
+      expect((events.last as ProfileErrorState).error, 'fetch failed');
+      expect(cubit.profileModel, isNull);
+    });
+
+    test('a status:false envelope is an error and is not stored', () async {
+      repo.profileJson = {'status': false, 'message': 'blocked'};
+      await cubit.getProfile();
+      await flush();
+
+      expect((events.last as ProfileErrorState).error, 'blocked');
+      expect(cubit.profileModel, isNull);
+    });
+
+    test('a failed refetch keeps the last profile', () async {
+      await cubit.getProfile();
+      await flush();
+      repo.shouldFail = true;
+      await cubit.getProfile();
+      await flush();
+      await cubit.refreshProfileSilently();
+      await flush();
+
+      expect(events.last, isA<ProfileErrorState>());
+      expect(cubit.user?.name, 'أحمد محمود');
+    });
+
+    test('concurrent getProfile calls share one request', () async {
+      repo.gate = Completer<void>();
+      final first = cubit.getProfile();
+      final second = cubit.getProfile();
+      cubit.loadIfNeeded();
+      repo.gate!.complete();
+      await Future.wait([first, second]);
+      await flush();
+
+      expect(repo.getProfileCalls, 1);
+      expect(events.whereType<ProfileLoadingState>(), hasLength(1));
+    });
+
+    test('loadIfNeeded skips a loaded profile', () async {
+      cubit.loadIfNeeded();
+      await Future<void>.delayed(Duration.zero);
+      cubit.loadIfNeeded();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repo.getProfileCalls, 1);
+    });
+
+    test('refreshProfileSilently emits no loading state', () async {
+      await cubit.refreshProfileSilently();
+      await flush();
+
+      expect(events, [isA<ProfileLoadedState>()]);
+    });
+
+    test('paymentsEnabled follows payment_available', () async {
+      expect(cubit.paymentsEnabled, isTrue);
+      repo.profileJson = _profileWithUser({'payment_available': 0});
+      await cubit.getProfile();
+      await flush();
+      expect(cubit.paymentsEnabled, isFalse);
+    });
+
+    test('clearProfile drops the profile', () async {
+      await cubit.getProfile();
+      await flush();
+      cubit.clearProfile();
+
+      expect(cubit.profileModel, isNull);
+      expect(cubit.state, isA<ProfileInitialState>());
+    });
+
+    test('logout success clears the session', () async {
       await CacheHelper.saveData(key: 'email', value: 'ahmed@mail.com');
       await CacheHelper.saveData(key: StorageKeys.fcmToken, value: 'fcm-token');
       await CacheHelper.saveData(key: 'isActive', value: true);
       CacheTokenManger.userToken = 'tok';
-
-      final repo = FakeProfileRepos();
-      final cubit = ProfileCubit(repo);
       await cubit.getProfile();
-      expect(cubit.profileModel, isNotNull);
+      await flush();
+      events.clear();
 
-      final events = <ProfileStates>[];
-      final sub = cubit.stream.listen(events.add);
       await cubit.logout();
-      await Future<void>.delayed(Duration.zero);
+
+      await flush();
 
       expect(repo.logoutCalls, 1);
-      expect(events.first, isA<LogoutLoadingState>());
-      expect(events.last, isA<LogoutSuccessState>());
+      expect(events.first, isA<ProfileLoggingOutState>());
+      final done = events.last as ProfileLoggedOutState;
+      expect(done.confirmedByServer, isTrue);
+      expect(done.message, 'bye');
       expect(CacheTokenManger.userToken, isNull);
       expect(CacheHelper.getData(key: 'email'), isNull);
       expect(CacheHelper.getData(key: StorageKeys.fcmToken), isNull);
       expect(CacheHelper.getData(key: 'isActive'), isNull);
       expect(cubit.profileModel, isNull);
-      await sub.cancel();
-      await cubit.close();
     });
 
-    test('logout failure still clears the session and emits Error', () async {
+    test('a failed server logout still clears the session', () async {
       await CacheHelper.saveData(key: 'email', value: 'ahmed@mail.com');
       await CacheHelper.saveData(key: StorageKeys.isGuest, value: true);
       CacheTokenManger.userToken = 'tok';
-      final repo = FakeProfileRepos();
-      final cubit = ProfileCubit(repo);
       await cubit.getProfile();
-      expect(cubit.profileModel, isNotNull);
+      await flush();
       // Fail only the server logout, not the profile fetch above.
       repo.shouldFail = true;
-
-      final events = <ProfileStates>[];
-      final sub = cubit.stream.listen(events.add);
+      events.clear();
 
       await cubit.logout();
-      await Future<void>.delayed(Duration.zero);
 
-      // The server call is still attempted, but failure must not keep the
-      // user signed in locally.
+      await flush();
+
       expect(repo.logoutCalls, 1);
-      expect(events.first, isA<LogoutLoadingState>());
-      expect(events.last, isA<LogoutErrorState>());
-      expect((events.last as LogoutErrorState).error, 'logout failed');
+      expect(events.first, isA<ProfileLoggingOutState>());
+      final done = events.last as ProfileLoggedOutState;
+      expect(done.confirmedByServer, isFalse);
+      expect(done.serverError, 'logout failed');
       expect(CacheTokenManger.userToken, isNull);
       expect(CacheHelper.getData(key: 'email'), isNull);
       expect(CacheHelper.getData(key: StorageKeys.isGuest), isNull);
       expect(cubit.profileModel, isNull);
-      await sub.cancel();
-      await cubit.close();
     });
 
     test('logout clears the session even if the server call throws', () async {
+      await sub.cancel();
+      await cubit.close();
+      start(ThrowingLogoutRepos());
       CacheTokenManger.userToken = 'tok';
-      final cubit = ProfileCubit(ThrowingLogoutRepos());
-      final events = <ProfileStates>[];
-      final sub = cubit.stream.listen(events.add);
 
       await cubit.logout();
-      await Future<void>.delayed(Duration.zero);
 
-      expect(events.first, isA<LogoutLoadingState>());
-      expect(events.last, isA<LogoutErrorState>());
+      await flush();
+
+      expect(events.first, isA<ProfileLoggingOutState>());
+      expect((events.last as ProfileLoggedOutState).confirmedByServer, isFalse);
       expect(CacheTokenManger.userToken, isNull);
-      await sub.cancel();
-      await cubit.close();
     });
 
-    test('deleteAccount success clears the session like logout', () async {
-      CacheTokenManger.userToken = 'tok';
-      final repo = FakeProfileRepos();
-      final cubit = ProfileCubit(repo);
-      final events = <ProfileStates>[];
-      final sub = cubit.stream.listen(events.add);
+    test('a second logout while one runs is ignored', () async {
+      await Future.wait([cubit.logout(), cubit.logout()]);
+      await flush();
 
-      await cubit.deleteAccount();
-      await Future<void>.delayed(Duration.zero);
+      expect(repo.logoutCalls, 1);
+    });
 
-      expect(repo.deleteAccountCalls, 1);
-      expect(events.first, isA<DeleteAccountLoadingState>());
-      expect(events.last, isA<DeleteAccountSuccessState>());
-      expect(CacheTokenManger.userToken, isNull);
-      await sub.cancel();
-      await cubit.close();
+    test('a fetch that ends after logout does not restore the user', () async {
+      repo.gate = Completer<void>();
+      final fetch = cubit.getProfile();
+      await cubit.logout();
+      await flush();
+      repo.gate!.complete();
+      await fetch;
+      await flush();
+
+      expect(cubit.profileModel, isNull);
+      expect(cubit.state, isA<ProfileLoggedOutState>());
     });
   });
 
@@ -442,7 +485,9 @@ void main() {
       expect(find.text('01012345678'), findsOneWidget);
     });
 
-    testWidgets('quick actions row renders the three shortcuts', (tester) async {
+    testWidgets('quick actions row renders the three shortcuts', (
+      tester,
+    ) async {
       await tester.pumpWidget(await bodyWithProfile());
       await _settle(tester);
 
@@ -479,7 +524,9 @@ void main() {
       expect(find.text('تأكيد تسجيل الخروج'), findsNothing);
     });
 
-    testWidgets('failed server logout still navigates to login', (tester) async {
+    testWidgets('failed server logout still navigates to login', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(() {
@@ -516,6 +563,53 @@ void main() {
       expect(repo.logoutCalls, 1);
       expect(CacheTokenManger.userToken, isNull);
       expect(find.text('LOGIN_REACHED'), findsOneWidget);
+    });
+
+    testWidgets('payment shortcut is hidden when payments are off', (
+      tester,
+    ) async {
+      final repo = FakeProfileRepos()
+        ..profileJson = _profileWithUser({'payment_available': 0});
+      final cubit = ProfileCubit(repo);
+      await cubit.getProfile();
+      await tester.pumpWidget(
+        _harness(
+          providers: [BlocProvider<ProfileCubit>.value(value: cubit)],
+          child: const ProfileViewBody(),
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.text('الدفع والرصيد'), findsNothing);
+      expect(find.text('المفضلة'), findsOneWidget);
+    });
+
+    testWidgets('a failed first load shows the error and retries', (
+      tester,
+    ) async {
+      final repo = FakeProfileRepos()..shouldFail = true;
+      final cubit = ProfileCubit(repo);
+      await cubit.getProfile();
+      await tester.pumpWidget(
+        _harness(
+          providers: [BlocProvider<ProfileCubit>.value(value: cubit)],
+          child: const ProfileViewBody(),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('fetch failed'), findsOneWidget);
+
+      repo.shouldFail = false;
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CustomErrorWidget),
+          matching: find.byType(InkWell),
+        ),
+      );
+      await _settle(tester);
+
+      expect(repo.getProfileCalls, 2);
+      expect(find.text('أحمد محمود'), findsWidgets);
     });
 
     testWidgets('guest mode shows the guest placeholder', (tester) async {

@@ -1,183 +1,143 @@
-import 'package:by3ly/core/app_services/remote_services/force_update_service.dart';
-import 'package:by3ly/core/extensions/log.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
-
-import 'package:by3ly/core/app_services/local_services/secure_storage_service.dart';
-import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
-import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
-import 'package:by3ly/features/profile/presentation/view_model/profile_states.dart';
+import 'package:by3ly/core/app_services/local_services/local_session.dart';
+import 'package:by3ly/core/app_services/remote_services/force_update_service.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 
-import '../../../../core/app_services/local_services/cache_helper.dart';
-import '../../../../core/app_services/local_services/cache_token.dart';
-import '../../../../core/utils/app_consts/storage_keys.dart';
-import '../../../deleteAccount/data/models/delete_account_model.dart';
-import '../../data/models/logout_model.dart';
+import '../../data/models/profile_data_model.dart';
+import '../../data/repos/profile_repos.dart';
+import 'profile_states.dart';
 
+/// App-wide signed-in user: the profile and the logout.
 class ProfileCubit extends Cubit<ProfileStates> {
-  ProfileCubit(this.profileRepos) : super(ProfileInitState()) {
+  ProfileCubit(this.profileRepos) : super(ProfileInitialState()) {
     // Publishing / deleting / pausing an ad changes `ads_limit` on the
-    // server → refresh the profile quietly so the remaining-ads count is
-    // always current.
+    // server, so refresh quietly to keep the remaining-ads count current.
     _adsChangesSub = AdsChanges.stream.listen((_) {
       if (profileModel != null) refreshProfileSilently();
     });
-  }
-
-  late final StreamSubscription<void> _adsChangesSub;
-
-  @override
-  Future<void> close() {
-    _adsChangesSub.cancel();
-    return super.close();
   }
 
   static ProfileCubit get(BuildContext context) =>
       BlocProvider.of<ProfileCubit>(context);
 
   final ProfileRepos profileRepos;
-
-  /// Locally-picked avatar (before the edit form is submitted).
-  File? file;
-
-  final ImagePicker _picker = ImagePicker();
-
-  /// Pick an image for the profile photo and preview it locally. The actual
-  /// upload happens when the user saves the update-profile form.
-  Future<void> uploadOnlyImage() async {
-    try {
-      final XFile? picked = await _picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 800,
-        maxHeight: 800,
-        imageQuality: 85,
-      );
-      if (picked != null) {
-        file = File(picked.path);
-        emit(UploadImageInProfileSuccessState());
-      }
-    } catch (e) {
-      logWarning('Picking profile image failed: $e');
-    }
-  }
+  late final StreamSubscription<void> _adsChangesSub;
 
   ProfileModel? profileModel;
+
+  /// Shared by callers that ask for the profile while a fetch is running.
+  Future<void>? _pendingFetch;
+
+  /// Bumped on every clear, so a fetch started before a logout can't bring
+  /// the old user back.
+  int _session = 0;
+
+  User? get user => profileModel?.data?.user;
+
+  bool get isLoggingOut => state is ProfileLoggingOutState;
 
   /// Server-controlled payment switch, shared by all payment entry points.
   /// Off when the backend platform version differs from the installed one
   /// ([AppVersionGate]) or the profile's `payment_available` is false.
   /// Defaults to true while the profile is not loaded yet / field is absent.
   bool get paymentsEnabled =>
-      AppVersionGate.paymentsAllowed &&
-      (profileModel?.data?.user?.isPaymentAvailable ?? true);
+      AppVersionGate.paymentsAllowed && (user?.isPaymentAvailable ?? true);
 
-  /// Clear cached profile (call on logout / before fresh login).
-  void clearProfile() {
-    profileModel = null;
-    file = null;
-    emit(ProfileInitState());
+  /// Fetches the profile unless it is loaded or already loading.
+  void loadIfNeeded() {
+    if (profileModel == null && _pendingFetch == null) getProfile();
   }
 
-  Future<void> getProfile() async {
-    emit(GetProfileDataLoadingState());
-    var result = await profileRepos.getProfileData();
-    return result.fold(
+  /// Fetches the profile, showing the loading state. Concurrent calls share
+  /// one request.
+  Future<void> getProfile() {
+    final pending = _pendingFetch;
+    if (pending != null) return pending;
+    late final Future<void> fetch;
+    fetch = _fetch(silent: false).whenComplete(() {
+      if (identical(_pendingFetch, fetch)) _pendingFetch = null;
+    });
+    return _pendingFetch = fetch;
+  }
+
+  /// Same as [getProfile] without the loading state, so screens that already
+  /// show the profile don't flash a loader. Failures keep the last profile.
+  Future<void> refreshProfileSilently() => _fetch(silent: true);
+
+  Future<void> _fetch({required bool silent}) async {
+    final session = _session;
+    if (!silent) emit(ProfileLoadingState());
+
+    final result = await profileRepos.getProfileData();
+    if (isClosed || session != _session) return;
+    result.fold(
       (failure) {
-        emit(GetProfileDataErrorState(failure.errMessage));
+        logWarning('ProfileCubit getProfile failed: ${failure.errMessage}');
+        if (!silent) emit(ProfileErrorState(failure.errMessage));
       },
-      (data) {
-        profileModel = data;
-        emit(GetProfileDataSuccessState(data));
+      (model) {
+        if (model.status == false) {
+          logWarning('ProfileCubit getProfile rejected: ${model.message}');
+          if (!silent) {
+            emit(ProfileErrorState(model.message ?? 'Something went wrong'));
+          }
+          return;
+        }
+        profileModel = model;
+        emit(ProfileLoadedState(model));
       },
     );
   }
 
-  /// Same as [getProfile] but without the loading state, so screens that
-  /// already show the profile don't flash a loader. Failures keep the
-  /// last loaded profile.
-  Future<void> refreshProfileSilently() async {
-    final result = await profileRepos.getProfileData();
-    if (isClosed) return;
-    result.fold((_) {}, (data) {
-      profileModel = data;
-      emit(GetProfileDataSuccessState(data));
-    });
+  /// Drops the loaded profile (before a fresh login, for instance).
+  void clearProfile() {
+    _forgetProfile();
+    emit(ProfileInitialState());
   }
 
-  LogoutModel? logoutModel;
-
   /// Server logout is best-effort: the request is attempted, but the local
-  /// session is always cleared, even when the server is offline or returns an
-  /// error. A terminal state is emitted only after cleanup is complete.
+  /// session is always cleared, even when the server is offline or returns
+  /// an error. [ProfileLoggedOutState] is emitted only after the cleanup.
   Future<void> logout() async {
-    emit(LogoutLoadingState());
+    if (isLoggingOut) return;
+    emit(ProfileLoggingOutState());
 
-    LogoutModel? serverResult;
+    String? message;
     String? serverError;
     try {
       final result = await profileRepos.logout();
       result.fold(
         (failure) => serverError = failure.errMessage,
-        (data) => serverResult = data,
+        (model) => message = model.message,
       );
     } catch (e) {
-      // The repo normally folds errors into `Left`, but never let an
-      // unexpected throw keep the user signed in.
+      // The repo folds errors into `Left`, but an unexpected throw must
+      // never keep the user signed in.
       serverError = e.toString();
     }
-
-    // Clear the session BEFORE emitting a terminal state so the UI never
-    // observes a logged-in state after the user asked to log out.
-    await _clearSession();
-
-    if (serverResult != null) {
-      logoutModel = serverResult;
-      emit(LogoutSuccessState(serverResult!));
-    } else {
-      emit(LogoutErrorState(serverError ?? 'Logout failed'));
+    if (serverError != null) {
+      logWarning('ProfileCubit logout server error: $serverError');
     }
+
+    _forgetProfile();
+    await LocalSession.clear();
+    if (isClosed) return;
+    emit(ProfileLoggedOutState(message: message, serverError: serverError));
   }
 
-  DeleteAccountModel? deleteAccountModel;
-
-  Future<void> deleteAccount() async {
-    emit(DeleteAccountLoadingState());
-    var result = await profileRepos.deleteAccount();
-    return result.fold(
-      (failure) {
-        emit(DeleteAccountErrorState(failure.errMessage));
-      },
-      (data) async {
-        deleteAccountModel = data;
-        await _clearSession();
-        emit(DeleteAccountSuccessState(data));
-      },
-    );
-  }
-
-  /// Remove every locally held piece of session state. Called on logout and
-  /// account deletion; must never depend on a successful server response.
-  Future<void> _clearSession() async {
+  void _forgetProfile() {
+    _session++;
+    _pendingFetch = null;
     profileModel = null;
-    file = null;
-    logoutModel = null;
+  }
 
-    CacheTokenManger.userToken = null;
-    await CacheTokenManger.clearUserToken();
-    // Wipe any other app-owned secure entries, not just the bearer token.
-    await SecureStorageService.instance.deleteAllData();
-
-    await CacheHelper.clearUserData();
-    await CacheHelper.removeData(key: StorageKeys.isGuest);
-    await CacheHelper.removeData(key: 'email');
-    await CacheHelper.removeData(key: 'isActive');
-    await CacheHelper.removeData(key: 'requiresOtp');
-    await CacheHelper.removeData(key: StorageKeys.fcmToken);
-    await CacheHelper.removeData(key: StorageKeys.fcmTokenSynced);
+  @override
+  Future<void> close() {
+    _adsChangesSub.cancel();
+    return super.close();
   }
 }

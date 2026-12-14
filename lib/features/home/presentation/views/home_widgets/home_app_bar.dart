@@ -113,17 +113,16 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         BlocBuilder<ProfileCubit, ProfileStates>(
           builder: (context, state) {
             final profileCubit = context.read<ProfileCubit>();
-            final cityName =
-                profileCubit.profileModel?.data?.user?.cityName ?? '';
+            final cityName = profileCubit.user?.cityName ?? '';
 
-            if (state is GetProfileDataLoadingState) {
+            if (state is ProfileLoadingState) {
               return Padding(
                 padding: EdgeInsetsDirectional.only(end: 14.w),
                 child: const ProfileInfoShimmer(),
               );
             }
 
-            if (state is GetProfileDataErrorState) {
+            if (state is ProfileErrorState) {
               return Padding(
                 padding: EdgeInsetsDirectional.only(end: 14.w),
                 child: const Icon(

@@ -1,46 +1,53 @@
-import 'package:by3ly/features/profile/data/models/logout_model.dart';
-import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
-
-import '../../../deleteAccount/data/models/delete_account_model.dart';
+import '../../data/models/profile_data_model.dart';
 
 abstract class ProfileStates {}
 
-class ProfileInitState extends ProfileStates {}
-
-class UploadImageInProfileSuccessState extends ProfileStates {}
-
-class GetProfileDataLoadingState extends ProfileStates {}
-
-class GetProfileDataSuccessState extends ProfileStates {
-  ProfileModel profileModel;
-  GetProfileDataSuccessState(this.profileModel);
+/// Nothing loaded yet, or the profile was cleared.
+class ProfileInitialState extends ProfileStates {
+  @override
+  String toString() => 'ProfileInitialState';
 }
 
-class GetProfileDataErrorState extends ProfileStates {
+class ProfileLoadingState extends ProfileStates {
+  @override
+  String toString() => 'ProfileLoadingState';
+}
+
+class ProfileLoadedState extends ProfileStates {
+  ProfileLoadedState(this.profile);
+  final ProfileModel profile;
+
+  @override
+  String toString() => 'ProfileLoadedState(userId: ${profile.data?.user?.id})';
+}
+
+/// The fetch failed. A profile loaded earlier is kept.
+class ProfileErrorState extends ProfileStates {
+  ProfileErrorState(this.error);
   final String error;
-  GetProfileDataErrorState(this.error);
+
+  @override
+  String toString() => 'ProfileErrorState(error: $error)';
 }
 
-class LogoutLoadingState extends ProfileStates {}
-
-class LogoutSuccessState extends ProfileStates {
-  LogoutModel logoutModel;
-  LogoutSuccessState(this.logoutModel);
+class ProfileLoggingOutState extends ProfileStates {
+  @override
+  String toString() => 'ProfileLoggingOutState';
 }
 
-class LogoutErrorState extends ProfileStates {
-  final String error;
-  LogoutErrorState(this.error);
-}
+/// The local session is cleared, whatever the server answered.
+class ProfileLoggedOutState extends ProfileStates {
+  ProfileLoggedOutState({this.message, this.serverError});
 
-class DeleteAccountLoadingState extends ProfileStates {}
+  /// The server's message when it confirmed the logout.
+  final String? message;
 
-class DeleteAccountSuccessState extends ProfileStates {
-  DeleteAccountModel deleteAccountModel;
-  DeleteAccountSuccessState(this.deleteAccountModel);
-}
+  /// Why the server logout failed (offline, 5xx, …), if it did.
+  final String? serverError;
 
-class DeleteAccountErrorState extends ProfileStates {
-  final String error;
-  DeleteAccountErrorState(this.error);
+  bool get confirmedByServer => serverError == null;
+
+  @override
+  String toString() =>
+      'ProfileLoggedOutState(message: $message, serverError: $serverError)';
 }

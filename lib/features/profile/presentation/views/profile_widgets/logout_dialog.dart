@@ -1,73 +1,88 @@
+import 'package:by3ly/core/extensions/navigate.dart';
+import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_cubits/auth_cubit/auth_cubit.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/shared_widgets/custom_loading.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
+import 'package:by3ly/features/layout/presentation/view_model/layout_cubit.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
-import '../../../../layout/presentation/view_model/layout_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../view_model/profile_cubit.dart';
 import '../../view_model/profile_states.dart';
 
 void showLogoutDialog(BuildContext context) {
-  showCupertinoDialog(
+  showCupertinoDialog<void>(
     context: context,
-    builder: (dialogContext) => BlocConsumer<ProfileCubit, ProfileStates>(
-      listener: (context, state) {
-        if (state is! LogoutSuccessState && state is! LogoutErrorState) return;
+    builder: (_) => const LogoutDialog(),
+  );
+}
 
-        // The cubit clears the local session on BOTH paths (server success or
-        // failure), so always sync auth state, reset nav and go to login.
-        try {
-          context.read<AuthCubit>().logout();
-        } catch (_) {}
-        try {
-          context.read<ProfileCubit>().clearProfile();
-        } catch (_) {}
-        CacheTokenManger.userToken = null;
+/// Asks to confirm the logout, runs it, then opens the login screen.
+class LogoutDialog extends StatelessWidget {
+  const LogoutDialog({super.key});
 
-        if (state is LogoutSuccessState) {
-          Toast.showSuccessToast(
-            msg: state.logoutModel.message!,
-            context: context,
-          );
-        } else {
-          // Server logout failed (offline/timeout/5xx): the user is still
-          // logged out locally; the server may revoke the token on expiry.
-          Toast.showErrorToast(
-            msg: LocaleKeys.youLoggedOutPleaseLoginAgain.tr(),
-            context: context,
-          );
-        }
-
-        LayoutCubit.pageIndex = 0;
-        context.pushNamedAndRemoveAll(Routes.loginView);
-      },
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<ProfileCubit, ProfileStates>(
+      listenWhen: (_, current) => current is ProfileLoggedOutState,
+      listener: (context, state) =>
+          _onLoggedOut(context, state as ProfileLoggedOutState),
+      buildWhen: (previous, current) =>
+          (previous is ProfileLoggingOutState) !=
+          (current is ProfileLoggingOutState),
       builder: (context, state) {
-        var profileCubit = context.read<ProfileCubit>();
+        final loggingOut = state is ProfileLoggingOutState;
         return CupertinoAlertDialog(
-          title: Text(LocaleKeys.confirmLogout.tr()),
+          title: Text(context.tr(LocaleKeys.confirmLogout)),
           content: Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: Text(LocaleKeys.areYouSureLogout.tr()),
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(context.tr(LocaleKeys.areYouSureLogout)),
           ),
           actions: [
             CupertinoDialogAction(
-              onPressed: () => Navigator.pop(context),
-              child: Text(LocaleKeys.cancel.tr()),
+              onPressed: loggingOut ? null : () => Navigator.pop(context),
+              child: Text(context.tr(LocaleKeys.cancel)),
             ),
             CupertinoDialogAction(
               isDestructiveAction: true,
-              onPressed: () {
-                profileCubit.logout();
-              },
-              child: state is LogoutLoadingState
-                  ? SizedBox(height: 30.h, width: 30.w, child: CustomLoading())
+              onPressed: loggingOut ? null : ProfileCubit.get(context).logout,
+              child: loggingOut
+                  ? const SizedBox(
+                      height: 30,
+                      width: 30,
+                      child: CustomLoading(),
+                    )
                   : Text(
-                      LocaleKeys.logout.tr(),
+                      context.tr(LocaleKeys.logout),
                       style: const TextStyle(color: AppColors.redColor),
                     ),
             ),
           ],
         );
       },
-    ),
-  );
+    );
+  }
+
+  /// The cubit cleared the local session on both outcomes, so the app always
+  /// goes back to login; only the toast differs.
+  void _onLoggedOut(BuildContext context, ProfileLoggedOutState state) {
+    context.read<AuthCubit?>()?.logout();
+    if (state.confirmedByServer) {
+      final message = state.message;
+      if (message != null && message.isNotEmpty) {
+        Toast.showSuccessToast(msg: message, context: context);
+      }
+    } else {
+      // Logged out locally; the server may revoke the token on expiry.
+      Toast.showErrorToast(
+        msg: context.tr(LocaleKeys.youLoggedOutPleaseLoginAgain),
+        context: context,
+      );
+    }
+    LayoutCubit.pageIndex = 0;
+    context.pushNamedAndRemoveAll(Routes.loginView);
+  }
 }

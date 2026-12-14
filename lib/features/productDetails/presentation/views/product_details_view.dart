@@ -201,7 +201,7 @@ class ProductDetailsView extends StatelessWidget {
 
   int? _currentUserId(BuildContext context) {
     try {
-      return ProfileCubit.get(context).profileModel?.data?.user?.id;
+      return ProfileCubit.get(context).user?.id;
     } catch (_) {
       return null;
     }

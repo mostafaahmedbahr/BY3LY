@@ -16,7 +16,6 @@ import 'package:by3ly/features/productSeller/presentation/views/seller_widgets/s
 import 'package:by3ly/features/productSeller/presentation/views/seller_widgets/seller_tab_buttons.dart';
 import 'package:by3ly/features/profile/data/models/logout_model.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
-import 'package:by3ly/features/deleteAccount/data/models/delete_account_model.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
@@ -188,10 +187,6 @@ class FakeProfileRepos implements ProfileRepos {
   @override
   Future<Either<Failure, LogoutModel>> logout() async =>
       Right(LogoutModel.fromJson({'status': true, 'message': 'ok'}));
-
-  @override
-  Future<Either<Failure, DeleteAccountModel>> deleteAccount() async =>
-      Right(DeleteAccountModel.fromJson({'status': true, 'message': 'ok'}));
 }
 
 Widget _harness({

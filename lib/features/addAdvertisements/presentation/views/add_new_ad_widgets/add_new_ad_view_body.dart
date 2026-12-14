@@ -91,7 +91,7 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
   void initState() {
     super.initState();
     final cubit = AddNewAdCubit.get(context);
-    final user = ProfileCubit.get(context).profileModel?.data?.user;
+    final user = ProfileCubit.get(context).user;
     // Governorates load at app start; refetch only if that failed
     // (e.g. no internet then) so the dropdowns never stay empty.
     final locationCubit = ChooseLocationCubit.get(context);
@@ -587,7 +587,7 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
     } catch (_) {}
     if (!mounted) return;
     final covered =
-        profileCubit.profileModel?.data?.user?.canPublishFree ?? false;
+        profileCubit.user?.canPublishFree ?? false;
     setState(() => _checkingPackage = false);
     if (covered) {
       cubit.submit();

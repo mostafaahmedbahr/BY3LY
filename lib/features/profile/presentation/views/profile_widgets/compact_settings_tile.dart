@@ -1,26 +1,10 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_styles/app_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-/// صف مدمج داخل كارت الإعدادات المجمع.
-///
-/// تصميم [CompactSettingsTile]:
-/// - الارتفاع 48 (بدل 56 + Padding 5 في التصميم القديم = 66 لكل عنصر)
-/// - عنوان فقط بدون subtitle -> شكل أنظف وصفحه أقصر
-/// - الأيقونة داخل مربع 36x36 خلفيته tint من اللون الرئيسي
-/// - السهم يتقلب تلقائياً في RTL/LTR حسب الاتجاه
+/// 48-high settings row: tinted icon box, title, then [trailing] or an arrow.
 class CompactSettingsTile extends StatelessWidget {
-  final String title;
-  final VoidCallback? onTap;
-
-  /// مصدر الأيقونة: إما IconData أو مسار صورة (svg/png)
-  final IconData? iconData;
-  final String? imagePath;
-
-  /// لون الأيقونة والخلفية — افتراضياً أخضر (AppColors.mainColor)
-  final Color? tintColor;
-
-  /// trailing مخصص (مثل Switch) — لو null يُعرض سهم
-  final Widget? trailing;
-
   const CompactSettingsTile({
     super.key,
     required this.title,
@@ -31,10 +15,21 @@ class CompactSettingsTile extends StatelessWidget {
     this.trailing,
   });
 
+  final String title;
+  final VoidCallback? onTap;
+
+  /// The icon: [imagePath] (svg or png asset) wins over [iconData].
+  final IconData? iconData;
+  final String? imagePath;
+
+  /// Icon color; the brand green by default.
+  final Color? tintColor;
+
+  /// Replaces the arrow, e.g. with a switch.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
-    final color = tintColor ?? AppColors.mainColor;
-    // final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -47,27 +42,26 @@ class CompactSettingsTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                _buildIconBox(context, color),
+                SettingsIconBox(
+                  iconData: iconData,
+                  imagePath: imagePath,
+                  tintColor: tintColor,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppStyles.textStyle14W500Black.copyWith(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: settingsTitleStyle,
                   ),
                 ),
-                if (trailing != null)
-                  trailing!
-                else
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 14,
-                    color: AppColors.textSecondary,
-                  ),
+                trailing ??
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 14,
+                      color: AppColors.textSecondary,
+                    ),
               ],
             ),
           ),
@@ -75,39 +69,32 @@ class CompactSettingsTile extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildIconBox(BuildContext context, Color color) {
+final TextStyle settingsTitleStyle = AppStyles.textStyle14W500Black.copyWith(
+  fontSize: 13.5,
+  fontWeight: FontWeight.w600,
+);
+
+/// 36×36 tinted square holding a settings icon; white in dark mode.
+class SettingsIconBox extends StatelessWidget {
+  const SettingsIconBox({
+    super.key,
+    this.iconData,
+    this.imagePath,
+    this.tintColor,
+  });
+
+  final IconData? iconData;
+  final String? imagePath;
+  final Color? tintColor;
+
+  @override
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    Widget icon;
-
-    if (imagePath != null && imagePath!.isNotEmpty) {
-      if (imagePath!.endsWith('.svg')) {
-        icon = SvgPicture.asset(
-          imagePath!,
-          width: 19,
-          height: 19,
-          colorFilter: ColorFilter.mode(
-            isDark ? AppColors.whiteColor : color,
-            BlendMode.srcIn,
-          ),
-        );
-      } else {
-        // png (مثلاً: اللغة)
-        icon = Image.asset(
-          imagePath!,
-          width: 19,
-          height: 19,
-          color: isDark ? AppColors.whiteColor : color,
-        );
-      }
-    } else {
-      icon = Icon(
-        iconData ?? Icons.settings_rounded,
-        size: 19,
-        color: isDark ? AppColors.whiteColor : color,
-      );
-    }
-
+    final color = isDark
+        ? AppColors.whiteColor
+        : tintColor ?? AppColors.mainColor;
     return Container(
       width: 36,
       height: 36,
@@ -116,12 +103,28 @@ class CompactSettingsTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       alignment: Alignment.center,
-      child: icon,
+      child: _icon(color),
     );
+  }
+
+  Widget _icon(Color color) {
+    final path = imagePath;
+    if (path == null || path.isEmpty) {
+      return Icon(iconData ?? Icons.settings_rounded, size: 19, color: color);
+    }
+    if (path.endsWith('.svg')) {
+      return SvgPicture.asset(
+        path,
+        width: 19,
+        height: 19,
+        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      );
+    }
+    return Image.asset(path, width: 19, height: 19, color: color);
   }
 }
 
-/// فاصل رفيع بين صفوف كارت الإعدادات
+/// Thin line between the rows of a settings card.
 class SettingsDivider extends StatelessWidget {
   const SettingsDivider({super.key});
 

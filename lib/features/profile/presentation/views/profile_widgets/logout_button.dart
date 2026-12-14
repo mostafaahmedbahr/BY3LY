@@ -1,10 +1,15 @@
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_images/app_images.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../../main_importants.dart';
 import 'logout_dialog.dart';
 
-class Logout extends StatelessWidget {
-  const Logout({super.key});
+/// Red outlined "Sign out" button; asks for confirmation first.
+class LogoutButton extends StatelessWidget {
+  const LogoutButton({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +43,7 @@ class Logout extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                LocaleKeys.signOut.tr(),
+                context.tr(LocaleKeys.signOut),
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,

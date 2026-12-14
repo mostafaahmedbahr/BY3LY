@@ -1,6 +1,4 @@
-import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
-import 'package:by3ly/core/app_services/local_services/cache_token.dart';
-import 'package:by3ly/features/layout/presentation/view_model/layout_cubit.dart';
+import 'package:by3ly/core/app_services/local_services/local_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,13 +19,18 @@ class DeleteAccountCubit extends Cubit<DeleteAccountStates> {
     if (state is DeleteAccountLoading) return; // debounce double taps
     emit(DeleteAccountLoading());
     final result = await deleteAccountRepos.deleteAccount();
-    result.fold(
-      (failure) {
+    if (isClosed) return;
+    await result.fold(
+      (failure) async {
         emit(DeleteAccountError(failure.errMessage));
       },
-      (data) {
+      (data) async {
         if (data.status == true) {
           deleteAccountModel = data;
+          // A deleted account must never stay signed in on this device, so
+          // the session is gone before the UI hears about the success.
+          await LocalSession.clear();
+          if (isClosed) return;
           emit(DeleteAccountSuccess(data));
         } else {
           final serverMessage = data.message?.trim();
@@ -41,15 +44,5 @@ class DeleteAccountCubit extends Cubit<DeleteAccountStates> {
         }
       },
     );
-  }
-
-  /// Wipes local credentials (token + cached profile email) and resets the
-  /// bottom-nav index. Call after a successful deletion before routing to
-  /// the login screen — a deleted account must never stay "signed in".
-  void clearSession() {
-    CacheTokenManger.userToken = null;
-    CacheTokenManger.clearUserToken(); // async secure-storage wipe
-    CacheHelper.removeData(key: "email");
-    LayoutCubit.pageIndex = 0;
   }
 }

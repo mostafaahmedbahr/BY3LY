@@ -160,7 +160,7 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
   @override
   Widget build(BuildContext context) {
     final adCubit = context.read<AddNewAdCubit>();
-    final user = context.read<ProfileCubit>().profileModel?.data?.user;
+    final user = context.read<ProfileCubit>().user;
     final balance = user?.walletBalance;
     final fee = _settings?.price ?? 0;
     // Currency label follows the selected language ("ج.م" / "EGP").

@@ -23,7 +23,7 @@ class SellerHeroCard extends StatelessWidget {
 
   bool _isOwn(BuildContext context) {
     try {
-      return ProfileCubit.get(context).profileModel?.data?.user?.id == sellerId;
+      return ProfileCubit.get(context).user?.id == sellerId;
     } catch (_) {
       return false;
     }

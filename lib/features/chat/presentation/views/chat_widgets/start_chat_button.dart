@@ -72,7 +72,7 @@ class _StartChatButtonState extends State<StartChatButton> {
   bool _isSelfChat() {
     int? currentUserId;
     try {
-      currentUserId = ProfileCubit.get(context).profileModel?.data?.user?.id;
+      currentUserId = ProfileCubit.get(context).user?.id;
     } catch (_) {
       currentUserId = null;
     }

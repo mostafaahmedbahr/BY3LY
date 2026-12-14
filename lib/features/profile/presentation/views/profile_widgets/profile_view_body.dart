@@ -1,10 +1,11 @@
-import 'package:by3ly/features/profile/presentation/views/profile_widgets/profile_data_widget.dart';
-import 'package:by3ly/features/profile/presentation/views/profile_widgets/profile_list_items_widgets.dart';
-import 'package:by3ly/features/profile/presentation/views/profile_widgets/settings_list_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Account body — profile summary card, quick actions, settings.
+import 'profile_quick_actions.dart';
+import 'profile_settings_section.dart';
+import 'profile_summary_card.dart';
+
+/// Profile summary card, quick actions, settings.
 class ProfileViewBody extends StatelessWidget {
   const ProfileViewBody({super.key});
 
@@ -13,11 +14,11 @@ class ProfileViewBody extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
       children: const [
-        ProfileDataWidget(),
+        ProfileSummaryCard(),
         SizedBox(height: 12),
-        ProfileListItemsWidgets(),
+        ProfileQuickActions(),
         SizedBox(height: 16),
-        SettingsListWidget(),
+        ProfileSettingsSection(),
       ],
     );
   }

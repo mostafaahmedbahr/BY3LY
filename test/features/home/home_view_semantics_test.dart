@@ -12,7 +12,6 @@ import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/features/home/presentation/views/home_view.dart';
-import 'package:by3ly/features/deleteAccount/data/models/delete_account_model.dart';
 import 'package:by3ly/features/fav/data/models/fav_model.dart';
 import 'package:by3ly/features/fav/data/repos/fav_repos.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
@@ -127,10 +126,6 @@ class FakeProfileRepos implements ProfileRepos {
   @override
   Future<Either<Failure, LogoutModel>> logout() async =>
       Right(LogoutModel.fromJson({'status': true, 'message': 'ok'}));
-
-  @override
-  Future<Either<Failure, DeleteAccountModel>> deleteAccount() async =>
-      Right(DeleteAccountModel.fromJson({'status': true, 'message': 'ok'}));
 }
 
 class FakeFavRepos implements FavRepos {

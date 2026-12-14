@@ -14,7 +14,7 @@ class RemainingAdsBanner extends StatelessWidget {
     return BlocBuilder<ProfileCubit, ProfileStates>(
       builder: (context, state) {
         final profileCubit = context.read<ProfileCubit>();
-        final adsLimit = profileCubit.profileModel?.data?.user?.adsLimit;
+        final adsLimit = profileCubit.user?.adsLimit;
         // Nothing to show before the profile loads, or when payments are
         // switched off (publishing is always free then).
         if (adsLimit == null || !profileCubit.paymentsEnabled) {

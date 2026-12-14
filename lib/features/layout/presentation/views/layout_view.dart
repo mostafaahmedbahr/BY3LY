@@ -61,7 +61,7 @@ class LayoutViewState extends State<LayoutView> {
     final pending = CacheHelper.getData(key: StorageKeys.pendingFreeAdsWelcome);
     if (pending is! String) return;
 
-    final user = context.read<ProfileCubit>().profileModel?.data?.user;
+    final user = context.read<ProfileCubit>().user;
     if (user == null) return;
 
     _freeAdsWelcomeHandled = true;
@@ -97,10 +97,7 @@ class LayoutViewState extends State<LayoutView> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
 
-        final profile = context.read<ProfileCubit>();
-        if (profile.profileModel == null && profile.state is ProfileInitState) {
-          profile.getProfile();
-        }
+        context.read<ProfileCubit>().loadIfNeeded();
 
         final fav = context.read<FavCubit>();
         if (fav.favDataModel == null && fav.state is FavInitState) {
@@ -140,7 +137,7 @@ class LayoutViewState extends State<LayoutView> {
       builder: (context, state) {
         var layoutCubit = LayoutCubit.get(context);
         return BlocListener<ProfileCubit, ProfileStates>(
-          listenWhen: (_, current) => current is GetProfileDataSuccessState,
+          listenWhen: (_, current) => current is ProfileLoadedState,
           listener: (_, _) => _maybeShowFreeAdsWelcome(),
           child: PopScope(
             canPop: false,

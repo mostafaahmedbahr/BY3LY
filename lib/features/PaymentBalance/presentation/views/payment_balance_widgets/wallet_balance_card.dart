@@ -85,12 +85,7 @@ class WalletBalanceCard extends StatelessWidget {
           const SizedBox(height: 14),
           BlocBuilder<ProfileCubit, ProfileStates>(
             builder: (context, state) {
-              final balance = context
-                  .read<ProfileCubit>()
-                  .profileModel
-                  ?.data
-                  ?.user
-                  ?.walletBalance;
+              final balance = context.read<ProfileCubit>().user?.walletBalance;
               if (balance == null) {
                 return const Padding(
                   padding: EdgeInsets.only(top: 2),

@@ -55,12 +55,7 @@ class PaymentMethodSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final packagesCubit = PackagesCubit.get(context);
-    final balance = context
-        .read<ProfileCubit>()
-        .profileModel
-        ?.data
-        ?.user
-        ?.walletBalance;
+    final balance = context.read<ProfileCubit>().user?.walletBalance;
     return BlocConsumer<PackagesCubit, PackagesStates>(
       listener: (context, state) {
         // Wallet checkout succeeded: close the sheet,

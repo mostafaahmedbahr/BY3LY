@@ -20,12 +20,7 @@ class EditProfileImage extends StatelessWidget {
     return BlocBuilder<UpdateProfileDataCubit, UpdateProfileDataStates>(
       builder: (context, state) {
         final updateProfileDataCubit = UpdateProfileDataCubit.get(context);
-        final imageUrl = context
-            .read<ProfileCubit>()
-            .profileModel
-            ?.data
-            ?.user
-            ?.image;
+        final imageUrl = context.read<ProfileCubit>().user?.image;
         final picked = updateProfileDataCubit.profileImage;
 
         Widget avatarChild;

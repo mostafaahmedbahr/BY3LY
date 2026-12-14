@@ -136,7 +136,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     // Only when the incoming filter has no place selected.
     if (_cityId == null) {
       try {
-        final user = context.read<ProfileCubit>().profileModel?.data?.user;
+        final user = context.read<ProfileCubit>().user;
         final profileCityId = _asInt(user?.cityId);
         if (profileCityId != null) {
           _cityId = profileCityId;

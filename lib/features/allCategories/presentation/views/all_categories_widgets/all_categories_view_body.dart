@@ -6,7 +6,7 @@ import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
 import '../../../../../main_importants.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../../profile/presentation/views/profile_widgets/profile_view_body_list_item_widget.dart';
+import 'category_list_tile.dart';
 import 'get_all_categories_loading_list.dart';
 
 class AllCategoriesViewBody extends StatelessWidget {
@@ -53,13 +53,11 @@ class AllCategoriesViewBody extends StatelessWidget {
                   child: SlideAnimation(
                     verticalOffset: 25,
                     child: FadeInAnimation(
-                      child: ProfileViewBodyListItemWidget(
+                      child: CategoryListTile(
                         title: category.name.toString(),
                         subtitle:
                             '${category.subCategories?.length ?? 0} ${context.tr(LocaleKeys.subCategoriesSuffix)}',
                         image: category.image.toString(),
-                        svg: false,
-                        style: ProfileItemStyle.premium,
                         locked: locked,
                         onTap: () {
                           if (locked) {

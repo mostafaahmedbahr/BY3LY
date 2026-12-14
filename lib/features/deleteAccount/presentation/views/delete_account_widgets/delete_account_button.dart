@@ -1,4 +1,7 @@
+import 'package:by3ly/core/shared_cubits/auth_cubit/auth_cubit.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
+import 'package:by3ly/features/layout/presentation/view_model/layout_cubit.dart';
+import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -12,7 +15,7 @@ import '../../view_model/delete_account_states.dart';
 
 /// Full-width red CTA. Tapping asks for an explicit confirmation first
 /// (destructive, irreversible after 90 days), shows a spinner while the
-/// request is in flight, clears the local session on success and routes
+/// request is in flight, clears the local session and the loaded profile on success and routes
 /// to the login screen.
 class DeleteAccountButton extends StatelessWidget {
   const DeleteAccountButton({super.key});
@@ -35,7 +38,11 @@ class DeleteAccountButton extends StatelessWidget {
     return BlocConsumer<DeleteAccountCubit, DeleteAccountStates>(
       listener: (context, state) {
         if (state is DeleteAccountSuccess) {
-          DeleteAccountCubit.get(context).clearSession();
+          // The cubit already cleared the stored session; drop the
+          // in-memory user and auth state too.
+          context.read<ProfileCubit?>()?.clearProfile();
+          context.read<AuthCubit?>()?.logout();
+          LayoutCubit.pageIndex = 0;
           Navigator.pushNamedAndRemoveUntil(
             context,
             Routes.loginView,

@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:by3ly/core/errors/failure.dart';
-import 'package:by3ly/features/deleteAccount/data/models/delete_account_model.dart';
 import 'package:by3ly/features/profile/data/models/logout_model.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
@@ -73,11 +72,6 @@ class FakeProfileRepos implements ProfileRepos {
   @override
   Future<Either<Failure, LogoutModel>> logout() async =>
       Right(LogoutModel.fromJson({'status': true, 'message': 'ok'}));
-
-  @override
-  Future<Either<Failure, DeleteAccountModel>> deleteAccount() async => Right(
-    DeleteAccountModel.fromJson({'status': true, 'number': 1, 'message': 'ok'}),
-  );
 }
 
 Widget _harness({
