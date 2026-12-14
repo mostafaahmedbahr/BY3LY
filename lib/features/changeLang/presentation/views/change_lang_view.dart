@@ -1,4 +1,4 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
@@ -278,7 +278,7 @@ class _LanguageSheetHero extends StatelessWidget {
                   ),
                   // Close X
                   IconButton(
-                    tooltip: 'إغلاق',
+                    tooltip: context.tr(LocaleKeys.close),
                     onPressed: onClose,
                     icon: Container(
                       padding: const EdgeInsets.all(8),
@@ -454,7 +454,8 @@ class _LanguageOptionState extends State<_LanguageOption>
     return Semantics(
       button: true,
       selected: selected,
-      label: '${widget.title} · ${selected ? 'محدد' : 'متاح'}',
+      label:
+          '${widget.title} · ${context.tr(selected ? LocaleKeys.selected : LocaleKeys.available)}',
       child: Material(
         color: Colors.transparent,
         child: InkWell(

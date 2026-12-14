@@ -1,4 +1,6 @@
 import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -82,7 +84,9 @@ class ChooseLocationCubit extends Cubit<ChooseLocationStates> {
           emit(GetAllCitiesAndCentersSuccess(data));
         } else {
           emit(
-            GetAllCitiesAndCentersError(data.message ?? 'حدث خطأ غير متوقع'),
+            GetAllCitiesAndCentersError(
+              data.message ?? LocaleKeys.errorUnexpected.tr(),
+            ),
           );
         }
       },
@@ -116,7 +120,7 @@ class ChooseLocationCubit extends Cubit<ChooseLocationStates> {
         } else {
           emit(
             AddLocationCitiesAndCentersError(
-              data.message ?? 'حدث خطأ غير متوقع',
+              data.message ?? LocaleKeys.errorUnexpected.tr(),
             ),
           );
         }

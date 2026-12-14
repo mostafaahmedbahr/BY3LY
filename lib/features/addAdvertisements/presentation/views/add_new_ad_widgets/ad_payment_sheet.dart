@@ -249,7 +249,7 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'اختر طريقة الدفع',
+                              context.tr(LocaleKeys.choosePaymentMethod),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -258,7 +258,7 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'الباقة أو الإعلانات المجانية خلصت — ادفع رسوم النشر لإعلانك',
+                              context.tr(LocaleKeys.adPaymentRequiredSubtitle),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 height: 1.45,
@@ -269,7 +269,7 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'إغلاق',
+                        tooltip: context.tr(LocaleKeys.close),
                         onPressed: () => Navigator.pop(context),
                         icon: Container(
                           padding: const EdgeInsets.all(8),
@@ -302,8 +302,7 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                     // website shows above its payment section).
                     PaymentFeeCard(
                       feeLabel: feeLabel,
-                      balanceLabel:
-                          '${_formatBalance(balance)} $currencyLabel',
+                      balanceLabel: '${_formatBalance(balance)} $currencyLabel',
                     ),
                     const SizedBox(height: 16),
                     BlocBuilder<AddNewAdCubit, AddNewAdStates>(
@@ -315,10 +314,13 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                             // Wallet: only when the balance covers the fee.
                             PaymentOptionTile(
                               icon: Icons.account_balance_wallet_outlined,
-                              title: 'محفظة بيعلي',
+                              title: context.tr(LocaleKeys.by3lyWallet),
                               subtitle: walletCoversFee
-                                  ? 'سيتم خصم ${_settings?.priceLabel ?? ''} من رصيد محفظتك.'
-                                  : 'رصيد محفظتك غير كافٍ. اشحن المحفظة أو ادفع بالتحويل.',
+                                  ? context.tr(
+                                      LocaleKeys.walletDebitNotice,
+                                      args: [_settings?.priceLabel ?? ''],
+                                    )
+                                  : context.tr(LocaleKeys.walletInsufficient),
                               enabled: walletCoversFee,
                               trailing: submitting && !_showTransfer
                                   ? const SizedBox(
@@ -339,8 +341,9 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                                   : () {
                                       if (!walletCoversFee) {
                                         Toast.showErrorToast(
-                                          msg:
-                                              'رصيد محفظتك غير كافٍ. اشحن المحفظة أو ادفع بالتحويل.',
+                                          msg: context.tr(
+                                            LocaleKeys.walletInsufficient,
+                                          ),
                                           context: context,
                                         );
                                         return;
@@ -353,9 +356,11 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                             // form inline (same as the wallet top-up).
                             PaymentOptionTile(
                               icon: Icons.swap_horiz_rounded,
-                              title: 'تحويل',
+                              title: context.tr(LocaleKeys.bankTransfer),
                               expanded: _showTransfer,
-                              subtitle: 'تحويل بنكي أو محافظ إلكترونية',
+                              subtitle: context.tr(
+                                LocaleKeys.bankTransferSubtitle,
+                              ),
                               trailing: Icon(
                                 _showTransfer
                                     ? Icons.keyboard_arrow_down_rounded

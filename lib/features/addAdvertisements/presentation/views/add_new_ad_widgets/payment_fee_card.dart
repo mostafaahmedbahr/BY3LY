@@ -1,4 +1,6 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 /// Premium fee + wallet-balance summary for the payment sheet.
@@ -30,7 +32,7 @@ class PaymentFeeCard extends StatelessWidget {
         children: [
           _FeeRow(
             icon: Icons.local_offer_outlined,
-            label: 'رسوم النشر',
+            label: context.tr(LocaleKeys.publishFee),
             value: feeLabel,
             valueColor: AppColors.mainColor,
             boldValue: true,
@@ -44,7 +46,7 @@ class PaymentFeeCard extends StatelessWidget {
           ),
           _FeeRow(
             icon: Icons.account_balance_wallet_outlined,
-            label: 'رصيد المحفظة',
+            label: context.tr(LocaleKeys.walletBalance),
             value: balanceLabel,
             valueColor: AppColors.text,
             boldValue: false,

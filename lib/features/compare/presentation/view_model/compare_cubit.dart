@@ -2,6 +2,8 @@
 import 'package:by3ly/features/productDetails/data/models/product_details_model.dart'
     as details;
 import 'package:by3ly/features/productDetails/data/repos/product_details_repo.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -92,7 +94,7 @@ class CompareCubit extends Cubit<CompareStates> {
   /// dedicated compare endpoint fails or returns an unexpected shape.
   Future<void> _fetchDetailsFallback() async {
     if (productDetailsRepo == null || basketIds.length < 2) {
-      emit(CompareProductsError('Something went wrong'));
+      emit(CompareProductsError(LocaleKeys.errorUnexpected.tr()));
       return;
     }
     emit(CompareProductsLoading());
@@ -123,7 +125,7 @@ class CompareCubit extends Cubit<CompareStates> {
         compareModel = model;
         emit(CompareProductsSuccess(model));
       } else {
-        emit(CompareProductsError('Something went wrong'));
+        emit(CompareProductsError(LocaleKeys.errorUnexpected.tr()));
       }
     } catch (e) {
       logWarning('CompareCubit details fallback failed: $e');

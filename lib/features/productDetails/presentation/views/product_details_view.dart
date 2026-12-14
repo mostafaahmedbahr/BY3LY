@@ -145,7 +145,7 @@ class ProductDetailsView extends StatelessWidget {
                 ),
               // Share the product link.
               IconButton(
-                tooltip: 'Share',
+                tooltip: context.tr(LocaleKeys.share),
                 onPressed: () => _shareProduct(context, product.name),
                 icon: const Icon(Icons.share_rounded, color: Colors.white),
               ),
@@ -214,7 +214,7 @@ class ProductDetailsView extends StatelessWidget {
     } catch (_) {
       if (!context.mounted) return;
       Toast.showErrorToast(
-        msg: 'Could not share this product right now.',
+        msg: context.tr(LocaleKeys.shareProductFailed),
         context: context,
       );
     }

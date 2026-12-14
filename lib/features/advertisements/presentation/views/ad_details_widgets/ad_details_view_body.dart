@@ -281,7 +281,7 @@ class _AdDetailsViewBodyState extends State<AdDetailsViewBody> {
                 child: Text(
                   (widget.ad.location?.toString().trim().isNotEmpty ?? false)
                       ? widget.ad.location.toString()
-                      : "لا يوجد",
+                      : context.tr(LocaleKeys.noLocation),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

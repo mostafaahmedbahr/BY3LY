@@ -95,9 +95,9 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
-                      'بيعلي',
-                      style: TextStyle(
+                    Text(
+                      context.tr(LocaleKeys.appName),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,

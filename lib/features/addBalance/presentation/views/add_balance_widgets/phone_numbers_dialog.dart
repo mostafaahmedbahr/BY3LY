@@ -122,7 +122,7 @@ class _SupportNumberTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'نسخ',
+              tooltip: context.tr(LocaleKeys.copy),
               icon: const Icon(Icons.copy_rounded),
               color: AppColors.mainColor,
               onPressed: () {
@@ -133,7 +133,7 @@ class _SupportNumberTile extends StatelessWidget {
               },
             ),
             IconButton(
-              tooltip: 'اتصال',
+              tooltip: context.tr(LocaleKeys.call),
               icon: const Icon(Icons.phone_rounded),
               color: AppColors.mainColor,
               onPressed: () => BlocProvider.of<AddBalanceCubit>(

@@ -1,3 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+
 String? _asString(dynamic value) {
   if (value == null) return null;
   return value.toString();
@@ -285,20 +288,20 @@ extension PackagesX on Packages {
   String get durationLabel {
     switch (durationMonths) {
       case 1:
-        return 'شهري';
+        return LocaleKeys.monthly.tr();
 
       case 3:
-        return '3 شهور';
+        return LocaleKeys.threeMonths.tr();
 
       case 6:
-        return '6 شهور';
+        return LocaleKeys.sixMonths.tr();
 
       case 12:
-        return 'سنوي';
+        return LocaleKeys.yearly.tr();
 
       default:
         if (durationDays != null) {
-          return '$durationDays يوم';
+          return LocaleKeys.durationDays.tr(args: ['$durationDays']);
         }
 
         return '';

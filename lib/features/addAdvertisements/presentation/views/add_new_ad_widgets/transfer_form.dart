@@ -8,6 +8,8 @@ import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_cubit.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_states.dart';
 import 'package:by3ly/features/packages/presentation/views/packages_widgets/transfer_method_card.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -48,7 +50,7 @@ class TransferForm extends StatelessWidget {
               border: Border.all(color: AppColors.border),
             ),
             child: Text(
-              'لا يوجد طرق تحويل متاحة',
+              context.tr(LocaleKeys.noPaymentMethodsAvailable),
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary),
             ),
@@ -59,7 +61,7 @@ class TransferForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'اختر طريقة التحويل',
+              context.tr(LocaleKeys.chooseTransferMethod),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -82,7 +84,7 @@ class TransferForm extends StatelessWidget {
             }),
             const SizedBox(height: 4),
             Text(
-              'رقم مرجع التحويل (اختياري)',
+              context.tr(LocaleKeys.transferReferenceOptional),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -93,7 +95,7 @@ class TransferForm extends StatelessWidget {
             CustomTextFormField(
               controller: referenceController,
               keyboardType: TextInputType.number,
-              hintText: 'رقم مرجع التحويل',
+              hintText: context.tr(LocaleKeys.transferReferenceHint),
               prefixIcon: const Padding(
                 padding: EdgeInsets.all(12),
                 child: Icon(
@@ -131,7 +133,7 @@ class TransferForm extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'ارفع صورة التحويل',
+                            context.tr(LocaleKeys.uploadTransferReceipt),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -171,9 +173,9 @@ class TransferForm extends StatelessWidget {
                         color: Colors.white,
                       ),
                     )
-                  : const Text(
-                      'نشر الإعلان',
-                      style: TextStyle(
+                  : Text(
+                      context.tr(LocaleKeys.publishAd),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,

@@ -54,7 +54,7 @@ class CenterDropdown extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'جاري تحميل المراكز...',
+                      context.tr(LocaleKeys.loadingCenters),
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,

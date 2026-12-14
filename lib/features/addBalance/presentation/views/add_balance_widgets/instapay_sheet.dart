@@ -131,7 +131,7 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'نسخ',
+            tooltip: context.tr(LocaleKeys.copy),
             icon: const Icon(Icons.copy_rounded),
             color: AppColors.mainColor,
             onPressed: () {

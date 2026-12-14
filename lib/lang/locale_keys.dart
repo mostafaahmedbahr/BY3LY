@@ -5,15 +5,12 @@ abstract class LocaleKeys {
   static const theActivationCodeHasBeenSentToYourEmailAddress =
       "theActivationCodeHasBeenSentToYourEmailAddress";
   static const code = "code";
-  static const verificationCodeResent = "verificationCodeResent";
   static const confirmLogout = "confirmLogout";
   static const areYouSureLogout = "areYouSureLogout";
   static const cancel = "cancel";
   static const logout = "logout";
   static const youLoggedOutPleaseLoginAgain = "youLoggedOutPleaseLoginAgain";
   static const changePassword = "changePassword";
-  static const changePasswordMsg = "changePasswordMsg";
-  static const oldPassword = "oldPassword";
   static const newPassword = "newPassword";
   static const ageValidate = "ageValidate";
   static const ageInvalid = "ageInvalid";
@@ -26,22 +23,12 @@ abstract class LocaleKeys {
 
   static const appName = "appName";
   static const writeYourPhoneNumberHere = "writeYourPhoneNumberHere";
-  static const uploadImages = "uploadImages";
   static const next = "next";
-  static const acceptable = "acceptable";
   static const both = "both";
   static const phone = "phone";
   static const by3lyChat = "by3lyChat";
   static const connectionWy = "connectionWy";
-  static const typeYourPhoneNumber = "typeYourPhoneNumber";
-  static const phoneNumber = "phoneNumber";
-  static const productDes = "productDes";
-  static const typeProductPrice = "typeProductPrice";
   static const price = "price";
-  static const productName = "productName";
-  static const advertiseName = "advertiseName";
-  static const advertiseDes = "advertiseDes";
-  static const youNotUploadAnyImage = "youNotUploadAnyImage";
   static const vodafoneCash = "vodafoneCash";
   static const now = "now";
   static const copyThis = "copyThis";
@@ -53,7 +40,6 @@ abstract class LocaleKeys {
   static const companyName = "companyName";
   static const copyCompanyName = "copyCompanyName";
   static const instaPay = "instaPay";
-  static const confirmPayment = "confirmPayment";
   static const legacyTopUpNotice = "legacyTopUpNotice";
   static const openWalletTopUp = "openWalletTopUp";
   static const type = "type";
@@ -93,29 +79,17 @@ abstract class LocaleKeys {
   static const reportingAndSupport = "reportingAndSupport";
   static const settings = "settings";
   static const theme = "theme";
-  static const darkMode = "darkMode";
-  static const lightMode = "lightMode";
   static const privacy = "privacy";
-  static const blockPhoneNumber = "blockPhoneNumber";
 
   /// Static pages: about the app / terms & conditions / privacy policy
   static const aboutApp = "aboutApp";
-  static const aboutAppMsg = "aboutAppMsg";
   static const termsAndConditions = "termsAndConditions";
-  static const termsAndConditionsMsg = "termsAndConditionsMsg";
   static const privacyPolicy = "privacyPolicy";
-  static const privacyPolicyMsg = "privacyPolicyMsg";
   static const legalInfo = "legalInfo";
   static const legalInfoMsg = "legalInfoMsg";
   static const deleteAccount = "deleteAccount";
-  static const deleteAccountAndStopAds = "deleteAccountAndStopAds";
   static const notifications = "notifications";
-  static const disableNotifications = "disableNotifications";
-  static const enableNotifications = "enableNotifications";
-  static const cancellation = "cancellation";
   static const signOut = "signOut";
-  static const areYouSureYouWantToExitTheApplication =
-      "areYouSureYouWantToExitTheApplication";
   static const confirm = "confirm";
   static const complaints = "complaints";
   static const youWillSellAndFindEverything = "youWillSellAndFindEverything";
@@ -126,7 +100,6 @@ abstract class LocaleKeys {
   static const startYourBusinessNow = "startYourBusinessNow";
   static const easiestWayToStartOnlineBusiness =
       "easiestWayToStartOnlineBusiness";
-  static const addAnAd = "addAnAd";
   static const changeLang = "changeLang";
   static const arabicLang = "arabicLang";
   static const englishLang = "englishLang";
@@ -143,7 +116,6 @@ abstract class LocaleKeys {
   static const login = 'login';
   static const register = 'register';
   static const or = 'or';
-  static const loginLater = 'loginLater';
   static const loginMsg1 = 'loginMsg1';
   static const loginMsg2 = 'loginMsg2';
   static const register2 = 'register2';
@@ -152,8 +124,6 @@ abstract class LocaleKeys {
   static const email = 'email';
   static const name = 'name';
   static const confirmEmail = 'confirmEmail';
-  static const weHaveSentTo = 'weHaveSentTo';
-  static const numberMustBeAtLeast4Digits = 'numberMustBeAtLeast4Digits';
   static const selectYourGeographicLocation = 'selectYourGeographicLocation';
   static const selectYourGovernorateFromTheFollowingList =
       'selectYourGovernorateFromTheFollowingList';
@@ -165,7 +135,6 @@ abstract class LocaleKeys {
   static const home = 'home';
   static const ads = 'ads';
   static const deliveryTo = 'deliveryTo';
-  static const paymentMethods = 'paymentMethods';
   static const numbersConversionInfo = 'numbersConversionInfo';
   static const couldNotOpenPhone = "couldNotOpenPhone";
   static const numberCopied = 'numberCopied';
@@ -184,7 +153,6 @@ abstract class LocaleKeys {
   static const callUs = 'callUs';
   static const report = 'report';
   static const reportProduct = 'reportProduct';
-  static const reportSeller = 'reportSeller';
   static const howIsTheSaleProcess = 'howIsTheSaleProcess';
   static const helpAndSupportChat = 'helpAndSupportChat';
   static const writeYourProblemHere = 'writeYourProblemHere';
@@ -192,9 +160,6 @@ abstract class LocaleKeys {
   static const tellUsWhatHappened = 'tellUsWhatHappened';
   static const notes = 'notes';
   static const writeReasonForReport = 'writeReasonForReport';
-  static const fakeProduct = 'fakeProduct';
-  static const differentPrice = 'differentPrice';
-  static const misleadingImages = 'misleadingImages';
   static const privacySettings = 'privacySettings';
   static const phone2 = 'phone2';
   static const changePhoneNumber = 'changePhoneNumber';
@@ -214,12 +179,8 @@ abstract class LocaleKeys {
   static const messageValidate = "messageValidate";
   static const nameValidate = "nameValidate";
   static const passwordValidate = "passwordValidate";
-  static const passwordValidate2 = "passwordValidate2";
   static const emailValidate = "emailValidate";
   static const emailValidate2 = "emailValidate2";
-  static const phoneValidate = "phoneValidate";
-  static const phoneValidate2 = "phoneValidate2";
-  static const phoneValidate3 = "phoneValidate3";
   static const nameTooShort = "nameTooShort";
   static const nameTooLong = "nameTooLong";
   static const nameNoNumbers = "nameNoNumbers";
@@ -239,7 +200,6 @@ abstract class LocaleKeys {
   static const passwordRequireLowercase = "passwordRequireLowercase";
   static const passwordRequireNumber = "passwordRequireNumber";
   static const passwordRequireSpecial = "passwordRequireSpecial";
-  static const passwordRequired = "passwordRequired";
   static const urlRequired = "urlRequired";
   static const urlInvalid = "urlInvalid";
   static const urlMissingProtocol = "urlMissingProtocol";
@@ -248,14 +208,11 @@ abstract class LocaleKeys {
   static const passwordsDontMatch = "passwordsDontMatch";
   static const phoneRequired = "phoneRequired";
   static const phoneEgyptInvalid = "phoneEgyptInvalid";
-  static const phoneUSInvalid = "phoneUSInvalid";
-  static const phoneInternationalInvalid = "phoneInternationalInvalid";
   static const updateProfileData = "updateProfileData";
   static const profilePhoto = "profilePhoto";
   static const delete = "delete";
 
   static const goBackExit = "goBackExit";
-  static const allProducts = "allProducts";
   static const sellerData = "sellerData";
   static const filter = "filter";
   static const apply = "apply";
@@ -271,7 +228,6 @@ abstract class LocaleKeys {
   static const comparison = "comparison";
   static const addToCompare = "addToCompare";
   static const removeFromCompare = "removeFromCompare";
-  static const compareMaxTwo = "compareMaxTwo";
   static const pickSecondProduct = "pickSecondProduct";
   static const oldPrice = "oldPrice";
   static const rating = "rating";
@@ -350,7 +306,6 @@ abstract class LocaleKeys {
   static const noConversationsMessage = "noConversationsMessage";
   static const deletedMessage = "deletedMessage";
   static const photo = "photo";
-  static const you = "you";
   static const yesterday = "yesterday";
   static const currencyEgp = "currencyEgp";
   static const deleteConversation = "deleteConversation";
@@ -372,12 +327,9 @@ abstract class LocaleKeys {
   static const refresh = "refresh";
   static const cannotChatWithYourself = "cannotChatWithYourself";
   static const supportTeam = "supportTeam";
-  static const supportReplies = "supportReplies";
   static const supportSubtitle = "supportSubtitle";
 
   // Privacy / account settings
-  static const storeName = "storeName";
-  static const storeAddress = "storeAddress";
   static const notifyNewProducts = "notifyNewProducts";
   static const settingsUpdated = "settingsUpdated";
   static const myAdsTitle = "myAdsTitle";
@@ -434,13 +386,10 @@ abstract class LocaleKeys {
   static const loginFailed = "loginFailed";
   static const loginSuccess = "loginSuccess";
   static const deleteAllNotificationsConfirm = "deleteAllNotificationsConfirm";
-  static const markedEverythingRead = "markedEverythingRead";
-  static const notificationsCleared = "notificationsCleared";
   static const getStarted = "getStarted";
   static const resendCode = "resendCode";
   static const resendCodeIn = "resendCodeIn";
   static const checkEmail = "checkEmail";
-  static const otpSubtitle = "otpSubtitle";
   static const packages = "packages";
   static const monthly = "monthly";
   static const threeMonths = "threeMonths";
@@ -471,7 +420,6 @@ abstract class LocaleKeys {
   static const subscriptionRejected = "subscriptionRejected";
   static const noPaymentMethodsAvailable = "noPaymentMethodsAvailable";
   static const paymentsUnavailable = "paymentsUnavailable";
-  static const packageSubscribed = "packageSubscribed";
   static const remainingAds = "remainingAds";
   static const adsCount = "adsCount";
   static const expiryDate = "expiryDate";
@@ -482,9 +430,7 @@ abstract class LocaleKeys {
   static const wallet = "wallet";
   static const bankTransfer = "bankTransfer";
   static const bankTransferSubtitle = "bankTransferSubtitle";
-  static const debitWallet = "debitWallet";
   static const free = "free";
-  static const currentUser0 = "currentUser0";
   static const currentPackageLabel = "currentPackageLabel";
   static const expiresOn = "expiresOn";
   static const noPreviousTransactions = "noPreviousTransactions";
@@ -497,7 +443,6 @@ abstract class LocaleKeys {
   static const receiptShareFailed = "receiptShareFailed";
   static const debit = "debit";
   static const settingsLoadFailed = "settingsLoadFailed";
-  static const settingsSaveFailed = "settingsSaveFailed";
   static const shareProductText = "shareProductText";
   static const viewStore = "viewStore";
   static const sellerDataTab = "sellerDataTab";
@@ -506,9 +451,6 @@ abstract class LocaleKeys {
   static const contactNow = "contactNow";
   static const sellerNameLabel = "sellerNameLabel";
   static const sellerPhone = "sellerPhone";
-  static const sellerReviews = "sellerReviews";
-  static const viewAll = "viewAll";
-  static const brandSlogan = "brandSlogan";
   static const noChangesToSave = "noChangesToSave";
   static const ok = "ok";
   static const categoryUnavailableTitle = "categoryUnavailableTitle";
@@ -537,4 +479,21 @@ abstract class LocaleKeys {
   static const errorNoInternet = "errorNoInternet";
   static const errorBadCertificate = "errorBadCertificate";
   static const errorUnexpected = "errorUnexpected";
+  static const publishFee = "publishFee";
+  static const publishSettingsLoadFailed = "publishSettingsLoadFailed";
+  static const loadingGovernorates = "loadingGovernorates";
+  static const loadingCenters = "loadingCenters";
+  static const governoratesLoadFailed = "governoratesLoadFailed";
+  static const adPaymentRequiredSubtitle = "adPaymentRequiredSubtitle";
+  static const close = "close";
+  static const by3lyWallet = "by3lyWallet";
+  static const walletDebitNotice = "walletDebitNotice";
+  static const walletInsufficient = "walletInsufficient";
+  static const selected = "selected";
+  static const available = "available";
+  static const durationDays = "durationDays";
+  static const call = "call";
+  static const maxImagesReached = "maxImagesReached";
+  static const share = "share";
+  static const shareProductFailed = "shareProductFailed";
 }

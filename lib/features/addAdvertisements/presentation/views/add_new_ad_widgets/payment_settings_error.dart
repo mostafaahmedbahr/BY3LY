@@ -1,5 +1,7 @@
 import 'package:by3ly/core/shared_widgets/custom_button.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 /// ad-publishing-settings failed to load → the fee cannot be shown.
@@ -22,15 +24,15 @@ class PaymentSettingsError extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'تعذر تحميل إعدادات النشر. حاول مرة أخرى.',
+            context.tr(LocaleKeys.publishSettingsLoadFailed),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           CustomButton(
-            btnText: const Text(
-              'إعادة المحاولة',
-              style: TextStyle(
+            btnText: Text(
+              context.tr(LocaleKeys.retry),
+              style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,

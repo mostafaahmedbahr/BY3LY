@@ -1,10 +1,12 @@
-﻿import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
+import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'dart:io';
 
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/features/addAdvertisements/data/models/ad_publishing_settings_model.dart';
 import 'package:dartz/dartz.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -102,7 +104,11 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
   Future<void> pickFromCamera(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     if (totalImagesCount >= maxImages) {
-      messenger.showSnackBar(const SnackBar(content: Text('Max 5 images')));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(LocaleKeys.maxImagesReached.tr(args: ['$maxImages'])),
+        ),
+      );
       return;
     }
     final x = await picker.pickImage(
@@ -119,7 +125,9 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
 
   Future<void> pickImages(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    const warning = SnackBar(content: Text('Max 5 images'));
+    final warning = SnackBar(
+      content: Text(LocaleKeys.maxImagesReached.tr(args: ['$maxImages'])),
+    );
     final selected = await picker.pickMultiImage(
       maxWidth: _maxImageDimension,
       maxHeight: _maxImageDimension,
@@ -321,7 +329,7 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
   Future<void> submitEdit() async {
     final adId = editingAdId;
     if (adId == null) {
-      emit(AddNewAdError('Something went wrong'));
+      emit(AddNewAdError(LocaleKeys.errorUnexpected.tr()));
       return;
     }
     emit(AddNewAdLoading());

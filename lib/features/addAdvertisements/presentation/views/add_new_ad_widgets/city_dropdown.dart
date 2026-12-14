@@ -37,7 +37,7 @@ class CityDropdown extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'جاري تحميل المحافظات...',
+                      context.tr(LocaleKeys.loadingGovernorates),
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -61,7 +61,7 @@ class CityDropdown extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'تعذر تحميل المحافظات',
+                        context.tr(LocaleKeys.governoratesLoadFailed),
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -73,7 +73,7 @@ class CityDropdown extends StatelessWidget {
                         context,
                       ).getAllCitiesAndCenters(),
                       icon: const Icon(Icons.refresh_rounded, size: 16),
-                      label: const Text('إعادة المحاولة'),
+                      label: Text(context.tr(LocaleKeys.retry)),
                     ),
                   ],
                 ),
