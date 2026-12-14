@@ -1,4 +1,4 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -29,6 +29,9 @@ class UpdateProfileDataCubit extends Cubit<UpdateProfileDataStates> {
   final TextEditingController emailCon = TextEditingController();
   final TextEditingController phoneCon = TextEditingController();
 
+  /// Phone as loaded from the profile, to tell "cleared" from "never set".
+  String _originalPhone = '';
+
   Future<void> updateProfileData({
     required File? image,
     required String? fullName,
@@ -36,16 +39,33 @@ class UpdateProfileDataCubit extends Cubit<UpdateProfileDataStates> {
     required String? phoneNumber,
   }) async {
     emit(UpdateProfileDataLoadingState());
-    Map<String, dynamic> formMap = {
-      if (image != null)
-        "image": await MultipartFile.fromFile(
-          image.path,
-          filename: image.path.split('/').last,
-        ),
-      if (fullName != null && fullName.isNotEmpty) "name": fullName,
-      if (email != null && email.isNotEmpty) "email": email,
-      if (phoneNumber != null && phoneNumber.isNotEmpty) "phone": phoneNumber,
-    };
+    final name = fullName?.trim();
+    final mail = email?.trim();
+    final phone = phoneNumber?.trim() ?? '';
+    // An emptied field is otherwise skipped, so the old phone would stay on
+    // the server: send an explicit empty value when the user cleared it.
+    final phoneCleared = phone.isEmpty && _originalPhone.isNotEmpty;
+
+    final Map<String, dynamic> formMap;
+    try {
+      formMap = {
+        if (image != null)
+          "image": await MultipartFile.fromFile(
+            image.path,
+            filename: image.path.split('/').last,
+          ),
+        if (name != null && name.isNotEmpty) "name": name,
+        if (mail != null && mail.isNotEmpty) "email": mail,
+        if (phone.isNotEmpty || phoneCleared) "phone": phone,
+      };
+    } catch (e) {
+      // The picked file can disappear from the picker's cache; without this
+      // the state would stay Loading and the Save button stay disabled.
+      logWarning("Error reading picked image: $e");
+      profileImage = null;
+      emit(UpdateProfileDataErrorState(e.toString()));
+      return;
+    }
 
     if (formMap.isEmpty) {
       emit(UpdateProfileDataErrorState('nothingToSend'));
@@ -54,12 +74,14 @@ class UpdateProfileDataCubit extends Cubit<UpdateProfileDataStates> {
 
     FormData formData = FormData.fromMap(formMap);
     var result = await updateProfileDataRepos.updateProfileData(data: formData);
+    if (isClosed) return;
     return result.fold(
       (failure) {
         emit(UpdateProfileDataErrorState(failure.errMessage));
       },
-      (data) async {
+      (data) {
         updateProfileDataModel = data;
+        profileImage = null;
         emit(UpdateProfileDataSuccessState(data));
       },
     );
@@ -94,6 +116,7 @@ class UpdateProfileDataCubit extends Cubit<UpdateProfileDataStates> {
     nameCon.text = user?.name ?? '';
     emailCon.text = user?.email ?? '';
     phoneCon.text = user?.phone ?? '';
+    _originalPhone = phoneCon.text.trim();
   }
 
   @override

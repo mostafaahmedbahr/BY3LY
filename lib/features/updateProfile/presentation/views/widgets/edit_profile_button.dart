@@ -1,7 +1,5 @@
-import 'package:by3ly/core/utils/app_nav/new_app_nav.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/layout/presentation/views/layout_view.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/features/updateProfile/presentation/view_model/update_profile_data_cubit.dart';
 import 'package:by3ly/features/updateProfile/presentation/view_model/update_profile_data_states.dart';
@@ -36,15 +34,10 @@ class EditProfileButton extends StatelessWidget {
                 : context.tr(LocaleKeys.done),
             context: context,
           );
-          // Refresh cached profile then navigate back to home.
-          try {
-            context.read<ProfileCubit>().getProfile();
-          } catch (_) {}
-          NewAppNav.customNavigator(
-            context: context,
-            screen: const LayoutView(),
-            finish: true,
-          );
+          // Refresh the cached profile without a loader flash, then return
+          // to the screen that opened this one instead of rebuilding the stack.
+          context.read<ProfileCubit>().refreshProfileSilently();
+          Navigator.of(context).pop();
         }
       },
       builder: (context, state) {

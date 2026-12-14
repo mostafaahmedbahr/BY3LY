@@ -37,8 +37,6 @@ import 'package:by3ly/features/profile/data/repos/profile_repos_imple.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos_imple.dart';
 import 'package:by3ly/features/search/presentation/view_model/search_cubit.dart';
-import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo_imple.dart';
-import 'package:by3ly/features/updateProfile/presentation/view_model/update_profile_data_cubit.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -86,10 +84,6 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (context) =>
               DeleteAccountCubit(getIt.get<DeleteAccountReposImple>()),
-        ),
-        BlocProvider(
-          create: (context) =>
-              UpdateProfileDataCubit(getIt.get<UpdateProfileDataRepoImpl>()),
         ),
         BlocProvider(
           create: (context) =>
