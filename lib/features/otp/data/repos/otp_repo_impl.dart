@@ -1,37 +1,29 @@
 import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
+
 import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
 import '../../../../core/errors/error_handler.dart';
 import '../../../../core/errors/failure.dart';
 import '../models/otp_model.dart';
 import '../models/resend_otp_model.dart';
-import 'otp_repos.dart';
+import '../models/verify_otp_request.dart';
+import 'otp_repo.dart';
 
-class OtpReposImpl implements OtpRepos {
-  final ApiService? apiService;
+class OtpRepoImpl implements OtpRepo {
+  OtpRepoImpl(this._apiService);
 
-  OtpReposImpl(this.apiService);
+  final ApiService _apiService;
 
   @override
-  Future<Either<Failure, OtpModel>> verifyOtp({
-    required String otp,
-    required String email,
-    required String deviceToken,
-  }) async {
+  Future<Either<Failure, OtpModel>> verifyOtp(VerifyOtpRequest request) async {
     try {
-      var data = json.encode({
-        "email": email,
-        "otp": otp,
-        "device_token": deviceToken,
-      });
-      var response = await apiService!.postData(
+      final response = await _apiService.postData(
         endPoint: EndPoints.verifyCode,
-        data: data,
+        data: json.encode(request.toJson()),
       );
-      OtpModel result = OtpModel.fromJson(response.data);
-      return right(result);
+      return right(OtpModel.fromJson(response.data));
     } catch (e) {
       return left(handleError(e));
     }
@@ -42,12 +34,11 @@ class OtpReposImpl implements OtpRepos {
     required String email,
   }) async {
     try {
-      var response = await apiService!.postData(
+      final response = await _apiService.postData(
         endPoint: EndPoints.resendCode,
-        data: {"email": email},
+        data: {'email': email},
       );
-      ResendOtpModel result = ResendOtpModel.fromJson(response.data);
-      return right(result);
+      return right(ResendOtpModel.fromJson(response.data));
     } catch (e) {
       return left(handleError(e));
     }

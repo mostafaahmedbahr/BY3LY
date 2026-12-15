@@ -1,21 +1,37 @@
-String? _asString(dynamic v) => v?.toString();
-
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v;
-  if (v is num) return v != 0;
-  if (v is String) {
-    final lower = v.toLowerCase().trim();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
-  }
+// Safe parsing helpers: the API sends the same field as int, String, bool
+// or null depending on the endpoint, so every scalar is normalised before
+// it reaches a typed field.
+bool? _asBool(dynamic value) {
+  if (value == null) return null;
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  final text = value.toString().trim().toLowerCase();
+  if (text == 'true' || text == '1') return true;
+  if (text == 'false' || text == '0') return false;
   return null;
 }
 
+int? _asInt(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toInt();
+  if (value is bool) return value ? 1 : 0;
+  return int.tryParse(value.toString().trim());
+}
+
+String? _asString(dynamic value) => value?.toString();
+
+/// A string that is missing, blank or the literal `"null"` counts as absent.
+String? _nonBlank(String? value) {
+  final text = value?.trim();
+  if (text == null || text.isEmpty || text == 'null') return null;
+  return text;
+}
+
+/// Verify envelope: `{ status, message, data: { user, isActive, token?, ... } }`.
 class OtpModel {
   bool? status;
   String? message;
-  Data? data;
+  OtpData? data;
 
   OtpModel({this.status, this.message, this.data});
 
@@ -23,32 +39,32 @@ class OtpModel {
     status = _asBool(json["status"]);
     message = _asString(json["message"]);
     final raw = json["data"];
-    data = raw is Map ? Data.fromJson(Map<String, dynamic>.from(raw)) : null;
+    data = raw is Map ? OtpData.fromJson(Map<String, dynamic>.from(raw)) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> result = <String, dynamic>{};
-    result["status"] = status;
-    result["message"] = message;
+    final Map<String, dynamic> jsonData = <String, dynamic>{};
+    jsonData["status"] = status;
+    jsonData["message"] = message;
     if (data != null) {
-      result["data"] = data?.toJson();
+      jsonData["data"] = data?.toJson();
     }
-    return result;
+    return jsonData;
   }
 }
 
-class Data {
+class OtpData {
   User? user;
   bool? isActive;
   String? code;
-  // Flexible fields - backend may return token/email at data level
+  // The backend may also return token/email at the data level.
   String? email;
   String? token;
   bool? requiresOtp;
   String? otp;
   String? nextStep;
 
-  Data({
+  OtpData({
     this.user,
     this.isActive,
     this.code,
@@ -59,43 +75,39 @@ class Data {
     this.nextStep,
   });
 
-  Data.fromJson(Map<String, dynamic> json) {
+  OtpData.fromJson(Map<String, dynamic> json) {
     final rawUser = json["user"];
     user = rawUser is Map
         ? User.fromJson(Map<String, dynamic>.from(rawUser))
         : null;
     isActive = _asBool(json["isActive"]) ?? _asBool(json["is_active"]);
     code = _asString(json["code"] ?? json["otp"]);
-    email = _asString(json["email"]) ?? user?.email;
-    // token can be top-level in data OR inside user
-    token =
-        _asString(json["token"]) ??
-        _asString(json["access_token"]) ??
-        user?.token;
+    email = _asString(json["email"]);
+    token = _asString(json["token"]) ?? _asString(json["access_token"]);
     requiresOtp = _asBool(json["requires_otp"]);
     otp = _asString(json["otp"]);
     nextStep = _asString(json["next_step"]);
   }
 
-  /// Token whatever shape the backend used.
-  String? get resolvedToken => token ?? user?.token;
+  /// The token whichever shape the backend used; null when there is none.
+  String? get resolvedToken => _nonBlank(token) ?? _nonBlank(user?.token);
 
-  /// Email whatever shape the backend used.
-  String? get resolvedEmail => email ?? user?.email;
+  /// The email whichever shape the backend used; null when there is none.
+  String? get resolvedEmail => _nonBlank(email) ?? _nonBlank(user?.email);
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
+    final Map<String, dynamic> jsonData = <String, dynamic>{};
     if (user != null) {
-      data["user"] = user?.toJson();
+      jsonData["user"] = user?.toJson();
     }
-    data["isActive"] = isActive;
-    data["code"] = code;
-    data["email"] = email;
-    data["token"] = token;
-    data["requires_otp"] = requiresOtp;
-    data["otp"] = otp;
-    data["next_step"] = nextStep;
-    return data;
+    jsonData["isActive"] = isActive;
+    jsonData["code"] = code;
+    jsonData["email"] = email;
+    jsonData["token"] = token;
+    jsonData["requires_otp"] = requiresOtp;
+    jsonData["otp"] = otp;
+    jsonData["next_step"] = nextStep;
+    return jsonData;
   }
 }
 
@@ -127,39 +139,33 @@ class User {
   });
 
   User.fromJson(Map<String, dynamic> json) {
-    id = json["id"] is num
-        ? (json["id"] as num).toInt()
-        : int.tryParse(json["id"]?.toString() ?? "");
-    name = json["name"]?.toString();
-    email = json["email"]?.toString();
-    phone = json["phone"]?.toString();
-    image = json["image"]?.toString();
-    token = json["token"]?.toString() ?? json["access_token"]?.toString();
-    centerId = json["center_id"] is num
-        ? (json["center_id"] as num).toInt()
-        : int.tryParse(json["center_id"]?.toString() ?? "");
-    cityId = json["city_id"] is num
-        ? (json["city_id"] as num).toInt()
-        : int.tryParse(json["city_id"]?.toString() ?? "");
-    cityName = json["cityName"]?.toString() ?? json["city_name"]?.toString();
+    id = _asInt(json["id"]);
+    name = _asString(json["name"]);
+    email = _asString(json["email"]);
+    phone = _asString(json["phone"]);
+    image = _asString(json["image"]);
+    token = _asString(json["token"]) ?? _asString(json["access_token"]);
+    centerId = _asInt(json["center_id"]);
+    cityId = _asInt(json["city_id"]);
+    cityName = _asString(json["cityName"]) ?? _asString(json["city_name"]);
     centerName =
-        json["centerName"]?.toString() ?? json["center_name"]?.toString();
-    createdAt = json["created_at"]?.toString();
+        _asString(json["centerName"]) ?? _asString(json["center_name"]);
+    createdAt = _asString(json["created_at"]);
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data["id"] = id;
-    data["name"] = name;
-    data["email"] = email;
-    data["phone"] = phone;
-    data["image"] = image;
-    data["token"] = token;
-    data["center_id"] = centerId;
-    data["city_id"] = cityId;
-    data["cityName"] = cityName;
-    data["centerName"] = centerName;
-    data["created_at"] = createdAt;
-    return data;
+    final Map<String, dynamic> jsonData = <String, dynamic>{};
+    jsonData["id"] = id;
+    jsonData["name"] = name;
+    jsonData["email"] = email;
+    jsonData["phone"] = phone;
+    jsonData["image"] = image;
+    jsonData["token"] = token;
+    jsonData["center_id"] = centerId;
+    jsonData["city_id"] = cityId;
+    jsonData["cityName"] = cityName;
+    jsonData["centerName"] = centerName;
+    jsonData["created_at"] = createdAt;
+    return jsonData;
   }
 }

@@ -1,33 +1,56 @@
-import '../../data/models/otp_model.dart';
-import '../../data/models/resend_otp_model.dart';
-
 abstract class OtpStates {}
 
-class OtpInitState extends OtpStates {
+class OtpInitialState extends OtpStates {
   @override
-  String toString() => 'OtpInitState';
+  String toString() => 'OtpInitialState';
 }
 
-class VerifyOtpLoadingState extends OtpStates {}
+class VerifyOtpSubmittingState extends OtpStates {
+  @override
+  String toString() => 'VerifyOtpSubmittingState';
+}
 
+/// The account is activated and signed in. [token] is already persisted;
+/// it is empty if the server sent none.
 class VerifyOtpSuccessState extends OtpStates {
-  final OtpModel otpModel;
-  VerifyOtpSuccessState(this.otpModel);
+  VerifyOtpSuccessState({required this.token, this.message});
+
+  final String token;
+
+  /// The server's message, if it sent one.
+  final String? message;
+
+  @override
+  String toString() => 'VerifyOtpSuccessState(message: $message)';
 }
 
 class VerifyOtpErrorState extends OtpStates {
-  final String error;
   VerifyOtpErrorState(this.error);
+  final String error;
+
+  @override
+  String toString() => 'VerifyOtpErrorState(error: $error)';
 }
 
-class ResendOtpLoadingState extends OtpStates {}
+class ResendOtpSubmittingState extends OtpStates {
+  @override
+  String toString() => 'ResendOtpSubmittingState';
+}
 
+/// A new code was sent. [message] is ready to show (server message plus the
+/// code when the server echoes it).
 class ResendOtpSuccessState extends OtpStates {
-  final ResendOtpModel resendOtpModel;
-  ResendOtpSuccessState(this.resendOtpModel);
+  ResendOtpSuccessState(this.message);
+  final String message;
+
+  @override
+  String toString() => 'ResendOtpSuccessState';
 }
 
 class ResendOtpErrorState extends OtpStates {
-  final String error;
   ResendOtpErrorState(this.error);
+  final String error;
+
+  @override
+  String toString() => 'ResendOtpErrorState(error: $error)';
 }

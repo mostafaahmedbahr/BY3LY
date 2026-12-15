@@ -31,7 +31,7 @@ import '../../features/notifications/presentation/views/notifications_view.dart'
 import '../../features/legalContent/data/models/legal_content_model.dart';
 import '../../features/legalContent/presentation/views/legal_content_view.dart';
 import '../../features/chooseLocation/data/repos/choose_location_repos.dart';
-import '../../features/otp/data/repos/otp_repos_imple.dart';
+import '../../features/otp/data/repos/otp_repo_impl.dart';
 import '../../features/otp/presentation/view_model/otp_cubit.dart';
 import '../../features/otp/presentation/views/otp_view.dart';
 import '../../features/compare/presentation/views/compare_view.dart';
@@ -67,8 +67,9 @@ class AppRouter {
         final String email = (arguments as String?) ?? '';
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) => OtpCubit(getIt.get<OtpReposImpl>()),
-            child: OtpView(email: email),
+            create: (context) =>
+                OtpCubit(getIt.get<OtpRepoImpl>(), email: email),
+            child: const OtpView(),
           ),
         );
       case Routes.chooseLocationView:
