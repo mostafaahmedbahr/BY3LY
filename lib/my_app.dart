@@ -1,11 +1,11 @@
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:by3ly/core/utils/app_theme/app_theme.dart';
+import 'package:by3ly/core/utils/app_theme/theme_rebuilder.dart';
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
 import 'package:by3ly/features/compare/data/repos/compare_repos_imple.dart';
 import 'package:by3ly/features/compare/presentation/view_model/compare_cubit.dart';
 import 'package:by3ly/features/notifications/data/repos/notifications_repos_imple.dart';
 import 'package:by3ly/features/notifications/presentation/view_model/notifications_cubit.dart';
-import 'package:by3ly/features/productDetails/data/repos/product_details_repo_imple.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'core/shared_cubits/auth_cubit/auth_cubit.dart';
 import 'features/chooseLocation/data/repos/choose_location_repos.dart';
@@ -89,10 +89,7 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(create: (context) => HomeCubit(getIt.get<HomeRepoImpl>())),
         BlocProvider(
-          create: (context) => CompareCubit(
-            getIt.get<CompareReposImpl>(),
-            getIt.get<ProductDetailsRepoImpl>(),
-          ),
+          create: (context) => CompareCubit(getIt.get<CompareReposImpl>()),
         ),
         BlocProvider(
           create: (context) =>
@@ -129,20 +126,22 @@ class MyApp extends StatelessWidget {
                 title: "BY3LY",
                 theme: theme,
                 builder: (context, child) => ThemeSwitchingArea(
-                  child: ResponsiveBreakpoints.builder(
-                    // Blocks touches while the version is re-checked after
-                    // the app returns from the background.
-                    child: ForceUpdateResumeBarrier(child: child!),
-                    breakpoints: [
-                      const Breakpoint(start: 0, end: 450, name: MOBILE),
-                      const Breakpoint(start: 451, end: 800, name: TABLET),
-                      const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-                      const Breakpoint(
-                        start: 1921,
-                        end: double.infinity,
-                        name: '4K',
-                      ),
-                    ],
+                  child: ThemeRebuilder(
+                    child: ResponsiveBreakpoints.builder(
+                      // Blocks touches while the version is re-checked after
+                      // the app returns from the background.
+                      child: ForceUpdateResumeBarrier(child: child!),
+                      breakpoints: [
+                        const Breakpoint(start: 0, end: 450, name: MOBILE),
+                        const Breakpoint(start: 451, end: 800, name: TABLET),
+                        const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+                        const Breakpoint(
+                          start: 1921,
+                          end: double.infinity,
+                          name: '4K',
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

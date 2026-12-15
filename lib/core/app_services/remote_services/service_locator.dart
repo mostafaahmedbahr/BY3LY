@@ -135,7 +135,10 @@ Future<void> setup() async {
     ChangePasswordRepoImpl(getIt.get<ApiService>()),
   );
   getIt.registerSingleton<CompareReposImpl>(
-    CompareReposImpl(getIt.get<ApiService>()),
+    CompareReposImpl(
+      getIt.get<ApiService>(),
+      getIt.get<ProductDetailsRepoImpl>(),
+    ),
   );
   getIt.registerSingleton<PackagesRepoImpl>(
     PackagesRepoImpl(getIt.get<ApiService>()),

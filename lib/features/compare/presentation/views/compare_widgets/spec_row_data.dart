@@ -1,16 +1,15 @@
-/// Row metadata for the side-by-side comparison table.
+/// One row of the comparison table: a label and one value per product,
+/// with `-` standing for a missing value.
 class SpecRowData {
-  final String label;
-  final String first;
-  final String second;
-  final bool highlight;
-  final bool strikethrough;
-
   const SpecRowData({
     required this.label,
-    required this.first,
-    required this.second,
+    required this.values,
     this.highlight = false,
     this.strikethrough = false,
   });
+
+  final String label;
+  final List<String> values;
+  final bool highlight;
+  final bool strikethrough;
 }

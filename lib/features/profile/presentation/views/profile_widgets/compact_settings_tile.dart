@@ -71,7 +71,8 @@ class CompactSettingsTile extends StatelessWidget {
   }
 }
 
-final TextStyle settingsTitleStyle = AppStyles.textStyle14W500Black.copyWith(
+/// A getter, not a cached `final`: the color must follow the current theme.
+TextStyle get settingsTitleStyle => AppStyles.textStyle14W500Black.copyWith(
   fontSize: 13.5,
   fontWeight: FontWeight.w600,
 );

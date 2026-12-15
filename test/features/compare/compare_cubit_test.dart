@@ -1,210 +1,153 @@
+import 'dart:async';
+
 import 'package:by3ly/core/errors/failure.dart';
-import 'package:by3ly/core/general_models/general_model.dart';
 import 'package:by3ly/features/compare/data/models/compare_model.dart';
 import 'package:by3ly/features/compare/data/repos/compare_repos.dart';
 import 'package:by3ly/features/compare/presentation/view_model/compare_cubit.dart';
 import 'package:by3ly/features/compare/presentation/view_model/compare_states.dart';
-import 'package:by3ly/features/productDetails/data/models/add_product_to_compare_model.dart';
-import 'package:by3ly/features/productDetails/data/models/pause_resume_ad_model.dart';
-import 'package:by3ly/features/productDetails/data/models/product_details_model.dart'
-    as details;
-import 'package:by3ly/features/productDetails/data/repos/product_details_repo.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeCompareRepos implements CompareRepos {
-  int calls = 0;
-  bool shouldFail = false;
-
   final List<List<int>> payloads = [];
+  bool shouldFail = false;
+  Completer<void>? gate;
 
   @override
-  Future<Either<Failure, CompareModel>> compareProducts({
+  Future<Either<Failure, List<CompareProduct>>> compareProducts({
     required List<int> productIds,
   }) async {
-    calls++;
     payloads.add(productIds);
+    await gate?.future;
     if (shouldFail) return Left(ServerFailure('offline'));
-    return Right(
-      CompareModel.fromJson({
-        'status': true,
-        'message': 'ok',
-        'data': {
-          'products': [
-            {
-              'id': productIds[0],
-              'name': 'Product A',
-              'price': '1000',
-              'image': 'img_a.jpg',
-            },
-            {
-              'id': productIds[1],
-              'name': 'Product B',
-              'price': '2000',
-              'image': 'img_b.jpg',
-            },
-          ],
-        },
-      }),
-    );
+    return Right([
+      for (final id in productIds) CompareProduct(id: id, name: 'P$id'),
+    ]);
   }
-}
-
-class FakeProductDetailsRepo implements ProductDetailsRepo {
-  int calls = 0;
-
-  @override
-  Future<Either<Failure, details.ProductDetailsModel>> getProductDetailsData({
-    required int productId,
-    required String type,
-  }) async {
-    calls++;
-    return Right(
-      details.ProductDetailsModel.fromJson({
-        'status': true,
-        'message': 'ok',
-        'data': {
-          'product': {
-            'id': productId,
-            'name': 'Fallback Product $productId',
-            'desc': 'Description of product $productId',
-            'price': productId == 11 ? '1000' : '2000',
-            'image': 'fallback_$productId.jpg',
-            'rate': 4,
-            'reviews_count': 12,
-            'type': 'home',
-            'model': 'X$productId',
-            'marka': 'BrandX',
-            'location': 'Cairo',
-          },
-        },
-      }),
-    );
-  }
-
-  @override
-  Future<Either<Failure, AddProductToCompareModel>> addProductToCompare({
-    required int productId,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<Either<Failure, GeneralModel>> rateProduct({
-    required int productId,
-    required int rate,
-    required String commenet,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<Either<Failure, PauseAdResumeAdModel>> pauseAd({required int adId}) =>
-      throw UnimplementedError();
-
-  @override
-  Future<Either<Failure, PauseAdResumeAdModel>> resumeAd({required int adId}) =>
-      throw UnimplementedError();
 }
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+  late FakeCompareRepos repo;
+  late CompareCubit cubit;
 
-  group('Basket management', () {
-    late CompareCubit cubit;
-    setUp(() => cubit = CompareCubit(FakeCompareRepos()));
+  setUp(() {
+    repo = FakeCompareRepos();
+    cubit = CompareCubit(repo);
+  });
 
-    test('toggleBasket adds/removes a product', () {
+  tearDown(() => cubit.close());
+
+  group('basket', () {
+    test('toggleBasket adds then removes, reporting membership', () {
       expect(cubit.toggleBasket(10), isTrue);
-      expect(cubit.basketIds, [10]);
-
       expect(cubit.toggleBasket(20), isTrue);
       expect(cubit.basketIds, [10, 20]);
+      expect(cubit.isBasketFull, isTrue);
 
       expect(cubit.toggleBasket(10), isFalse);
       expect(cubit.basketIds, [20]);
+      expect(cubit.isInBasket(10), isFalse);
     });
 
-    test('max 2 products; third evicts the oldest', () {
-      cubit.toggleBasket(10);
-      cubit.toggleBasket(20);
-      cubit.toggleBasket(30); // triggers eviction
+    test('a third pick drops the oldest one', () {
+      cubit
+        ..toggleBasket(10)
+        ..toggleBasket(20)
+        ..toggleBasket(30);
       expect(cubit.basketIds, [20, 30]);
     });
 
-    test('toggleBasket returns true when added, false when removed', () {
-      expect(cubit.toggleBasket(5), isTrue);
-      expect(cubit.isInBasket(5), isTrue);
-      expect(cubit.toggleBasket(5), isFalse);
-      expect(cubit.isInBasket(5), isFalse);
+    test('every change emits CompareBasketChanged with the ids', () {
+      cubit.toggleBasket(10);
+      final state = cubit.state as CompareBasketChanged;
+      expect(state.productIds, [10]);
     });
 
-    test('removeFromBasket removes only one product', () {
+    test('basketIds cannot be changed from outside', () {
       cubit.toggleBasket(10);
-      cubit.toggleBasket(20);
-      cubit.removeFromBasket(10);
-      expect(cubit.basketIds, [20]);
+      expect(() => cubit.basketIds.add(20), throwsUnsupportedError);
     });
 
-    test('clearBasket empties basket and clears model', () {
-      cubit.toggleBasket(10);
-      cubit.toggleBasket(20);
-      cubit.clearBasket();
-      expect(cubit.basketIds, isEmpty);
-      expect(cubit.compareModel, isNull);
+    test('removing an id not in the basket emits nothing', () {
+      cubit.removeFromBasket(99);
+      expect(cubit.state, isA<CompareInitial>());
     });
   });
 
   group('fetchComparison', () {
-    test('does nothing when basket < 2', () async {
-      final repo = FakeCompareRepos();
-      final cubit = CompareCubit(repo);
+    test('does nothing until the basket is full', () async {
+      cubit.toggleBasket(1);
       await cubit.fetchComparison();
-      expect(repo.calls, 0);
-      expect(cubit.state, isA<CompareInitState>());
+      expect(repo.payloads, isEmpty);
+      expect(cubit.state, isA<CompareBasketChanged>());
     });
 
-    test('success emits CompareProductsSuccess with payload', () async {
-      final repo = FakeCompareRepos();
-      final cubit = CompareCubit(repo, FakeProductDetailsRepo());
-      cubit.toggleBasket(1);
-      cubit.toggleBasket(2);
+    test('loads the basket products', () async {
+      cubit
+        ..toggleBasket(1)
+        ..toggleBasket(2);
 
+      final states = <CompareStates>[];
+      final sub = cubit.stream.listen(states.add);
       await cubit.fetchComparison();
+      await Future<void>.delayed(Duration.zero); // Let the stream deliver.
+      await sub.cancel();
 
-      expect(repo.calls, 1);
       expect(repo.payloads, [
         [1, 2],
       ]);
-      expect(cubit.state, isA<CompareProductsSuccess>());
-      final success = cubit.state as CompareProductsSuccess;
-      expect(success.compareModel.data!.products!.length, 2);
-      expect(success.compareModel.data!.products![0].id, 1);
+      expect(states.first, isA<CompareLoading>());
+      expect(states.last, isA<CompareLoaded>());
+      expect(cubit.products.map((p) => p.id), [1, 2]);
     });
 
-    test('server failure falls back to details fallback', () async {
-      final compareRepo = FakeCompareRepos()..shouldFail = true;
-      final detailsRepo = FakeProductDetailsRepo();
-      final cubit = CompareCubit(compareRepo, detailsRepo);
-      cubit.toggleBasket(11);
-      cubit.toggleBasket(12);
-
+    test('failure emits CompareLoadFailed with the message', () async {
+      repo.shouldFail = true;
+      cubit
+        ..toggleBasket(1)
+        ..toggleBasket(2);
       await cubit.fetchComparison();
 
-      expect(compareRepo.calls, 1);
-      expect(detailsRepo.calls, 2);
-      expect(cubit.state, isA<CompareProductsSuccess>());
-      final model = cubit.compareModel!;
-      expect(model.data!.products!.length, 2);
-      expect(model.data!.products![0].name, 'Fallback Product 11');
+      expect((cubit.state as CompareLoadFailed).message, 'offline');
+      expect(cubit.products, isEmpty);
     });
 
-    test('no details repo emits CompareProductsError', () async {
-      final compareRepo = FakeCompareRepos()..shouldFail = true;
-      final cubit = CompareCubit(compareRepo); // no details repo provided
-      cubit.toggleBasket(11);
-      cubit.toggleBasket(12);
-
+    test('removing a product keeps the other one loaded', () async {
+      cubit
+        ..toggleBasket(1)
+        ..toggleBasket(2);
       await cubit.fetchComparison();
+      cubit.removeFromBasket(1);
 
-      expect(cubit.state, isA<CompareProductsError>());
-      expect(cubit.compareModel, isNull);
+      expect(cubit.products.map((p) => p.id), [2]);
     });
+
+    test('clearBasket drops the loaded products', () async {
+      cubit
+        ..toggleBasket(1)
+        ..toggleBasket(2);
+      await cubit.fetchComparison();
+      cubit.clearBasket();
+
+      expect(cubit.basketIds, isEmpty);
+      expect(cubit.products, isEmpty);
+    });
+
+    test(
+      'a load still running when the basket is cleared is ignored',
+      () async {
+        repo.gate = Completer<void>();
+        cubit
+          ..toggleBasket(1)
+          ..toggleBasket(2);
+        final pending = cubit.fetchComparison();
+        cubit.clearBasket();
+        repo.gate!.complete();
+        await pending;
+
+        expect(cubit.state, isA<CompareBasketChanged>());
+        expect(cubit.products, isEmpty);
+      },
+    );
   });
 }

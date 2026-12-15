@@ -1,38 +1,25 @@
 import '../../data/models/compare_model.dart';
 
-abstract class CompareStates {}
+// States are not `const` on purpose: a const instance is identical to the
+// previous one, and Cubit.emit drops a state equal to the current state.
+sealed class CompareStates {}
 
-class CompareInitState extends CompareStates {
-  @override
-  String toString() => 'CompareInitState';
-}
+final class CompareInitial extends CompareStates {}
 
-/// Basket of product ids picked for comparison (max 2).
-class CompareBasketChanged extends CompareStates {
-  final List<int> productIds;
+/// Products were added to or removed from the compare basket.
+final class CompareBasketChanged extends CompareStates {
   CompareBasketChanged(this.productIds);
-
-  @override
-  String toString() => 'CompareBasketChanged(productIds: $productIds)';
+  final List<int> productIds;
 }
 
-class CompareProductsLoading extends CompareStates {
-  @override
-  String toString() => 'CompareProductsLoading';
+final class CompareLoading extends CompareStates {}
+
+final class CompareLoaded extends CompareStates {
+  CompareLoaded(this.products);
+  final List<CompareProduct> products;
 }
 
-class CompareProductsSuccess extends CompareStates {
-  final CompareModel compareModel;
-  CompareProductsSuccess(this.compareModel);
-
-  @override
-  String toString() => 'CompareProductsSuccess(status: ${compareModel.status})';
-}
-
-class CompareProductsError extends CompareStates {
+final class CompareLoadFailed extends CompareStates {
+  CompareLoadFailed(this.message);
   final String message;
-  CompareProductsError(this.message);
-
-  @override
-  String toString() => 'CompareProductsError(message: $message)';
 }

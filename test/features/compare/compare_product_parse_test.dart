@@ -2,122 +2,109 @@ import 'package:by3ly/features/compare/data/models/compare_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('CompareModel parsing (tockets from the real API)', () {
-    test('data list of product maps is parsed', () {
+  group('CompareModel parsing (shapes from the real API)', () {
+    test('a bare data list of products is parsed and normalised', () {
       final model = CompareModel.fromJson({
         'status': true,
         'message': 'ok',
         'data': [
           {
-            'id': 11,
+            'id': '11',
             'name': 'Rocky Top',
-            'desc': 'Description here',
+            'description': 'Description here',
             'price': '1500',
             'final_price': '1200',
-            'old_price': '1500',
+            'old_price': 1500.0,
             'currency': 'EGP',
             'image': 'main.jpg',
-            'rate': '5',
+            'rate': 5,
             'reviews_count': 4,
             'views': 42,
-            'type': 'home',
-            'model': 'X1',
-            'marka': 'BrandA',
-            'location': 'Nasr City',
-            'city_id': '1',
-            'category_id': 9,
-            'sub_category_id': 99,
+            'countCommenets': '3',
             'listing_type': 'sale',
             'listing_type_label': 'بيع',
+            'furnishing_label': '  ',
+            'furnishing': 'furnished',
+            'location': 'Nasr City',
             'is_urgent': 1,
             'is_negotiable': false,
+            'isFavourite': 'true',
             'status': 3,
-            'images': [
-              {'id': 51, 'image': 'a.jpg'},
-              {'id': 52, 'image': 'b.jpg'},
-              'c.jpg',
-            ],
+            'created_at': '2026-01-01',
           },
           {
             'id': 22,
             'name': 'Rocky Top #2',
             'desc': 'desc2',
-            'price': '3000',
-            'image': 'img2.jpg',
-            'rate': '4',
-            'seller': {
-              'id': 77,
-              'name': 'Seller X',
-              'image': 'seller.jpg',
-              'phone': '01000000000',
-              'rating': 5,
-              'reviews_count': 10,
-            },
+            'price': '   ',
+            'seller': {'id': 77, 'name': 'Seller X', 'rating': '5'},
           },
         ],
       });
-      expect(model.status, isTrue);
-      expect(model.data?.products?.length, 2);
-      final p = model.data!.products![0];
+
+      expect(model.isSuccess, isTrue);
+      expect(model.products, hasLength(2));
+
+      final p = model.products[0];
       expect(p.id, 11);
+      expect(p.description, 'Description here');
       expect(p.price, '1500');
       expect(p.finalPrice, 1200);
-      expect(p.currency, 'EGP');
-      expect(p.imageUrls, ['a.jpg', 'b.jpg', 'c.jpg']);
-      expect(p.views, 42);
+      expect(p.oldPrice, '1500');
+      expect(p.rate, '5');
+      expect(p.commentsCount, 3);
+      expect(p.type, 'بيع');
+      expect(p.furnishing, 'furnished');
       expect(p.isUrgent, isTrue);
       expect(p.isNegotiable, isFalse);
+      expect(p.isFavourite, isTrue);
       expect(p.status, 3);
-      expect(p.listingType, 'sale');
-      expect(p.listingTypeLabel, 'بيع');
-      expect(p.categoryId, 9);
+      expect(p.date, '2026-01-01');
 
-      final p2 = model.data!.products![1];
+      final p2 = model.products[1];
+      expect(p2.description, 'desc2');
+      expect(p2.price, isNull);
+      expect(p2.isFavourite, isFalse);
       expect(p2.seller?.name, 'Seller X');
       expect(p2.seller?.rating, 5);
     });
 
-    test('data map with products key (Laravel envelope) parses', () {
+    test('data map with a products key parses', () {
       final model = CompareModel.fromJson({
         'status': 1,
-        'message': 'ok',
         'data': {
           'products': [
-            {'id': 1, 'name': 'P1', 'price': '1000'},
-            {'id': 2, 'name': 'P2', 'price': '2000'},
+            {'id': 1, 'name': 'P1'},
+            {'id': 2, 'name': 'P2'},
           ],
         },
       });
-      expect(model.status, isTrue);
-      expect(model.data?.products?.length, 2);
+      expect(model.isSuccess, isTrue);
+      expect(model.products.map((p) => p.id), [1, 2]);
     });
 
-    test('images as plain strings parses', () {
+    test('nested data.data.products parses', () {
       final model = CompareModel.fromJson({
         'status': true,
         'data': {
-          'products': [
-            {
-              'id': 1,
-              'name': 'X',
-              'price': '1000',
-              'image': 'main.jpg',
-              'images': ['a.jpg', 'b.jpg'],
-            },
-          ],
+          'data': {
+            'products': [
+              {'id': 5},
+            ],
+          },
         },
       });
-      expect(model.data?.products?.single.imageUrls, ['a.jpg', 'b.jpg']);
+      expect(model.products.single.id, 5);
     });
 
-    test('status 0 is parsed as false', () {
+    test('status 0 is not a success', () {
       final model = CompareModel.fromJson({'status': 0, 'data': null});
-      expect(model.status, isFalse);
+      expect(model.isSuccess, isFalse);
+      expect(model.products, isEmpty);
     });
 
-    test('empty payload produces null data', () {
-      final model = CompareModel.fromJson({'status': true});
-      expect(model.data, isNull);
+    test('missing data gives no products', () {
+      expect(CompareModel.fromJson({'status': true}).products, isEmpty);
     });
   });
 }

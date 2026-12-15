@@ -71,13 +71,19 @@ class ProductBadge extends StatelessWidget {
         children: [
           Icon(icon, size: iconSize, color: foreground),
           const SizedBox(width: 3),
-          Text(
-            label,
-            style: TextStyle(
-              color: foreground,
-              fontSize: fontSize,
-              height: 1.1,
-              fontWeight: FontWeight.w700,
+          // Flexible: in a narrow slot (e.g. the compare cards) the label
+          // ends in an ellipsis instead of overflowing the pill.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: foreground,
+                fontSize: fontSize,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

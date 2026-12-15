@@ -12,7 +12,10 @@ class ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      // Light grey page so the white section cards stand out.
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.grey2Color,
       appBar: const ProfileAppBar(),
       body: GuestGuard.isGuest
           ? const GuestPlaceholder()

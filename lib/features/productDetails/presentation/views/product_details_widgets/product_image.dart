@@ -128,13 +128,20 @@ class ProductImage extends StatelessWidget {
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
+                          // Theme surface, not plain white: the label uses
+                          // AppColors.text, which is white in dark mode.
                           color: inBasket
                               ? AppColors.mainColor
-                              : Colors.white.withValues(alpha: 0.92),
+                              : AppColors.surface.withValues(alpha: 0.92),
                           borderRadius: BorderRadius.circular(24),
                           border: inBasket
                               ? null
-                              : Border.all(color: Colors.white, width: 1.2),
+                              : Border.all(
+                                  color: AppColors.isDark
+                                      ? AppColors.border
+                                      : Colors.white,
+                                  width: 1.2,
+                                ),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.15),

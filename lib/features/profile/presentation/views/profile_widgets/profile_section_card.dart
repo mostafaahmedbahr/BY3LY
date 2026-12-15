@@ -10,12 +10,19 @@ class ProfileSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Light theme: white card with a grey hairline on the grey page (the
+    // theme's grey cardColor vanished against it). Dark keeps the theme card.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: isDark ? Theme.of(context).cardColor : AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.mainColor.withValues(alpha: 0.08)),
+        border: Border.all(
+          color: isDark
+              ? AppColors.mainColor.withValues(alpha: 0.08)
+              : AppColors.lightDividerColor,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
