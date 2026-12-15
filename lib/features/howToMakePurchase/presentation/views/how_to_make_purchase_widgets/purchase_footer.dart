@@ -37,23 +37,7 @@ class PurchaseFooter extends StatelessWidget {
           width: double.infinity,
           height: 48,
           child: OutlinedButton.icon(
-            onPressed: () async {
-              // The support thread is account-scoped; visitors are asked
-              // to log in first.
-              if (!await GuestGuard.requireLogin(context)) return;
-              if (!context.mounted) return;
-              Navigator.push(
-                context,
-                PageTransition(
-                  type: PageTransitionType.fade,
-                  child: const HelpSupportChatView(),
-                ),
-              ).then((_) {
-                if (context.mounted) {
-                  SupportUnreadCubit.get(context).refresh();
-                }
-              });
-            },
+            onPressed: () => _openSupportChat(context),
             icon: const Icon(Icons.headset_mic_rounded, size: 19),
             label: Text(context.tr(LocaleKeys.contactSupport)),
             style: OutlinedButton.styleFrom(
@@ -73,5 +57,20 @@ class PurchaseFooter extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// The support thread is account-scoped, so visitors are asked to log in
+  /// first; the unread badge is refreshed on return.
+  Future<void> _openSupportChat(BuildContext context) async {
+    if (!await GuestGuard.requireLogin(context)) return;
+    if (!context.mounted) return;
+    await Navigator.push(
+      context,
+      PageTransition(
+        type: PageTransitionType.fade,
+        child: const HelpSupportChatView(),
+      ),
+    );
+    if (context.mounted) SupportUnreadCubit.get(context).refresh();
   }
 }

@@ -1,40 +1,38 @@
 ﻿import 'package:by3ly/core/extensions/log.dart';
-import 'package:by3ly/features/howToMakePurchase/data/models/how_to_make_purchase_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repos.dart';
-import 'package:by3ly/features/howToMakePurchase/presentation/view_model/how_to_make_purchase_states.dart';
+import '../../data/models/how_to_make_purchase_model.dart';
+import '../../data/repos/how_to_make_purchase_repo.dart';
+import 'how_to_make_purchase_states.dart';
 
 class HowToMakePurchaseCubit extends Cubit<HowToMakePurchaseStates> {
-  HowToMakePurchaseCubit(this.howToMakePurchaseRepos)
-    : super(HowToMakePurchaseInitState());
+  HowToMakePurchaseCubit(this._repo) : super(HowToMakePurchaseInitial());
 
   static HowToMakePurchaseCubit get(BuildContext context) =>
       BlocProvider.of<HowToMakePurchaseCubit>(context);
 
-  final HowToMakePurchaseRepos howToMakePurchaseRepos;
-  HowToMakePurchaseModel? howToMakePurchaseModel;
+  final HowToMakePurchaseRepo _repo;
 
-  Future<void> getHowToMakePurchaseData() async {
-    emit(GetHowToMakePurchaseDataLoadingState());
-    final result = await howToMakePurchaseRepos.getHowToMakePurchaseData();
-    return result.fold(
+  /// Last successfully loaded instructions; kept while reloading so a retry
+  /// never blanks the page.
+  PurchaseInstructions? instructions;
+
+  Future<void> getInstructions() async {
+    emit(HowToMakePurchaseLoading());
+    final result = await _repo.getInstructions();
+    result.fold(
       (failure) {
         logWarning('HowToMakePurchaseCubit failed: ${failure.errMessage}');
-        emit(GetHowToMakePurchaseDataErrorState(failure.errMessage));
+        emit(HowToMakePurchaseError(failure.errMessage));
       },
-      (data) {
-        if (data.status == true) {
-          howToMakePurchaseModel = data;
-          emit(GetHowToMakePurchaseDataSuccessState(data));
-        } else {
-          emit(
-            GetHowToMakePurchaseDataErrorState(
-              data.message ?? 'Something went wrong',
-            ),
-          );
+      (model) {
+        if (model.status != true) {
+          emit(HowToMakePurchaseError(model.message ?? 'Something went wrong'));
+          return;
         }
+        instructions = model.data;
+        emit(HowToMakePurchaseSuccess());
       },
     );
   }

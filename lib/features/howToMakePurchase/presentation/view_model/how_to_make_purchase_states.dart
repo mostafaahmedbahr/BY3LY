@@ -1,27 +1,16 @@
-import 'package:by3ly/features/howToMakePurchase/data/models/how_to_make_purchase_model.dart';
-
 abstract class HowToMakePurchaseStates {}
 
-class HowToMakePurchaseInitState extends HowToMakePurchaseStates {}
+class HowToMakePurchaseInitial extends HowToMakePurchaseStates {}
 
-class GetHowToMakePurchaseDataLoadingState extends HowToMakePurchaseStates {
-  @override
-  String toString() => 'GetHowToMakePurchaseDataLoadingState';
-}
+class HowToMakePurchaseLoading extends HowToMakePurchaseStates {}
 
-class GetHowToMakePurchaseDataSuccessState extends HowToMakePurchaseStates {
-  final HowToMakePurchaseModel howToMakePurchaseModel;
-  GetHowToMakePurchaseDataSuccessState(this.howToMakePurchaseModel);
+class HowToMakePurchaseSuccess extends HowToMakePurchaseStates {}
 
-  @override
-  String toString() =>
-      'GetHowToMakePurchaseDataSuccessState(title: ${howToMakePurchaseModel.data?.title})';
-}
+class HowToMakePurchaseError extends HowToMakePurchaseStates {
+  HowToMakePurchaseError(this.error);
 
-class GetHowToMakePurchaseDataErrorState extends HowToMakePurchaseStates {
   final String error;
-  GetHowToMakePurchaseDataErrorState(this.error);
 
   @override
-  String toString() => 'GetHowToMakePurchaseDataErrorState(error: $error)';
+  String toString() => 'HowToMakePurchaseError(error: $error)';
 }

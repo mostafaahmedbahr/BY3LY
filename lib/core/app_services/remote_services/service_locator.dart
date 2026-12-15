@@ -21,7 +21,7 @@ import 'package:by3ly/features/fav/data/repos/fav_repos_imple.dart';
 import 'package:by3ly/features/helpSupportChat/data/repos/support_chat_repository_impl.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/view_model/support_unread_cubit.dart';
 import 'package:by3ly/features/home/data/repos/home_repo_impl.dart';
-import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repos_imple.dart';
+import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repo_impl.dart';
 import 'package:by3ly/features/legalContent/data/repos/legal_content_repos_imple.dart';
 import 'package:by3ly/features/login/data/repos/login_repos_imple.dart';
 import 'package:by3ly/features/notifications/data/repos/notifications_repos_imple.dart';

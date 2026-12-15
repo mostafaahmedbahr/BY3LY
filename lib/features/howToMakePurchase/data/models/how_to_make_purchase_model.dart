@@ -1,64 +1,53 @@
-String? _asString(dynamic v) => v?.toString();
+// The purchase-instructions endpoint is loosely typed on the server: `status`
+// can arrive as a bool, 0/1 or a string, and `data` is not always a map. The
+// readers below keep a malformed payload from crashing the screen.
 
-int? _asInt(dynamic v) {
-  if (v == null) return null;
-  if (v is int) return v;
-  if (v is double) return v.toInt();
-  if (v is String) return int.tryParse(v);
-  if (v is bool) return v ? 1 : 0;
-  return null;
-}
+String? _string(dynamic v) => v?.toString();
 
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
+int? _int(dynamic v) => switch (v) {
+  int() => v,
+  double() => v.toInt(),
+  String() => int.tryParse(v.trim()),
+  bool() => v ? 1 : 0,
+  _ => null,
+};
+
+bool? _bool(dynamic v) {
   if (v is bool) return v;
-  if (v is int) return v != 0;
+  if (v is num) return v != 0;
   if (v is String) {
-    final lower = v.toLowerCase();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
+    return switch (v.trim().toLowerCase()) {
+      'true' || '1' => true,
+      'false' || '0' => false,
+      _ => null,
+    };
   }
   return null;
 }
 
+/// Response envelope of the purchase-instructions endpoint.
 class HowToMakePurchaseModel {
-  bool? status;
-  String? message;
-  Data? data;
+  const HowToMakePurchaseModel({this.status, this.message, this.data});
 
-  HowToMakePurchaseModel({this.status, this.message, this.data});
-
-  HowToMakePurchaseModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]);
-    message = _asString(json["message"]);
-    final raw = json["data"];
-    if (raw is Map) {
-      data = Data.fromJson(Map<String, dynamic>.from(raw));
-    } else {
-      data = null;
-    }
+  factory HowToMakePurchaseModel.fromJson(Map<String, dynamic> json) {
+    final raw = json['data'];
+    return HowToMakePurchaseModel(
+      status: _bool(json['status']),
+      message: _string(json['message']),
+      data: raw is Map
+          ? PurchaseInstructions.fromJson(Map<String, dynamic>.from(raw))
+          : null,
+    );
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["status"] = status;
-    jsonData["message"] = message;
-    if (data != null) {
-      jsonData["data"] = data?.toJson();
-    }
-    return jsonData;
-  }
+  final bool? status;
+  final String? message;
+  final PurchaseInstructions? data;
 }
 
-class Data {
-  int? id;
-  String? title;
-  String? html;
-  String? language;
-  String? direction;
-  String? updatedAt;
-
-  Data({
+/// The server-rendered purchase instructions page.
+class PurchaseInstructions {
+  const PurchaseInstructions({
     this.id,
     this.title,
     this.html,
@@ -67,23 +56,23 @@ class Data {
     this.updatedAt,
   });
 
-  Data.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    title = _asString(json["title"]);
-    html = _asString(json["html"]);
-    language = _asString(json["language"]);
-    direction = _asString(json["direction"]);
-    updatedAt = _asString(json["updated_at"]);
-  }
+  factory PurchaseInstructions.fromJson(Map<String, dynamic> json) =>
+      PurchaseInstructions(
+        id: _int(json['id']),
+        title: _string(json['title']),
+        html: _string(json['html']),
+        language: _string(json['language']),
+        direction: _string(json['direction']),
+        updatedAt: _string(json['updated_at']),
+      );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["title"] = title;
-    jsonData["html"] = html;
-    jsonData["language"] = language;
-    jsonData["direction"] = direction;
-    jsonData["updated_at"] = updatedAt;
-    return jsonData;
-  }
+  final int? id;
+  final String? title;
+  final String? html;
+  final String? language;
+  final String? direction;
+  final String? updatedAt;
+
+  /// The page is Arabic-first, so anything but an explicit `ltr` is RTL.
+  bool get isRtl => (direction ?? 'rtl') != 'ltr';
 }

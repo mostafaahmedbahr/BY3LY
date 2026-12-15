@@ -1,9 +1,10 @@
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/features/howToMakePurchase/data/models/how_to_make_purchase_model.dart';
-import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repos_imple.dart';
+import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repo_impl.dart';
 import 'package:by3ly/features/howToMakePurchase/presentation/view_model/how_to_make_purchase_cubit.dart';
 import 'package:by3ly/features/howToMakePurchase/presentation/view_model/how_to_make_purchase_states.dart';
+import 'package:by3ly/features/howToMakePurchase/presentation/view_model/instruction_blocks_parser.dart';
 import 'package:by3ly/features/howToMakePurchase/presentation/views/how_to_make_purchase_view.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:dartz/dartz.dart';
@@ -13,12 +14,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class FakeArticleHowToMakePurchaseRepo extends HowToMakePurchaseRepoImpl {
-  FakeArticleHowToMakePurchaseRepo() : super(null);
-
+class FakeArticleHowToMakePurchaseRepo implements HowToMakePurchaseRepoImpl {
   @override
-  Future<Either<Failure, HowToMakePurchaseModel>>
-  getHowToMakePurchaseData() async {
+  Future<Either<Failure, HowToMakePurchaseModel>> getInstructions() async {
     return Right(
       HowToMakePurchaseModel.fromJson({
         'status': true,
@@ -56,9 +54,8 @@ class FakeArticleHowToMakePurchaseRepo extends HowToMakePurchaseRepoImpl {
   }
 }
 
-class FakeHowToMakePurchaseRepo extends HowToMakePurchaseRepoImpl {
-  FakeHowToMakePurchaseRepo({this.succeed = true, this.message = 'ok'})
-    : super(null);
+class FakeHowToMakePurchaseRepo implements HowToMakePurchaseRepoImpl {
+  FakeHowToMakePurchaseRepo({this.succeed = true, this.message = 'ok'});
 
   final bool succeed;
   final String message;
@@ -66,8 +63,7 @@ class FakeHowToMakePurchaseRepo extends HowToMakePurchaseRepoImpl {
   int calls = 0;
 
   @override
-  Future<Either<Failure, HowToMakePurchaseModel>>
-  getHowToMakePurchaseData() async {
+  Future<Either<Failure, HowToMakePurchaseModel>> getInstructions() async {
     calls++;
     if (!succeed) return Left(ServerFailure('offline'));
     return Right(
@@ -156,24 +152,68 @@ void main() {
     });
   });
 
+  group('InstructionBlocksParser', () {
+    test('splits an article into hero, numbered steps, note and checklist', () {
+      final blocks = InstructionBlocksParser.parse('''
+<article>
+  <header><h1>Title</h1><p>Intro</p></header>
+  <section><h2>١. First</h2><p>a</p></section>
+  <section><h2>2) Second</h2><p>b</p></section>
+  <aside><h2>Note</h2></aside>
+  <section style="background: #F0FDF4"><h2>Check</h2></section>
+</article>''', 'Fallback');
+
+      expect(blocks.map((b) => b.type), [
+        InstructionBlockType.hero,
+        InstructionBlockType.step,
+        InstructionBlockType.step,
+        InstructionBlockType.note,
+        InstructionBlockType.checklist,
+      ]);
+      expect(blocks.map((b) => b.title), [
+        'Title',
+        'First',
+        'Second',
+        'Note',
+        'Check',
+      ]);
+      expect(blocks[2].number, 2);
+      expect(blocks[1].bodyHtml, isNot(contains('<h2>')));
+    });
+
+    test('plain HTML falls back to one hero with the page title', () {
+      final blocks = InstructionBlocksParser.parse('<p>x</p>', ' Page ');
+      expect(blocks, hasLength(1));
+      expect(blocks.single.type, InstructionBlockType.hero);
+      expect(blocks.single.title, 'Page');
+      expect(blocks.single.bodyHtml, '<p>x</p>');
+    });
+
+    test('adds a hero from the page title when the article has none', () {
+      final blocks = InstructionBlocksParser.parse(
+        '<article><section><h2>Step</h2></section></article>',
+        'Page',
+      );
+      expect(blocks.first.type, InstructionBlockType.hero);
+      expect(blocks.first.title, 'Page');
+    });
+  });
+
   group('HowToMakePurchaseCubit', () {
     test('success emits Success with the payload', () async {
       final cubit = HowToMakePurchaseCubit(FakeHowToMakePurchaseRepo());
-      await cubit.getHowToMakePurchaseData();
-      expect(cubit.state, isA<GetHowToMakePurchaseDataSuccessState>());
-      expect(cubit.howToMakePurchaseModel?.data?.title, 'تعليمات الشراء');
+      await cubit.getInstructions();
+      expect(cubit.state, isA<HowToMakePurchaseSuccess>());
+      expect(cubit.instructions?.title, 'تعليمات الشراء');
     });
 
     test('failure emits Error with the failure message', () async {
       final cubit = HowToMakePurchaseCubit(
         FakeHowToMakePurchaseRepo(succeed: false),
       );
-      await cubit.getHowToMakePurchaseData();
-      expect(cubit.state, isA<GetHowToMakePurchaseDataErrorState>());
-      expect(
-        (cubit.state as GetHowToMakePurchaseDataErrorState).error,
-        'offline',
-      );
+      await cubit.getInstructions();
+      expect(cubit.state, isA<HowToMakePurchaseError>());
+      expect((cubit.state as HowToMakePurchaseError).error, 'offline');
     });
   });
 

@@ -1,8 +1,11 @@
+import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/lang/locale_keys.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../data/repos/how_to_make_purchase_repo_impl.dart';
+import '../view_model/how_to_make_purchase_cubit.dart';
+import 'how_to_make_purchase_widgets/how_to_make_purchase_app_bar.dart';
 import 'how_to_make_purchase_widgets/how_to_make_purchase_view_body.dart';
 
 class HowToMakePurchaseView extends StatelessWidget {
@@ -10,60 +13,15 @@ class HowToMakePurchaseView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                AppColors.darkMainColor,
-                AppColors.mainColor,
-                AppColors.secondColor,
-              ],
-              stops: [0.0, 0.55, 1.0],
-            ),
-          ),
-        ),
-        title: Row(
-          children: [
-            Container(
-              height: 34,
-              width: 34,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-              ),
-              child: const Icon(
-                Icons.shopping_bag_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                context.tr(LocaleKeys.howToPurchase),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ],
-        ),
+    return BlocProvider(
+      create: (_) =>
+          HowToMakePurchaseCubit(getIt.get<HowToMakePurchaseRepoImpl>())
+            ..getInstructions(),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: const HowToMakePurchaseAppBar(),
+        body: const HowToMakePurchaseViewBody(),
       ),
-      body: const HowToMakePurchaseViewBody(),
     );
   }
 }
