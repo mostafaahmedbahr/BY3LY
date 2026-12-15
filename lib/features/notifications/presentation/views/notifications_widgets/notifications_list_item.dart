@@ -1,33 +1,29 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/notifications/data/models/notifications_model.dart';
-import 'package:by3ly/features/notifications/presentation/view_model/notifications_cubit.dart';
 import 'package:flutter/material.dart';
 
-/// Premium notification row: bell chip (green filled when unread),
-/// title in bold dark, body 2-line preview, friendly date/time.
+import '../../../data/models/notifications_model.dart';
+import '../../view_model/notifications_cubit.dart';
+
+/// Notification row: bell chip (filled when unread), bold title, two-line
+/// body preview and a short date/time. Tapping an unread row marks it read.
 class NotificationsListItem extends StatelessWidget {
   const NotificationsListItem({super.key, required this.notification});
 
-  final Notifications notification;
+  final AppNotification notification;
 
-  /// Tolerant best-effort date/time formatting. Falls back to the raw
-  /// string when the server's format can't be parsed.
-  String _formatDate(String? raw) {
-    if (raw == null || raw.trim().isEmpty) return '';
-    final trimmed = raw.trim();
-    final parsed = DateTime.tryParse(trimmed);
+  /// `dd/MM · HH:mm` in local time; the raw string when it can't be parsed.
+  static String _formatDate(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    final parsed = DateTime.tryParse(trimmed)?.toLocal();
     if (parsed == null) return trimmed;
-    final local = parsed.toLocal();
-    final h = local.hour.toString().padLeft(2, '0');
-    final m = local.minute.toString().padLeft(2, '0');
-    final d = local.day.toString().padLeft(2, '0');
-    final mo = local.month.toString().padLeft(2, '0');
-    return '$d/$mo · $h:$m';
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(parsed.day)}/${two(parsed.month)} · '
+        '${two(parsed.hour)}:${two(parsed.minute)}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final unread = notification.isRead != true;
+    final unread = !notification.isRead;
     return InkWell(
       onTap: () {
         if (unread) {

@@ -8,7 +8,6 @@ import 'package:by3ly/features/fav/presentation/view_model/fav_states.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/view_model/support_unread_cubit.dart';
 import 'package:by3ly/features/home/presentation/views/home_widgets/free_ads_welcome_dialog.dart';
 import 'package:by3ly/features/notifications/presentation/view_model/notifications_cubit.dart';
-import 'package:by3ly/features/notifications/presentation/view_model/notifications_states.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_states.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -66,11 +65,7 @@ class LayoutViewState extends State<LayoutView> {
       fav.getFavData();
     }
 
-    final notifications = context.read<NotificationsCubit>();
-    if (notifications.notificationsModel == null &&
-        notifications.state is NotificationsInitState) {
-      notifications.getNotificationsData();
-    }
+    context.read<NotificationsCubit>().loadIfNeeded();
 
     ChatUnreadCubit.get(context).refresh();
     SupportUnreadCubit.get(context).refresh();

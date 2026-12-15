@@ -4,7 +4,7 @@ import 'package:by3ly/core/utils/app_theme/theme_rebuilder.dart';
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
 import 'package:by3ly/features/compare/data/repos/compare_repos_imple.dart';
 import 'package:by3ly/features/compare/presentation/view_model/compare_cubit.dart';
-import 'package:by3ly/features/notifications/data/repos/notifications_repos_imple.dart';
+import 'package:by3ly/features/notifications/data/repos/notifications_repo_impl.dart';
 import 'package:by3ly/features/notifications/presentation/view_model/notifications_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'core/shared_cubits/auth_cubit/auth_cubit.dart';
@@ -83,7 +83,7 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) =>
-              NotificationsCubit(getIt.get<NotificationsDataRepoImpl>()),
+              NotificationsCubit(getIt.get<NotificationsRepoImpl>()),
         ),
         // Shared singletons: badges are refreshed from LayoutView once the
         // first frame is on screen, and after chat actions/lifecycle resumes.

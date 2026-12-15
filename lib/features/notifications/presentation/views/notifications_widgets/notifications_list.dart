@@ -2,58 +2,30 @@ import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
 import 'package:by3ly/core/shared_widgets/no_data_widget.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/notifications/data/models/notifications_model.dart';
-import 'package:by3ly/features/notifications/presentation/view_model/notifications_cubit.dart';
-import 'package:by3ly/features/notifications/presentation/view_model/notifications_states.dart';
-import 'package:by3ly/features/notifications/presentation/views/notifications_widgets/notifications_list_item.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class NotificationsList extends StatefulWidget {
+import '../../../data/models/notifications_model.dart';
+import '../../view_model/notifications_cubit.dart';
+import '../../view_model/notifications_states.dart';
+import 'notifications_list_item.dart';
+import 'notifications_pagination_footer.dart';
+
+/// Filtered notifications with pull-to-refresh, swipe-to-delete and
+/// infinite scroll.
+class NotificationsList extends StatelessWidget {
   const NotificationsList({super.key});
 
-  @override
-  State<NotificationsList> createState() => _NotificationsListState();
-}
+  /// Distance from the bottom (px) at which the next page is requested.
+  static const _loadMoreThreshold = 300.0;
 
-class _NotificationsListState extends State<NotificationsList> {
-  final ScrollController _scrollController = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scrollController
-      ..removeListener(_onScroll)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final max = _scrollController.position.maxScrollExtent;
-    final current = _scrollController.position.pixels;
-    if (max - current <= 300) {
-      NotificationsCubit.get(context).getNotificationsData(loadMore: true);
+  bool _onScroll(BuildContext context, ScrollNotification notification) {
+    if (notification.metrics.extentAfter <= _loadMoreThreshold) {
+      NotificationsCubit.get(context).loadMore();
     }
-  }
-
-  Future<void> _confirmDeleteOne(BuildContext context, Notifications n) async {
-    if (n.id == null) return;
-    final confirmed = await AppConfirmDialog.show(
-      context,
-      title: context.tr(LocaleKeys.deleteNotification),
-      message: context.tr(LocaleKeys.deleteNotificationConfirm),
-    );
-    if (confirmed && context.mounted) {
-      NotificationsCubit.get(context).deleteNotification(n.id);
-    }
+    return false;
   }
 
   @override
@@ -62,79 +34,81 @@ class _NotificationsListState extends State<NotificationsList> {
       builder: (context, state) {
         final cubit = NotificationsCubit.get(context);
         final items = cubit.filteredNotifications;
+        final showFooter =
+            cubit.isLoadingMore || state is NotificationsLoadMoreError;
 
-        if (items.isEmpty && !cubit.isLoadingMore) {
+        if (items.isEmpty && !showFooter) {
           return NoDataWidget(
-            image: "assets/images/Validation.svg",
+            image: 'assets/images/Validation.svg',
             text: context.tr(LocaleKeys.noNotificationsOfThisType),
           );
         }
 
         return RefreshIndicator(
-          onRefresh: () => cubit.refresh(),
-          child: ListView.separated(
-            controller: _scrollController,
-            itemCount:
-                items.length +
-                ((cubit.isLoadingMore ||
-                        state is GetNotificationsDataPaginationError)
-                    ? 1
-                    : 0),
-            itemBuilder: (context, index) {
-              if (index >= items.length) {
-                if (state is GetNotificationsDataPaginationError) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: TextButton(
-                      onPressed: () =>
-                          cubit.getNotificationsData(loadMore: true),
-                      child: Text(
-                        context.tr(LocaleKeys.retry),
-                        style: const TextStyle(color: AppColors.mainColor),
-                      ),
-                    ),
-                  );
+          onRefresh: cubit.refresh,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) => _onScroll(context, n),
+            child: ListView.separated(
+              itemCount: items.length + (showFooter ? 1 : 0),
+              separatorBuilder: (_, _) => const CustomSizedBox(height: 12),
+              itemBuilder: (context, index) {
+                if (index < items.length) {
+                  return _DismissibleNotification(notification: items[index]);
                 }
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
-                  ),
+                return NotificationsPaginationFooter(
+                  hasError: state is NotificationsLoadMoreError,
+                  onRetry: cubit.loadMore,
                 );
-              }
-              final n = items[index];
-              return Dismissible(
-                key: ValueKey('notif_${n.id ?? index}_${n.createdAt ?? ''}'),
-                direction: DismissDirection.endToStart,
-                background: Container(
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(
-                    color: AppColors.redColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: Colors.white,
-                  ),
-                ),
-                confirmDismiss: (_) async {
-                  await _confirmDeleteOne(context, n);
-                  return false;
-                },
-                child: NotificationsListItem(notification: n),
-              );
-            },
-            separatorBuilder: (context, index) {
-              return const CustomSizedBox(height: 12);
-            },
+              },
+            ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Swipe end-to-start to delete, after a confirmation dialog.
+class _DismissibleNotification extends StatelessWidget {
+  const _DismissibleNotification({required this.notification});
+
+  final AppNotification notification;
+
+  Future<bool> _confirmDelete(BuildContext context) async {
+    final id = notification.id;
+    if (id == null) return false;
+    final confirmed = await AppConfirmDialog.show(
+      context,
+      title: context.tr(LocaleKeys.deleteNotification),
+      message: context.tr(LocaleKeys.deleteNotificationConfirm),
+    );
+    if (confirmed && context.mounted) {
+      NotificationsCubit.get(context).deleteNotification(id);
+    }
+    // The cubit removes the item itself; letting Dismissible remove it too
+    // would break the rollback when the delete fails.
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dismissible(
+      key: ValueKey(
+        'notif_${notification.id ?? identityHashCode(notification)}'
+        '_${notification.createdAt ?? ''}',
+      ),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: AppColors.redColor,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+      ),
+      confirmDismiss: (_) => _confirmDelete(context),
+      child: NotificationsListItem(notification: notification),
     );
   }
 }

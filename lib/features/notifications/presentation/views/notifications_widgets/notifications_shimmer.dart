@@ -3,8 +3,8 @@ import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Shimmer skeleton mirroring [NotificationsListItem].
-class NotificationsLoading extends StatelessWidget {
-  const NotificationsLoading({super.key, this.itemCount = 8});
+class NotificationsShimmer extends StatelessWidget {
+  const NotificationsShimmer({super.key, this.itemCount = 8});
 
   final int itemCount;
 

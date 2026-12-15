@@ -5,7 +5,7 @@ import 'package:by3ly/features/home/data/models/home_model.dart';
 import 'package:by3ly/features/home/data/repos/home_repo.dart';
 import 'package:by3ly/features/home/presentation/view_model/home_cubit.dart';
 import 'package:by3ly/features/notifications/data/models/notifications_model.dart';
-import 'package:by3ly/features/notifications/data/repos/notifications_repos.dart';
+import 'package:by3ly/features/notifications/data/repos/notifications_repo.dart';
 import 'package:by3ly/features/notifications/presentation/view_model/notifications_cubit.dart';
 import 'package:by3ly/features/profile/data/models/logout_model.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
@@ -68,12 +68,12 @@ class FakeHomeRepo implements HomeRepo {
   }
 }
 
-class FakeNotificationsRepos implements NotificationsRepos {
+class FakeNotificationsRepo implements NotificationsRepo {
   @override
-  Future<Either<Failure, NotificationsModel>> getNotificationsData({
-    required String type,
+  Future<Either<Failure, NotificationsModel>> getNotifications({
     int page = 1,
     int perPage = 15,
+    String type = NotificationsRepo.defaultType,
   }) async {
     return Right(
       NotificationsModel.fromJson({
@@ -85,22 +85,18 @@ class FakeNotificationsRepos implements NotificationsRepos {
   }
 
   @override
-  Future<Either<Failure, GeneralModel>> markNotificationRead({
-    required String notificationId,
-  }) async => Right(GeneralModel(status: true));
+  Future<Either<Failure, Unit>> markAsRead(String notificationId) async =>
+      const Right(unit);
 
   @override
-  Future<Either<Failure, GeneralModel>> markAllNotificationsRead() async =>
-      Right(GeneralModel(status: true));
+  Future<Either<Failure, Unit>> markAllAsRead() async => const Right(unit);
 
   @override
-  Future<Either<Failure, GeneralModel>> deleteNotification({
-    required String notificationId,
-  }) async => Right(GeneralModel(status: true));
+  Future<Either<Failure, Unit>> delete(String notificationId) async =>
+      const Right(unit);
 
   @override
-  Future<Either<Failure, GeneralModel>> deleteAllNotifications() async =>
-      Right(GeneralModel(status: true));
+  Future<Either<Failure, Unit>> deleteAll() async => const Right(unit);
 }
 
 class FakeProfileRepos implements ProfileRepos {
@@ -184,7 +180,7 @@ Widget _testApp() {
             ),
             BlocProvider(create: (_) => ProfileCubit(FakeProfileRepos())),
             BlocProvider(
-              create: (_) => NotificationsCubit(FakeNotificationsRepos()),
+              create: (_) => NotificationsCubit(FakeNotificationsRepo()),
             ),
             BlocProvider(create: (_) => FavCubit(FakeFavRepos())..getFavData()),
           ],

@@ -1,15 +1,21 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
-import 'package:by3ly/features/notifications/data/models/notifications_model.dart';
-import 'package:by3ly/features/notifications/data/repos/notifications_repos.dart';
+import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/utils/guest_guard.dart';
+import '../../data/models/notifications_model.dart';
+import '../../data/repos/notifications_repo.dart';
 import 'notifications_states.dart';
 
+/// Client-side read-status filter applied on top of the loaded pages.
+enum NotificationReadFilter { all, read, unread }
+
+/// App-wide notifications state: the list screen and the Home unread badge.
+///
+/// Reads and deletes are optimistic: the list and badge update at once and
+/// roll back if the server call fails.
 class NotificationsCubit extends Cubit<NotificationsStates> {
-  NotificationsCubit(this.notificationsRepos)
-    : super(NotificationsInitState()) {
+  NotificationsCubit(this._repo) : super(NotificationsInitial()) {
     // FCM handling in AppNotifications is static and has no BuildContext,
     // so it reaches this cubit through this reference.
     activeInstance = this;
@@ -21,277 +27,273 @@ class NotificationsCubit extends Cubit<NotificationsStates> {
   static NotificationsCubit get(BuildContext context) =>
       BlocProvider.of<NotificationsCubit>(context);
 
+  /// Data older than this is refetched when the screen opens.
+  static const _staleAfter = Duration(seconds: 30);
+
+  static const _fallbackError = 'Something went wrong';
+
+  final NotificationsRepo _repo;
+
+  List<AppNotification> _items = const [];
+
+  /// Every loaded notification, newest first. Never mutate: it is replaced.
+  List<AppNotification> get notifications => _items;
+
+  NotificationReadFilter readFilter = NotificationReadFilter.all;
+
+  /// Unread badge count: the server's total, adjusted optimistically.
+  int unreadCount = 0;
+
+  int _currentPage = 1;
+  int _lastPage = 1;
+  bool isLoadingMore = false;
+  bool get hasMore => _currentPage < _lastPage;
+
+  /// Bumped by every first-page load so a page-N answer that was requested
+  /// before it is dropped instead of being appended to the fresh list.
+  int _generation = 0;
+
+  /// An FCM arrived and the list has not been refetched since.
+  bool _hasPendingUpdate = false;
+  DateTime? _lastFetchAt;
+  bool _isSilentSyncing = false;
+
+  List<AppNotification> get filteredNotifications => switch (readFilter) {
+    NotificationReadFilter.all => _items,
+    NotificationReadFilter.read => _items.where((n) => n.isRead).toList(),
+    NotificationReadFilter.unread => _items.where((n) => !n.isRead).toList(),
+  };
+
+  int countFor(NotificationReadFilter filter) => switch (filter) {
+    NotificationReadFilter.all => _items.length,
+    NotificationReadFilter.read => _items.where((n) => n.isRead).length,
+    NotificationReadFilter.unread => _items.where((n) => !n.isRead).length,
+  };
+
+  /// Should the notifications screen fetch when it opens?
+  /// Covers: empty list, a pending FCM update, or stale data.
+  bool get shouldRefreshOnOpen =>
+      _items.isEmpty ||
+      _hasPendingUpdate ||
+      _lastFetchAt == null ||
+      DateTime.now().difference(_lastFetchAt!) > _staleAfter;
+
   @override
   Future<void> close() {
     if (activeInstance == this) activeInstance = null;
     return super.close();
   }
 
-  /// The notifications endpoint requires a `type` filter. The server-side
-  /// tab switcher was removed in favour of the client-side read-status
-  /// filter, so the app always fetches the general bucket.
-  static const String defaultType = 'general';
-
-  /// Client-side read-status filter applied on top of the loaded pages.
-  /// 'all' | 'read' | 'unread'
-  String readFilter = 'all';
-
-  void setReadFilter(String value) {
-    readFilter = value;
-    emit(NotificationsButtonsToggleState());
+  void setReadFilter(NotificationReadFilter filter) {
+    if (filter == readFilter) return;
+    readFilter = filter;
+    emit(NotificationsChanged());
   }
 
-  List<Notifications> get filteredNotifications {
-    switch (readFilter) {
-      case 'read':
-        return notificationsList.where((n) => n.isRead == true).toList();
-      case 'unread':
-        return notificationsList.where((n) => n.isRead != true).toList();
-      default:
-        return notificationsList;
-    }
+  /// First load for the badge, once the signed-in layout is on screen.
+  void loadIfNeeded() {
+    if (GuestGuard.isGuest || state is! NotificationsInitial) return;
+    getNotifications();
   }
 
-  final NotificationsRepos notificationsRepos;
-  NotificationsModel? notificationsModel;
+  Future<void> getNotifications() => _loadFirstPage(silent: false);
 
-  List<Notifications> notificationsList = [];
-
-  int currentPage = 1;
-  int lastPage = 1;
-  bool isLoadingMore = false;
-  bool get hasMore => currentPage < lastPage;
-
-  /// Unread badge count (server value, adjusted optimistically).
-  int unreadCount = 0;
-
-  /// True when an FCM arrived but the server list hasn't been refetched yet.
-  bool hasPendingUpdate = false;
-
-  /// Last time page 1 was fetched successfully.
-  DateTime? lastFetchAt;
-
-  bool _isSilentSyncing = false;
-
-  /// Should the notifications screen fetch when it opens?
-  /// Covers: empty list, FCM pending update, or stale data older than 30s.
-  bool get shouldRefreshOnOpen =>
-      notificationsList.isEmpty ||
-      hasPendingUpdate ||
-      lastFetchAt == null ||
-      DateTime.now().difference(lastFetchAt!) > const Duration(seconds: 30);
-
-  /// Mark that a new notification arrived (e.g. user tapped the system
-  /// notification) so the screen refetches on open and the badge syncs.
-  /// Does NOT bump the badge — the server count will be authoritative.
-  void markPendingUpdate() {
-    hasPendingUpdate = true;
-  }
-
-  /// Called when an FCM arrives while the app is in the foreground.
-  /// Bumps the badge instantly so the Home icon shows the new count,
-  /// then silently refetches the list so the new item appears too.
-  void onNewNotificationArrived() {
-    if (GuestGuard.isGuest || isClosed) return;
-    hasPendingUpdate = true;
-    unreadCount++;
-    emit(NewNotificationArrived());
-    silentRefresh();
-  }
+  Future<void> refresh() => getNotifications();
 
   /// Refetch page 1 without showing the loading state, keeping whatever
   /// the user sees on screen while the new notification fades in.
   Future<void> silentRefresh() async {
-    if (_isSilentSyncing || isClosed || GuestGuard.isGuest) {
-      return;
-    }
+    if (_isSilentSyncing || isClosed || GuestGuard.isGuest) return;
     _isSilentSyncing = true;
     try {
-      final result = await notificationsRepos.getNotificationsData(
-        type: defaultType,
-        page: 1,
-      );
-      if (isClosed) return;
-      result.fold(
-        (failure) {
-          logWarning(
-            'NotificationsCubit silentRefresh failed: ${failure.errMessage}',
-          );
-          // Keep the optimistic unreadCount — it will sync on next refresh.
-        },
-        (data) {
-          if (data.status == true) {
-            notificationsModel = data;
-            final items = data.data?.notifications ?? [];
-            final pagination = data.data?.pagination;
-            if (pagination != null) {
-              currentPage = pagination.currentPage ?? 1;
-              lastPage = pagination.lastPage ?? 1;
-            } else {
-              currentPage = 1;
-              lastPage = 1;
-            }
-            unreadCount =
-                data.data?.unreadCount ??
-                items.where((n) => n.isRead != true).length;
-            notificationsList = [...items];
-            lastFetchAt = DateTime.now();
-            hasPendingUpdate = false;
-            emit(GetNotificationsDataSuccess(data));
-          }
-        },
-      );
+      await _loadFirstPage(silent: true);
     } finally {
       _isSilentSyncing = false;
     }
   }
 
-  Future<void> getNotificationsData({
-    String? type,
-    bool loadMore = false,
-  }) async {
-    final t = type ?? defaultType;
-    if (loadMore) {
-      if (isLoadingMore || !hasMore) return;
-      isLoadingMore = true;
-      emit(GetNotificationsDataPaginating());
-    } else {
-      currentPage = 1;
-      lastPage = 1;
-      emit(GetNotificationsDataLoading());
-    }
-    final page = loadMore ? currentPage + 1 : 1;
-    var result = await notificationsRepos.getNotificationsData(
-      type: t,
-      page: page,
-    );
-    return result.fold(
+  /// A notification was tapped in the system tray: refetch when the screen
+  /// opens. The badge isn't bumped; the server count is authoritative.
+  void markPendingUpdate() => _hasPendingUpdate = true;
+
+  /// An FCM arrived while the app is in the foreground: bump the badge now
+  /// so Home shows it, then sync the list in the background.
+  void onNewNotificationArrived() {
+    if (GuestGuard.isGuest || isClosed) return;
+    _hasPendingUpdate = true;
+    unreadCount++;
+    emit(NotificationsChanged());
+    silentRefresh();
+  }
+
+  Future<void> _loadFirstPage({required bool silent}) async {
+    _generation++;
+    isLoadingMore = false;
+    if (!silent) emit(NotificationsLoading());
+
+    final result = await _repo.getNotifications();
+    if (isClosed) return;
+    result.fold(
       (failure) {
-        logWarning('NotificationsCubit get failed: ${failure.errMessage}');
-        isLoadingMore = false;
-        if (loadMore) {
-          emit(GetNotificationsDataPaginationError(failure.errMessage));
-        } else {
-          emit(GetNotificationsDataError(failure.errMessage));
-        }
+        logWarning('NotificationsCubit load failed: ${failure.errMessage}');
+        // A failed silent sync keeps the optimistic badge until the next load.
+        if (!silent) emit(NotificationsError(failure.errMessage));
       },
-      (data) {
-        if (data.status == true) {
-          notificationsModel = data;
-          final items = data.data?.notifications ?? [];
-          final pagination = data.data?.pagination;
-          if (pagination != null) {
-            currentPage = pagination.currentPage ?? page;
-            lastPage = pagination.lastPage ?? page;
-          } else {
-            currentPage = page;
-            lastPage = page;
+      (model) {
+        if (model.status != true) {
+          if (!silent) {
+            emit(NotificationsError(model.message ?? _fallbackError));
           }
-          unreadCount =
-              data.data?.unreadCount ??
-              items.where((n) => n.isRead != true).length;
-          if (loadMore) {
-            notificationsList = [...notificationsList, ...items];
-          } else {
-            notificationsList = [...items];
-            lastFetchAt = DateTime.now();
-            hasPendingUpdate = false;
-          }
-          isLoadingMore = false;
-          emit(GetNotificationsDataSuccess(data));
-        } else {
-          isLoadingMore = false;
-          final msg = data.message ?? 'Something went wrong';
-          if (loadMore) {
-            emit(GetNotificationsDataPaginationError(msg));
-          } else {
-            emit(GetNotificationsDataError(msg));
-          }
+          return;
         }
+        final page = model.data ?? const NotificationsPage();
+        _items = List.unmodifiable(page.notifications);
+        _setPagination(page.pagination, requested: 1);
+        unreadCount = page.unreadCount ?? _unreadLoaded;
+        _lastFetchAt = DateTime.now();
+        _hasPendingUpdate = false;
+        emit(NotificationsSuccess());
       },
     );
   }
 
-  Future<void> refresh() => getNotificationsData(type: defaultType);
+  Future<void> loadMore() async {
+    if (isLoadingMore || !hasMore) return;
+    final generation = _generation;
+    final requested = _currentPage + 1;
+    isLoadingMore = true;
+    emit(NotificationsLoadingMore());
 
-  /// Mark one as read (optimistic, badge decreases instantly).
-  Future<void> markAsRead(String? notificationId) async {
-    if (notificationId == null) return;
-    final index = notificationsList.indexWhere((n) => n.id == notificationId);
-    final wasUnread = index != -1 && notificationsList[index].isRead != true;
-    if (index != -1) {
-      notificationsList[index].isRead = true;
-      if (wasUnread && unreadCount > 0) unreadCount--;
-      emit(NotificationMarkedRead(notificationId));
-    }
-    var result = await notificationsRepos.markNotificationRead(
-      notificationId: notificationId,
+    final result = await _repo.getNotifications(page: requested);
+    if (isClosed || generation != _generation) return;
+    isLoadingMore = false;
+    result.fold(
+      (failure) {
+        logWarning('NotificationsCubit loadMore failed: ${failure.errMessage}');
+        emit(NotificationsLoadMoreError(failure.errMessage));
+      },
+      (model) {
+        if (model.status != true) {
+          emit(NotificationsLoadMoreError(model.message ?? _fallbackError));
+          return;
+        }
+        final page = model.data ?? const NotificationsPage();
+        // A notification that arrived since page 1 shifts the server's
+        // pages, so the first entries here may already be loaded.
+        final loadedIds = {for (final n in _items) n.id};
+        _items = List.unmodifiable([
+          ..._items,
+          ...page.notifications.where(
+            (n) => n.id == null || !loadedIds.contains(n.id),
+          ),
+        ]);
+        _setPagination(page.pagination, requested: requested);
+        unreadCount = page.unreadCount ?? _unreadLoaded;
+        emit(NotificationsSuccess());
+      },
     );
-    return result.fold((failure) {
+  }
+
+  Future<void> markAsRead(String? id) async {
+    if (id == null) return;
+    final target = _items.where((n) => n.id == id).firstOrNull;
+    if (target == null || target.isRead) return;
+
+    _setRead(id, true);
+    if (unreadCount > 0) unreadCount--;
+    emit(NotificationsChanged());
+
+    final result = await _repo.markAsRead(id);
+    if (isClosed) return;
+    result.fold((failure) {
       logWarning('NotificationsCubit markAsRead failed: ${failure.errMessage}');
-      // Revert on failure.
-      if (index != -1 && wasUnread) {
-        notificationsList[index].isRead = false;
-        unreadCount++;
-        emit(NotificationMarkedRead(notificationId));
-      }
+      _setRead(id, false);
+      unreadCount++;
+      emit(NotificationsChanged());
     }, (_) {});
   }
 
   Future<void> markAllAsRead() async {
-    final backup = notificationsList.map((n) => n.isRead).toList();
-    for (final n in notificationsList) {
-      n.isRead = true;
-    }
+    final unreadIds = {
+      for (final n in _items)
+        if (!n.isRead) n.id,
+    };
+    final previousUnread = unreadCount;
+    _items = List.unmodifiable(_items.map((n) => n.copyWith(isRead: true)));
     unreadCount = 0;
-    emit(AllNotificationsMarkedRead());
-    var result = await notificationsRepos.markAllNotificationsRead();
-    return result.fold((failure) {
+    emit(NotificationsChanged());
+
+    final result = await _repo.markAllAsRead();
+    if (isClosed) return;
+    result.fold((failure) {
       logWarning(
         'NotificationsCubit markAllAsRead failed: ${failure.errMessage}',
       );
-      for (int i = 0; i < notificationsList.length; i++) {
-        notificationsList[i].isRead = backup[i];
-      }
-      unreadCount = notificationsList.where((n) => n.isRead != true).length;
-      emit(AllNotificationsMarkedRead());
+      _items = List.unmodifiable(
+        _items.map(
+          (n) => unreadIds.contains(n.id) ? n.copyWith(isRead: false) : n,
+        ),
+      );
+      unreadCount = previousUnread;
+      emit(NotificationsChanged());
     }, (_) {});
   }
 
-  Future<void> deleteNotification(String? notificationId) async {
-    if (notificationId == null) return;
-    final index = notificationsList.indexWhere((n) => n.id == notificationId);
-    Notifications? removed;
-    if (index != -1) {
-      removed = notificationsList.removeAt(index);
-      if (removed.isRead != true && unreadCount > 0) unreadCount--;
-      emit(NotificationDeleted(notificationId));
-    }
-    var result = await notificationsRepos.deleteNotification(
-      notificationId: notificationId,
-    );
-    return result.fold((failure) {
+  Future<void> deleteNotification(String? id) async {
+    if (id == null) return;
+    final index = _items.indexWhere((n) => n.id == id);
+    if (index == -1) return;
+    final removed = _items[index];
+
+    _items = List.unmodifiable([..._items]..removeAt(index));
+    if (!removed.isRead && unreadCount > 0) unreadCount--;
+    emit(NotificationsChanged());
+
+    final result = await _repo.delete(id);
+    if (isClosed) return;
+    result.fold((failure) {
       logWarning('NotificationsCubit delete failed: ${failure.errMessage}');
-      if (removed != null && index != -1) {
-        notificationsList.insert(index, removed);
-        if (removed.isRead != true) unreadCount++;
-        emit(NotificationDeleted(notificationId));
-      }
+      final at = index.clamp(0, _items.length);
+      _items = List.unmodifiable([..._items]..insert(at, removed));
+      if (!removed.isRead) unreadCount++;
+      emit(NotificationsChanged());
     }, (_) {});
   }
 
   Future<void> deleteAllNotifications() async {
-    final backup = [...notificationsList];
-    final backupUnread = unreadCount;
-    notificationsList.clear();
+    if (_items.isEmpty) return;
+    final previousItems = _items;
+    final previousUnread = unreadCount;
+    _items = const [];
     unreadCount = 0;
-    emit(AllNotificationsDeleted());
-    var result = await notificationsRepos.deleteAllNotifications();
-    return result.fold((failure) {
-      logWarning('NotificationsCubit deleteAll failed: ${failure.errMessage}');
-      notificationsList = backup;
-      unreadCount = backupUnread;
-      emit(AllNotificationsDeleted());
-    }, (_) {});
+    emit(NotificationsChanged());
+
+    final result = await _repo.deleteAll();
+    if (isClosed) return;
+    result.fold(
+      (failure) {
+        logWarning(
+          'NotificationsCubit deleteAll failed: ${failure.errMessage}',
+        );
+        _items = previousItems;
+        unreadCount = previousUnread;
+        emit(NotificationsChanged());
+      },
+      // Nothing is left on the server, so there are no more pages either.
+      (_) => _currentPage = _lastPage = 1,
+    );
+  }
+
+  int get _unreadLoaded => _items.where((n) => !n.isRead).length;
+
+  void _setPagination(Pagination? pagination, {required int requested}) {
+    _currentPage = pagination?.currentPage ?? requested;
+    _lastPage = pagination?.lastPage ?? _currentPage;
+  }
+
+  void _setRead(String id, bool isRead) {
+    _items = List.unmodifiable(
+      _items.map((n) => n.id == id ? n.copyWith(isRead: isRead) : n),
+    );
   }
 }
