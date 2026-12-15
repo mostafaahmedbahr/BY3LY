@@ -1,5 +1,6 @@
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/features/privacy/data/models/settings_model.dart';
+import 'package:by3ly/features/privacy/data/models/update_settings_request.dart';
 import 'package:by3ly/features/privacy/data/repos/privacy_repo.dart';
 import 'package:by3ly/features/privacy/presentation/view_model/privacy_cubit.dart';
 import 'package:by3ly/features/privacy/presentation/view_model/privacy_states.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 class FakePrivacyRepo implements PrivacyRepo {
   int getCalls = 0;
   int updateCalls = 0;
+  UpdateSettingsRequest? lastRequest;
 
   bool failGet = false;
   bool failUpdate = false;
@@ -42,14 +44,11 @@ class FakePrivacyRepo implements PrivacyRepo {
   }
 
   @override
-  Future<Either<Failure, SettingsModel>> updateSettings({
-    required String contactMethod,
-    required String contactPhone,
-    required bool notifyNewProducts,
-    String? storeName,
-    String? storeAddress,
-  }) async {
+  Future<Either<Failure, SettingsModel>> updateSettings(
+    UpdateSettingsRequest request,
+  ) async {
     updateCalls++;
+    lastRequest = request;
     if (failUpdate) return Left(ServerFailure('rejected'));
     return Right(SettingsModel.fromJson(response));
   }
@@ -115,6 +114,21 @@ void main() {
     });
   });
 
+  group('UpdateSettingsRequest', () {
+    test('omits unknown store fields', () {
+      const request = UpdateSettingsRequest(
+        contactMethod: 'chat',
+        contactPhone: '01000000000',
+        notifyNewProducts: true,
+      );
+      expect(request.toJson(), {
+        'contact_method': 'chat',
+        'contact_phone': '01000000000',
+        'notify_new_products': true,
+      });
+    });
+  });
+
   group('PrivacyCubit', () {
     test('getSettings applies values and selects the phone method', () async {
       final repo = FakePrivacyRepo();
@@ -126,7 +140,7 @@ void main() {
       expect(cubit.settings?.contactMethod, 'phone');
       expect(cubit.settings?.contactPhone, '01000000000');
       expect(cubit.settings?.storeName, 'متجر');
-      expect(cubit.phoneNumberCon.text, '01000000000');
+      expect(cubit.phoneController.text, '01000000000');
       expect(cubit.notifyNewProducts, isTrue);
       expect(cubit.contactMethodValues, ['chat', 'phone', 'both']);
       expect(cubit.selectedContactMethod, 'phone');
@@ -142,15 +156,22 @@ void main() {
       expect((cubit.state as GetSettingsErrorState).error, 'offline');
     });
 
-    test('changeConnectionWay updates wayIndex and emits', () {
+    test('selectContactMethod updates the selection and emits', () {
       final repo = FakePrivacyRepo();
       final cubit = PrivacyCubit(repo);
 
-      cubit.changeConnectionWay(2);
+      cubit.selectContactMethod('both');
 
-      expect(cubit.state, isA<PrivacyChangeConnectionWayState>());
-      expect(cubit.wayIndex, 2);
-      expect(cubit.selectedContactMethod, 'phone');
+      expect(cubit.state, isA<PrivacyContactMethodChangedState>());
+      expect(cubit.selectedContactMethod, 'both');
+    });
+
+    test('an unknown selection falls back to the first method', () {
+      final cubit = PrivacyCubit(FakePrivacyRepo());
+
+      cubit.selectContactMethod('fax');
+
+      expect(cubit.selectedContactMethod, 'chat');
     });
 
     test('saveSettings success applies the new settings', () async {
@@ -158,10 +179,17 @@ void main() {
       final cubit = PrivacyCubit(repo);
 
       await cubit.getSettings();
-      cubit.phoneNumberCon.text = '01111111111';
+      cubit.phoneController.text = ' 01111111111 ';
+      cubit.selectContactMethod('both');
       cubit.notifyNewProducts = false;
 
       await cubit.saveSettings();
+
+      final sent = repo.lastRequest!;
+      expect(sent.contactPhone, '01111111111');
+      expect(sent.contactMethod, 'both');
+      expect(sent.notifyNewProducts, isFalse);
+      expect(sent.storeName, 'متجر');
 
       expect(cubit.state, isA<UpdateSettingsSuccessState>());
       expect(cubit.notifyNewProducts, isTrue); // reapplied from server response
@@ -186,7 +214,7 @@ void main() {
 
       cubit.changeNotifyNewProducts(!before);
 
-      expect(cubit.state, isA<PrivacyChangeNotifyNewProductsState>());
+      expect(cubit.state, isA<PrivacyNotifyNewProductsChangedState>());
       expect(cubit.notifyNewProducts, !before);
     });
   });

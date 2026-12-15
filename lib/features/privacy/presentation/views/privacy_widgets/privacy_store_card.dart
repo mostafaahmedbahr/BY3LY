@@ -1,10 +1,9 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../privacy/data/models/settings_model.dart';
+import '../../../data/models/settings_model.dart';
 
-/// Premium store identity card — shown only when at least name or
-/// address is set by the backend.
+/// The store name and address card; hidden when neither is set.
 class PrivacyStoreCard extends StatelessWidget {
   const PrivacyStoreCard({super.key, required this.settings});
 
@@ -12,9 +11,12 @@ class PrivacyStoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = settings?.storeName?.trim() ?? '';
-    final address = settings?.storeAddress?.trim() ?? '';
-    if (name.isEmpty && address.isEmpty) return const SizedBox.shrink();
+    final settings = this.settings;
+    if (settings == null || !settings.hasStoreIdentity) {
+      return const SizedBox.shrink();
+    }
+    final name = settings.storeName?.trim() ?? '';
+    final address = settings.storeAddress?.trim() ?? '';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),

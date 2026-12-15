@@ -1,128 +1,159 @@
+import 'package:by3ly/core/extensions/log.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../lang/locale_keys.dart';
 import '../../data/models/settings_model.dart';
+import '../../data/models/update_settings_request.dart';
 import '../../data/repos/privacy_repo.dart';
 import 'privacy_states.dart';
 
+/// The privacy settings form: contact method, contact phone and the
+/// new-products notification flag. Provided app-wide, so the form is
+/// reloaded from the server each time the page opens.
 class PrivacyCubit extends Cubit<PrivacyStates> {
-  PrivacyCubit(this.privacyRepo) : super(PrivacyInitState());
-
-  final PrivacyRepo privacyRepo;
+  PrivacyCubit(this.privacyRepo) : super(PrivacyInitialState());
 
   static PrivacyCubit get(BuildContext context) =>
       BlocProvider.of<PrivacyCubit>(context);
 
-  SettingsModel? settingsModel;
-  Settings? settings;
+  final PrivacyRepo privacyRepo;
 
-  int wayIndex = 1;
-  bool notifyNewProducts = true;
-  bool isSaving = false;
+  /// The contact methods shown before the first `GET settings` response.
+  static const List<String> defaultContactMethods = ['chat', 'phone', 'both'];
 
-  final TextEditingController phoneNumberCon = TextEditingController();
+  // ----- Loaded settings -----
 
-  /// Contact methods provided by the backend, in the order it wants them
-  /// displayed. Falls back to the three built-in methods before the first
-  /// `GET settings` response arrives.
-  List<String> get contactMethodValues {
-    final values = settings?.contactMethods
-        ?.map((e) => e.value?.trim() ?? '')
-        .where((e) => e.isNotEmpty)
-        .toList();
-    if (values != null && values.isNotEmpty) return values;
-    return const ['chat', 'phone', 'both'];
-  }
+  Settings? _settings;
 
-  String get selectedContactMethod {
-    final values = contactMethodValues;
-    final index = wayIndex - 1;
-    if (index >= 0 && index < values.length) return values[index];
-    return values.first;
-  }
+  /// The settings as last loaded or saved; null before the first load.
+  Settings? get settings => _settings;
 
-  bool _isFetchingSettings = false;
+  bool _isLoading = false;
 
   Future<void> getSettings() async {
-    if (_isFetchingSettings) return;
-    _isFetchingSettings = true;
+    if (_isLoading) return;
+    _isLoading = true;
     emit(GetSettingsLoadingState());
 
     final result = await privacyRepo.getSettings();
-    _isFetchingSettings = false;
-    if (isClosed) return;
-
-    result.fold((failure) => emit(GetSettingsErrorState(failure.errMessage)), (
-      data,
-    ) {
-      final loaded = data.data?.settings;
-      if (data.status != true || loaded == null) {
-        emit(GetSettingsErrorState(data.message ?? 'Something went wrong'));
-        return;
-      }
-      settingsModel = data;
-      _applySettings(loaded);
-      emit(GetSettingsSuccessState(data));
-    });
-  }
-
-  Future<void> saveSettings() async {
-    if (isSaving) return;
-    isSaving = true;
-    emit(UpdateSettingsLoadingState());
-
-    final result = await privacyRepo.updateSettings(
-      contactMethod: selectedContactMethod,
-      contactPhone: phoneNumberCon.text.trim(),
-      notifyNewProducts: notifyNewProducts,
-      storeName: settings?.storeName,
-      storeAddress: settings?.storeAddress,
-    );
-
-    isSaving = false;
+    _isLoading = false;
     if (isClosed) return;
 
     result.fold(
-      (failure) => emit(UpdateSettingsErrorState(failure.errMessage)),
-      (data) {
-        if (data.status != true) {
+      (failure) {
+        logWarning('PrivacyCubit getSettings failed: ${failure.errMessage}');
+        emit(GetSettingsErrorState(failure.errMessage));
+      },
+      (model) {
+        final loaded = model.data?.settings;
+        if (model.status != true || loaded == null) {
           emit(
-            UpdateSettingsErrorState(data.message ?? 'Something went wrong'),
+            GetSettingsErrorState(
+              model.message ?? LocaleKeys.settingsLoadFailed.tr(),
+            ),
           );
           return;
         }
-        final updated = data.data?.settings;
-        if (updated != null) {
-          settingsModel = data;
-          _applySettings(updated);
-        }
-        emit(
-          UpdateSettingsSuccessState(
-            message: data.message,
-            settingsModel: data,
-          ),
-        );
+        _applySettings(loaded);
+        emit(GetSettingsSuccessState());
       },
     );
   }
 
-  void _applySettings(Settings value) {
-    settings = value;
-    notifyNewProducts = value.notifyNewProducts ?? true;
-    phoneNumberCon.text = value.contactPhone ?? '';
+  // ----- Form -----
 
-    final values = contactMethodValues;
-    final index = values.indexOf(value.contactMethod ?? '');
-    wayIndex = index >= 0 ? index + 1 : 1;
+  final TextEditingController phoneController = TextEditingController();
+
+  bool notifyNewProducts = true;
+
+  String? _selectedContactMethod;
+
+  /// The contact methods the backend offers, in its display order, or
+  /// [defaultContactMethods] until they are loaded.
+  List<String> get contactMethodValues {
+    final values = _settings?.contactMethods
+        ?.map((method) => method.value?.trim() ?? '')
+        .where((value) => value.isNotEmpty)
+        .toList();
+    return (values == null || values.isEmpty) ? defaultContactMethods : values;
   }
 
-  void changeConnectionWay(int index) {
-    wayIndex = index;
-    emit(PrivacyChangeConnectionWayState());
+  /// The selected method, or the first one offered when the selection is
+  /// missing or no longer offered.
+  String get selectedContactMethod {
+    final values = contactMethodValues;
+    final selected = _selectedContactMethod;
+    return values.contains(selected) ? selected! : values.first;
+  }
+
+  void selectContactMethod(String value) {
+    _selectedContactMethod = value;
+    emit(PrivacyContactMethodChangedState());
   }
 
   void changeNotifyNewProducts(bool value) {
     notifyNewProducts = value;
-    emit(PrivacyChangeNotifyNewProductsState());
+    emit(PrivacyNotifyNewProductsChangedState());
+  }
+
+  void _applySettings(Settings value) {
+    _settings = value;
+    _selectedContactMethod = value.contactMethod;
+    notifyNewProducts = value.notifyNewProducts ?? true;
+    phoneController.text = value.contactPhone ?? '';
+  }
+
+  // ----- Save -----
+
+  bool _isSaving = false;
+
+  /// True while a save is in flight; a second one is ignored meanwhile.
+  bool get isSaving => _isSaving;
+
+  Future<void> saveSettings() async {
+    if (_isSaving) return;
+    _isSaving = true;
+    emit(UpdateSettingsLoadingState());
+
+    final result = await privacyRepo.updateSettings(
+      UpdateSettingsRequest(
+        contactMethod: selectedContactMethod,
+        contactPhone: phoneController.text.trim(),
+        notifyNewProducts: notifyNewProducts,
+        storeName: _settings?.storeName,
+        storeAddress: _settings?.storeAddress,
+      ),
+    );
+
+    _isSaving = false;
+    if (isClosed) return;
+
+    result.fold(
+      (failure) {
+        logWarning('PrivacyCubit saveSettings failed: ${failure.errMessage}');
+        emit(UpdateSettingsErrorState(failure.errMessage));
+      },
+      (model) {
+        if (model.status != true) {
+          emit(
+            UpdateSettingsErrorState(
+              model.message ?? LocaleKeys.errorUnexpected.tr(),
+            ),
+          );
+          return;
+        }
+        final updated = model.data?.settings;
+        if (updated != null) _applySettings(updated);
+        emit(UpdateSettingsSuccessState(model.message));
+      },
+    );
+  }
+
+  @override
+  Future<void> close() {
+    phoneController.dispose();
+    return super.close();
   }
 }

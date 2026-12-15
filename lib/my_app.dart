@@ -15,7 +15,7 @@ import 'features/changeLang/presentation/view_model/change_lang_cubit.dart';
 import 'features/chat/presentation/view_model/chat_unread_cubit.dart';
 import 'features/fav/data/repos/fav_repos_imple.dart';
 import 'features/layout/presentation/view_model/layout_cubit.dart';
-import 'features/privacy/data/repos/privacy_repo_imple.dart';
+import 'features/privacy/data/repos/privacy_repo_impl.dart';
 import 'features/privacy/presentation/view_model/privacy_cubit.dart';
 import 'features/reportProduct/presentation/view_model/report_product_cubit.dart';
 import 'features/search/data/repos/search_repos_imple.dart';
