@@ -1,10 +1,10 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
+﻿import 'package:by3ly/core/app_services/local_services/cache_token.dart';
+import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/repos/support_chat_repository.dart';
-import '../../../../core/app_services/local_services/cache_token.dart';
-import '../../../../core/utils/guest_guard.dart';
 
 /// Global, app-wide unread counter for support (staff) replies.
 ///
@@ -22,45 +22,34 @@ class SupportUnreadCubit extends Cubit<SupportUnreadStates>
   int count = 0;
   bool _isFetching = false;
 
-  static SupportUnreadCubit get(dynamic context) => BlocProvider.of(context);
+  static SupportUnreadCubit get(BuildContext context) =>
+      BlocProvider.of(context);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      refresh();
-    }
+    if (state == AppLifecycleState.resumed) refresh();
   }
 
   Future<void> refresh() async {
     if (isClosed) return;
     // Guests have no token; the endpoint would 401 and could trigger the
     // global logout flow, so keep the badge at zero instead.
-    if (GuestGuard.isGuest) {
-      setCount(0);
-      return;
-    }
+    if (GuestGuard.isGuest) return setCount(0);
     if (_isFetching) return;
     _isFetching = true;
     try {
       final token = await CacheTokenManger.getUserToken();
       if (isClosed) return;
-      if (token == null || token.trim().isEmpty) {
-        setCount(0);
-        return;
-      }
+      if (token == null || token.trim().isEmpty) return setCount(0);
 
       final result = await _repository.getUnreadCount();
       if (isClosed) return;
       result.fold(
-        (failure) {
-          logWarning(
-            'SupportUnreadCubit refresh failed: ${failure.errMessage}',
-          );
-        },
+        (failure) => logWarning(
+          'SupportUnreadCubit refresh failed: ${failure.errMessage}',
+        ),
         (data) {
-          if (data.status == true) {
-            setCount(data.unreadCount ?? 0);
-          }
+          if (data.status == true) setCount(data.unreadCount ?? 0);
         },
       );
     } finally {
@@ -76,17 +65,17 @@ class SupportUnreadCubit extends Cubit<SupportUnreadStates>
   }
 
   @override
-  Future<void> close() async {
+  Future<void> close() {
     WidgetsBinding.instance.removeObserver(this);
     return super.close();
   }
 }
 
-abstract class SupportUnreadStates {}
+sealed class SupportUnreadStates {}
 
-class SupportUnreadInitState extends SupportUnreadStates {}
+final class SupportUnreadInitState extends SupportUnreadStates {}
 
-class SupportUnreadUpdated extends SupportUnreadStates {
-  final int count;
+final class SupportUnreadUpdated extends SupportUnreadStates {
   SupportUnreadUpdated(this.count);
+  final int count;
 }

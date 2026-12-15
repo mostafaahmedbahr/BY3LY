@@ -1,10 +1,13 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
-import 'dart:async';
+﻿import 'dart:async';
 
+import 'package:by3ly/core/app_services/local_services/cache_token.dart';
+import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/app_services/local_services/cache_token.dart';
 import '../../data/models/support_models.dart';
 import '../../data/repos/support_chat_repository.dart';
 import 'help_support_chat_states.dart';
@@ -19,14 +22,11 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
   final SupportChatRepository _repository;
   final SupportUnreadCubit _unreadCubit;
 
-  static HelpSupportChatCubit get(dynamic context) => BlocProvider.of(context);
+  static HelpSupportChatCubit get(BuildContext context) =>
+      BlocProvider.of(context);
 
   static const int _pageSize = 30;
-
-  /// Token used for authenticated image streaming
-  /// (`GET /api/support/messages/{id}/image`). Filled before the first
-  /// message load in [init].
-  String? authToken;
+  static const Duration _pollInterval = Duration(minutes: 1);
 
   /// Newest first (same order returned by the API). The list view is
   /// reversed, so index 0 is rendered at the bottom.
@@ -44,8 +44,8 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
   bool _started = false;
   Timer? _pollTimer;
 
-  /// Called once when the support screen opens: resolves (or creates) the
-  /// thread, loads the history and starts polling.
+  /// Called when the support screen opens: resolves (or creates) the thread,
+  /// loads the history and starts polling.
   Future<void> init() async {
     if (_started) {
       // Screen re-opened: refresh in the background, never blank the cache.
@@ -54,31 +54,28 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
       return;
     }
     _started = true;
-    // Show the loading skeleton on the very first frame — before any async
-    // work — so the screen never flashes the empty state while the first
-    // network calls are in flight.
+    // Show the skeleton on the very first frame, before any async work, so
+    // the screen never flashes the empty state.
     emit(SupportChatMessagesLoading());
     WidgetsBinding.instance.addObserver(this);
 
-    // Warm the token used for authenticated image URLs without blocking
-    // the conversation round-trip.
+    // Warm the token used for authenticated image URLs
+    // (`GET /api/support/messages/{id}/image`) alongside the conversation
+    // round-trip.
     final tokenFuture = CacheTokenManger.getUserToken();
 
-    // Opening the screen creates the support thread on first open.
+    // Opening the screen creates the support thread on first open. A failure
+    // here must not block loading the history.
     final conversation = await _repository.getConversation();
     if (isClosed) return;
     conversation.fold(
       (failure) => logWarning(
         'HelpSupportChatCubit conversation failed: ${failure.errMessage}',
       ),
-      (data) {
-        logWarning(
-          'HelpSupportChatCubit conversation ready: id=${data.conversationId}',
-        );
-      },
+      (_) {},
     );
 
-    authToken = await tokenFuture;
+    await tokenFuture;
     if (isClosed) return;
 
     await loadMessages();
@@ -88,24 +85,17 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _startPolling();
-      poll();
-    } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached ||
-        state == AppLifecycleState.inactive) {
-      _stopPolling();
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _startPolling();
+        poll();
+      case AppLifecycleState.paused ||
+          AppLifecycleState.detached ||
+          AppLifecycleState.inactive:
+        _stopPolling();
+      case AppLifecycleState.hidden:
+        break;
     }
-  }
-
-  void _startPolling() {
-    _stopPolling();
-    _pollTimer = Timer.periodic(const Duration(minutes: 1), (_) => poll());
-  }
-
-  void _stopPolling() {
-    _pollTimer?.cancel();
-    _pollTimer = null;
   }
 
   /// Loads the newest page of messages.
@@ -115,7 +105,8 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
   Future<void> loadMessages({bool silent = false}) async {
     if (_isFetchingMessages) return;
     _isFetchingMessages = true;
-    if (!silent && messages.isEmpty) emit(SupportChatMessagesLoading());
+    final showErrors = !silent && messages.isEmpty;
+    if (showErrors) emit(SupportChatMessagesLoading());
 
     final result = await _repository.getMessages(page: 1, perPage: _pageSize);
     if (isClosed) return;
@@ -123,7 +114,7 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
 
     result.fold(
       (failure) {
-        if (!silent && messages.isEmpty) {
+        if (showErrors) {
           emit(SupportChatMessagesError(failure.errMessage));
         } else {
           logWarning('HelpSupportChatCubit load failed: ${failure.errMessage}');
@@ -131,9 +122,8 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
       },
       (data) {
         if (data.status != true) {
-          final message = data.message ?? 'Something went wrong';
-          if (!silent && messages.isEmpty) {
-            emit(SupportChatMessagesError(message));
+          if (showErrors) {
+            emit(SupportChatMessagesError(_messageOrDefault(data.message)));
           }
           return;
         }
@@ -141,14 +131,12 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
           data.messages ?? const [],
         );
         final changed = !SupportChatRules.sameMessageIds(messages, loaded);
-        messages
-          ..clear()
-          ..addAll(loaded);
+        _replaceMessages(loaded);
         _updateHasMore(data.pagination?.total);
 
-        final shouldEmit =
-            !silent || changed || state is SupportChatMessagesError;
-        if (shouldEmit) emit(SupportChatMessagesSuccess());
+        if (!silent || changed || state is SupportChatMessagesError) {
+          emit(SupportChatMessagesSuccess());
+        }
         // Opening the chat marks staff replies as read; on silent polls only
         // do it when something new actually arrived.
         if (!silent || changed) markRead();
@@ -176,45 +164,36 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
       (failure) => emit(SupportChatOlderMessagesError(failure.errMessage)),
       (data) {
         if (data.status != true) {
-          emit(
-            SupportChatOlderMessagesError(
-              data.message ?? 'Something went wrong',
-            ),
-          );
+          emit(SupportChatOlderMessagesError(_messageOrDefault(data.message)));
           return;
         }
-        final older = SupportChatRules.sortedMessagesDesc(
+        final older = SupportChatRules.filterNewMessages(
           data.messages ?? const [],
+          messages,
         );
         if (older.isEmpty) {
+          // Either no more history, or the backend reported more but
+          // returned none: stop asking instead of re-fetching on every
+          // scroll.
           _hasMoreOlder = false;
-          emit(SupportChatMessagesSuccess());
-          return;
+        } else {
+          _replaceMessages(
+            SupportChatRules.sortedMessagesDesc([...messages, ...older]),
+          );
+          _updateHasMore(data.pagination?.total);
         }
-        final newOnes = SupportChatRules.filterNewMessages(older, messages);
-        if (newOnes.isEmpty) {
-          // The backend reported more history but returned none; stop asking
-          // instead of re-fetching the same page on every scroll.
-          _hasMoreOlder = false;
-          emit(SupportChatMessagesSuccess());
-          return;
-        }
-        messages
-          ..addAll(newOnes)
-          ..sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0));
-        _updateHasMore(data.pagination?.total);
         emit(SupportChatMessagesSuccess());
       },
     );
   }
 
+  /// Fetches messages newer than the newest one on screen.
   Future<void> poll() async {
     if (!_started || _isPollingRequest || isClosed) return;
     // Never race a message the user is currently sending.
     if (isSending || isSendingImage) return;
 
     final newestId = messages.isEmpty ? null : messages.first.id;
-
     if (newestId == null) {
       // Nothing loaded yet (or an empty thread): refresh silently.
       await loadMessages(silent: true);
@@ -243,10 +222,9 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
 
         messages.insertAll(0, incoming);
         emit(SupportChatReceivingNewMessages());
-        final hasIncomingFromSupport = incoming.any(
-          (m) => m.fromSupport && m.isDeleted != true,
-        );
-        if (hasIncomingFromSupport) markRead();
+        if (incoming.any((m) => m.fromSupport && m.isDeleted != true)) {
+          markRead();
+        }
       },
     );
   }
@@ -262,15 +240,8 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
           'HelpSupportChatCubit markRead failed: ${failure.errMessage}',
         ),
         (data) {
-          final updated = SupportChatRules.markAllMessagesRead(messages);
-          messages
-            ..clear()
-            ..addAll(updated);
-          if (data.unreadCount != null) {
-            _unreadCubit.setCount(data.unreadCount!);
-          } else {
-            _unreadCubit.setCount(0);
-          }
+          _replaceMessages(SupportChatRules.markAllMessagesRead(messages));
+          _unreadCubit.setCount(data.unreadCount ?? 0);
           emit(SupportChatMarkedRead());
         },
       );
@@ -288,25 +259,7 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     final result = await _repository.sendTextMessage(body: body);
     if (isClosed) return false;
     isSending = false;
-
-    return result.fold(
-      (failure) {
-        emit(SupportChatMessageSendError(failure.errMessage));
-        return false;
-      },
-      (data) {
-        final message = data.supportMessage;
-        if (data.status != true || message == null) {
-          emit(
-            SupportChatMessageSendError(data.message ?? 'Something went wrong'),
-          );
-          return false;
-        }
-        _addSentMessage(message);
-        emit(SupportChatMessageSent());
-        return true;
-      },
-    );
+    return _handleSent(result);
   }
 
   Future<bool> sendImage(String imagePath) async {
@@ -316,7 +269,6 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
       emit(SupportChatMessageSendError('unsupportedImageType'));
       return false;
     }
-
     if (!await SupportChatRules.validateImageFile(imagePath)) {
       emit(SupportChatMessageSendError('imageTooLarge'));
       return false;
@@ -328,7 +280,11 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     final result = await _repository.sendImageMessage(imagePath: imagePath);
     if (isClosed) return false;
     isSendingImage = false;
+    return _handleSent(result);
+  }
 
+  /// Inserts the created message on success, emits an error otherwise.
+  bool _handleSent(Either<Failure, SendSupportMessageResponse> result) {
     return result.fold(
       (failure) {
         emit(SupportChatMessageSendError(failure.errMessage));
@@ -337,29 +293,45 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
       (data) {
         final message = data.supportMessage;
         if (data.status != true || message == null) {
-          emit(
-            SupportChatMessageSendError(data.message ?? 'Something went wrong'),
-          );
+          emit(SupportChatMessageSendError(_messageOrDefault(data.message)));
           return false;
         }
-        _addSentMessage(message);
+        if (message.id == null || messages.every((m) => m.id != message.id)) {
+          messages.insert(0, message);
+        }
         emit(SupportChatMessageSent());
         return true;
       },
     );
   }
 
-  void _addSentMessage(SupportMessageModel message) {
-    if (message.id != null && messages.any((m) => m.id == message.id)) return;
-    messages.insert(0, message);
+  void _startPolling() {
+    _stopPolling();
+    _pollTimer = Timer.periodic(_pollInterval, (_) => poll());
+  }
+
+  void _stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
+
+  void _replaceMessages(List<SupportMessageModel> items) {
+    messages
+      ..clear()
+      ..addAll(items);
   }
 
   void _updateHasMore(int? total) {
     _hasMoreOlder = SupportChatRules.hasMoreOlder(messages, total, _pageSize);
   }
 
+  static String _messageOrDefault(String? message) =>
+      (message == null || message.trim().isEmpty)
+      ? LocaleKeys.errorUnexpected
+      : message;
+
   @override
-  Future<void> close() async {
+  Future<void> close() {
     _stopPolling();
     WidgetsBinding.instance.removeObserver(this);
     return super.close();

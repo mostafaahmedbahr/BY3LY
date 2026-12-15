@@ -1,50 +1,9 @@
-/// Safe parsing helpers for the support chat API. The backend may send the
-/// same field as `int`, `double`, `String` or `null` depending on the
-/// endpoint, so every value is normalised before it reaches a strongly typed
-/// field.
-int? _toInt(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString().trim());
-}
-
-String? _toStr(dynamic value) {
-  if (value == null) return null;
-  return value.toString();
-}
-
-bool? _toBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-Map<String, dynamic>? _asMap(dynamic value) {
-  if (value is Map<String, dynamic>) return value;
-  if (value is Map) return Map<String, dynamic>.from(value);
-  return null;
-}
+// Models for the support chat API. The backend may send the same field as
+// `int`, `double`, `String` or `null` depending on the endpoint, so every
+// value is normalised before it reaches a strongly typed field.
 
 class SupportMessageModel {
-  int? id;
-  int? conversationId;
-  int? senderId;
-  String? senderRole;
-  bool? isMine;
-  bool? isFromSupport;
-  String? type;
-  String? body;
-  String? image;
-  bool? isRead;
-  String? readAt;
-  bool? isDeleted;
-  String? createdAt;
-
-  SupportMessageModel({
+  const SupportMessageModel({
     this.id,
     this.conversationId,
     this.senderId,
@@ -60,39 +19,36 @@ class SupportMessageModel {
     this.createdAt,
   });
 
-  SupportMessageModel.fromJson(Map<String, dynamic> json) {
-    id = _toInt(json['id']);
-    conversationId = _toInt(json['conversation_id']);
-    senderId = _toInt(json['sender_id']);
-    senderRole = _toStr(json['sender_role']);
-    isMine = _toBool(json['is_mine']);
-    isFromSupport = _toBool(json['is_from_support']);
-    type = _toStr(json['type']);
-    body = _toStr(json['body']);
-    image = _toStr(json['image']);
-    isRead = _toBool(json['is_read']);
-    readAt = _toStr(json['read_at']);
-    isDeleted = _toBool(json['is_deleted']);
-    createdAt = _toStr(json['created_at']);
-  }
+  factory SupportMessageModel.fromJson(Map<String, dynamic> json) =>
+      SupportMessageModel(
+        id: _asInt(json['id']),
+        conversationId: _asInt(json['conversation_id']),
+        senderId: _asInt(json['sender_id']),
+        senderRole: json['sender_role']?.toString(),
+        isMine: _asBool(json['is_mine']),
+        isFromSupport: _asBool(json['is_from_support']),
+        type: json['type']?.toString(),
+        body: json['body']?.toString(),
+        image: json['image']?.toString(),
+        isRead: _asBool(json['is_read']),
+        readAt: json['read_at']?.toString(),
+        isDeleted: _asBool(json['is_deleted']),
+        createdAt: json['created_at']?.toString(),
+      );
 
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic>{};
-    data['id'] = id;
-    data['conversation_id'] = conversationId;
-    data['sender_id'] = senderId;
-    data['sender_role'] = senderRole;
-    data['is_mine'] = isMine;
-    data['is_from_support'] = isFromSupport;
-    data['type'] = type;
-    data['body'] = body;
-    data['image'] = image;
-    data['is_read'] = isRead;
-    data['read_at'] = readAt;
-    data['is_deleted'] = isDeleted;
-    data['created_at'] = createdAt;
-    return data;
-  }
+  final int? id;
+  final int? conversationId;
+  final int? senderId;
+  final String? senderRole;
+  final bool? isMine;
+  final bool? isFromSupport;
+  final String? type;
+  final String? body;
+  final String? image;
+  final bool? isRead;
+  final String? readAt;
+  final bool? isDeleted;
+  final String? createdAt;
 
   bool get isImage => type == 'image' && (image?.isNotEmpty ?? false);
 
@@ -100,8 +56,29 @@ class SupportMessageModel {
       isFromSupport == true ||
       (senderRole != null && senderRole!.toLowerCase() != 'user');
 
+  /// Sent by the current user (anything not from staff counts as mine).
+  bool get sentByMe => isMine == true || !fromSupport;
+
+  bool get hasBody => body?.trim().isNotEmpty ?? false;
+
   DateTime? get createdAtDate =>
       createdAt == null ? null : DateTime.tryParse(createdAt!)?.toLocal();
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'conversation_id': conversationId,
+    'sender_id': senderId,
+    'sender_role': senderRole,
+    'is_mine': isMine,
+    'is_from_support': isFromSupport,
+    'type': type,
+    'body': body,
+    'image': image,
+    'is_read': isRead,
+    'read_at': readAt,
+    'is_deleted': isDeleted,
+    'created_at': createdAt,
+  };
 
   SupportMessageModel copyWith({
     String? body,
@@ -129,13 +106,7 @@ class SupportMessageModel {
 }
 
 class SupportPagination {
-  int? total;
-  int? perPage;
-  int? currentPage;
-  int? totalPages;
-  int? lastPage;
-
-  SupportPagination({
+  const SupportPagination({
     this.total,
     this.perPage,
     this.currentPage,
@@ -143,124 +114,179 @@ class SupportPagination {
     this.lastPage,
   });
 
-  SupportPagination.fromJson(Map<String, dynamic> json) {
-    total = _toInt(json['total']);
-    perPage = _toInt(json['per_page']);
-    currentPage = _toInt(json['current_page']);
-    totalPages = _toInt(json['total_pages']) ?? _toInt(json['last_page']);
-    lastPage = _toInt(json['last_page']) ?? totalPages;
+  factory SupportPagination.fromJson(Map<String, dynamic> json) {
+    final totalPages = _asInt(json['total_pages']) ?? _asInt(json['last_page']);
+    return SupportPagination(
+      total: _asInt(json['total']),
+      perPage: _asInt(json['per_page']),
+      currentPage: _asInt(json['current_page']),
+      totalPages: totalPages,
+      lastPage: _asInt(json['last_page']) ?? totalPages,
+    );
   }
 
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic>{};
-    data['total'] = total;
-    data['per_page'] = perPage;
-    data['current_page'] = currentPage;
-    data['total_pages'] = totalPages;
-    data['last_page'] = lastPage;
-    return data;
-  }
+  final int? total;
+  final int? perPage;
+  final int? currentPage;
+  final int? totalPages;
+  final int? lastPage;
+
+  Map<String, dynamic> toJson() => {
+    'total': total,
+    'per_page': perPage,
+    'current_page': currentPage,
+    'total_pages': totalPages,
+    'last_page': lastPage,
+  };
 }
 
 class SupportConversationResponse {
-  bool? status;
-  String? message;
-  int? conversationId;
+  const SupportConversationResponse({
+    this.status,
+    this.message,
+    this.conversationId,
+  });
 
-  SupportConversationResponse({this.status, this.message, this.conversationId});
-
-  SupportConversationResponse.fromJson(Map<String, dynamic> json) {
-    status = _toBool(json['status']);
-    message = _toStr(json['message']);
+  factory SupportConversationResponse.fromJson(Map<String, dynamic> json) {
     // The thread payload differs per release; look for the id in every
     // shape the backend is known to produce.
     final data = _asMap(json['data']);
     final conversation = _asMap(data?['conversation']) ?? data;
-    conversationId = _toInt(
-      conversation?['id'] ?? data?['conversation_id'] ?? data?['id'],
+    return SupportConversationResponse(
+      status: _asBool(json['status']),
+      message: json['message']?.toString(),
+      conversationId: _asInt(
+        conversation?['id'] ?? data?['conversation_id'] ?? data?['id'],
+      ),
     );
   }
+
+  final bool? status;
+  final String? message;
+  final int? conversationId;
 }
 
 class SupportMessagesResponse {
-  bool? status;
-  String? message;
-  List<SupportMessageModel>? messages;
-  SupportPagination? pagination;
-
-  SupportMessagesResponse({
+  const SupportMessagesResponse({
     this.status,
     this.message,
     this.messages,
     this.pagination,
   });
 
-  SupportMessagesResponse.fromJson(Map<String, dynamic> json) {
-    status = _toBool(json['status']);
-    message = _toStr(json['message']);
+  factory SupportMessagesResponse.fromJson(Map<String, dynamic> json) {
     final data = _asMap(json['data']);
-    messages = data?['messages'] == null
-        ? null
-        : (data!['messages'] as List)
+    return SupportMessagesResponse(
+      status: _asBool(json['status']),
+      message: json['message']?.toString(),
+      messages: switch (data?['messages']) {
+        final List list =>
+          list
               .whereType<Map<String, dynamic>>()
               .map(SupportMessageModel.fromJson)
-              .toList();
-    pagination = data?['pagination'] == null
-        ? null
-        : SupportPagination.fromJson(data!['pagination']);
+              .toList(),
+        _ => null,
+      },
+      pagination: switch (_asMap(data?['pagination'])) {
+        final Map<String, dynamic> p => SupportPagination.fromJson(p),
+        _ => null,
+      },
+    );
   }
+
+  final bool? status;
+  final String? message;
+  final List<SupportMessageModel>? messages;
+  final SupportPagination? pagination;
 }
 
 class SendSupportMessageResponse {
-  bool? status;
-  String? message;
-  SupportMessageModel? supportMessage;
+  const SendSupportMessageResponse({
+    this.status,
+    this.message,
+    this.supportMessage,
+  });
 
-  SendSupportMessageResponse({this.status, this.message, this.supportMessage});
-
-  SendSupportMessageResponse.fromJson(Map<String, dynamic> json) {
-    status = _toBool(json['status']);
+  factory SendSupportMessageResponse.fromJson(Map<String, dynamic> json) {
     final data = _asMap(json['data']);
     // `data.message` holds the created message object; some releases send
     // it at the top level instead.
     final messageMap = _asMap(data?['message']) ?? _asMap(json['message']);
-    if (messageMap != null) {
-      supportMessage = SupportMessageModel.fromJson(messageMap);
-      // Top-level `message` is the created-message object on the send
-      // endpoint; only keep it as text when it actually is text.
-      message = _toStr(json['message'] is String ? json['message'] : null);
-    } else {
-      message = _toStr(json['message']);
-    }
+    final topMessage = json['message'];
+    return SendSupportMessageResponse(
+      status: _asBool(json['status']),
+      // Top-level `message` may be the created-message object; only keep it
+      // as text when it actually is text.
+      message: messageMap != null
+          ? (topMessage is String ? topMessage : null)
+          : topMessage?.toString(),
+      supportMessage: messageMap == null
+          ? null
+          : SupportMessageModel.fromJson(messageMap),
+    );
   }
+
+  final bool? status;
+  final String? message;
+  final SupportMessageModel? supportMessage;
 }
 
-class SupportUnreadResponse {
-  bool? status;
-  String? message;
-  int? unreadCount;
+/// Envelope carrying an `unread_count`, either inside `data` or at the top
+/// level. Shared by the unread-count and mark-read endpoints.
+abstract class _UnreadCountEnvelope {
+  const _UnreadCountEnvelope({this.status, this.message, this.unreadCount});
 
-  SupportUnreadResponse({this.status, this.message, this.unreadCount});
+  final bool? status;
+  final String? message;
+  final int? unreadCount;
 
-  SupportUnreadResponse.fromJson(Map<String, dynamic> json) {
-    status = _toBool(json['status']);
-    message = _toStr(json['message']);
-    final data = _asMap(json['data']);
-    unreadCount = _toInt(data?['unread_count']) ?? _toInt(json['unread_count']);
-  }
+  static int? parseCount(Map<String, dynamic> json) =>
+      _asInt(_asMap(json['data'])?['unread_count']) ??
+      _asInt(json['unread_count']);
 }
 
-class SupportReadResponse {
-  bool? status;
-  String? message;
-  int? unreadCount;
+class SupportUnreadResponse extends _UnreadCountEnvelope {
+  const SupportUnreadResponse({super.status, super.message, super.unreadCount});
 
-  SupportReadResponse({this.status, this.message, this.unreadCount});
-
-  SupportReadResponse.fromJson(Map<String, dynamic> json) {
-    status = _toBool(json['status']);
-    message = _toStr(json['message']);
-    final data = _asMap(json['data']);
-    unreadCount = _toInt(data?['unread_count']) ?? _toInt(json['unread_count']);
-  }
+  factory SupportUnreadResponse.fromJson(Map<String, dynamic> json) =>
+      SupportUnreadResponse(
+        status: _asBool(json['status']),
+        message: json['message']?.toString(),
+        unreadCount: _UnreadCountEnvelope.parseCount(json),
+      );
 }
+
+class SupportReadResponse extends _UnreadCountEnvelope {
+  const SupportReadResponse({super.status, super.message, super.unreadCount});
+
+  factory SupportReadResponse.fromJson(Map<String, dynamic> json) =>
+      SupportReadResponse(
+        status: _asBool(json['status']),
+        message: json['message']?.toString(),
+        unreadCount: _UnreadCountEnvelope.parseCount(json),
+      );
+}
+
+int? _asInt(Object? v) => switch (v) {
+  int() => v,
+  num() => v.toInt(),
+  String() => int.tryParse(v.trim()),
+  _ => null,
+};
+
+bool? _asBool(Object? v) => switch (v) {
+  bool() => v,
+  num() => v != 0,
+  String() => switch (v.toLowerCase().trim()) {
+    'true' || '1' => true,
+    'false' || '0' => false,
+    _ => null,
+  },
+  _ => null,
+};
+
+Map<String, dynamic>? _asMap(Object? v) => switch (v) {
+  Map<String, dynamic>() => v,
+  Map() => Map<String, dynamic>.from(v),
+  _ => null,
+};

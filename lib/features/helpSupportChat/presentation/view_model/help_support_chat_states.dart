@@ -1,36 +1,36 @@
-abstract class HelpSupportChatStates {}
+// States are not `const` on purpose: a const instance is identical to the
+// previous one, and Cubit.emit drops a state equal to the current state.
+sealed class HelpSupportChatStates {}
 
-class HelpSupportChatInitState extends HelpSupportChatStates {}
+final class HelpSupportChatInitState extends HelpSupportChatStates {}
 
-class SupportChatConversationLoading extends HelpSupportChatStates {}
+final class SupportChatMessagesLoading extends HelpSupportChatStates {}
 
-class SupportChatMessagesLoading extends HelpSupportChatStates {}
+final class SupportChatMessagesSuccess extends HelpSupportChatStates {}
 
-class SupportChatMessagesSuccess extends HelpSupportChatStates {}
-
-class SupportChatMessagesError extends HelpSupportChatStates {
-  final String message;
+final class SupportChatMessagesError extends HelpSupportChatStates {
   SupportChatMessagesError(this.message);
+  final String message;
 }
 
-class SupportChatLoadingOlderMessages extends HelpSupportChatStates {}
+final class SupportChatLoadingOlderMessages extends HelpSupportChatStates {}
 
-class SupportChatOlderMessagesError extends HelpSupportChatStates {
-  final String message;
+final class SupportChatOlderMessagesError extends HelpSupportChatStates {
   SupportChatOlderMessagesError(this.message);
-}
-
-class SupportChatReceivingNewMessages extends HelpSupportChatStates {}
-
-class SupportChatMessageSending extends HelpSupportChatStates {}
-
-class SupportChatImageSending extends HelpSupportChatStates {}
-
-class SupportChatMessageSent extends HelpSupportChatStates {}
-
-class SupportChatMessageSendError extends HelpSupportChatStates {
   final String message;
-  SupportChatMessageSendError(this.message);
 }
 
-class SupportChatMarkedRead extends HelpSupportChatStates {}
+final class SupportChatReceivingNewMessages extends HelpSupportChatStates {}
+
+final class SupportChatMessageSending extends HelpSupportChatStates {}
+
+final class SupportChatImageSending extends HelpSupportChatStates {}
+
+final class SupportChatMessageSent extends HelpSupportChatStates {}
+
+final class SupportChatMessageSendError extends HelpSupportChatStates {
+  SupportChatMessageSendError(this.message);
+  final String message;
+}
+
+final class SupportChatMarkedRead extends HelpSupportChatStates {}

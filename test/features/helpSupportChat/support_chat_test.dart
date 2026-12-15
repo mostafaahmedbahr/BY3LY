@@ -5,7 +5,7 @@ import 'package:by3ly/core/app_services/local_services/cache_token.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
 import 'package:by3ly/features/helpSupportChat/data/models/support_models.dart';
-import 'package:by3ly/features/helpSupportChat/data/repos/support_chat_repository_impl.dart';
+import 'package:by3ly/features/helpSupportChat/data/repos/support_chat_repository.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/view_model/help_support_chat_cubit.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/view_model/help_support_chat_states.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/view_model/support_chat_rules.dart';
@@ -21,9 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// In-memory support backend used by cubit integration tests.
-class FakeSupportChatRepo extends SupportChatRepositoryImpl {
-  FakeSupportChatRepo() : super(null);
-
+class FakeSupportChatRepo implements SupportChatRepository {
   bool failConversation = false;
   bool failMessages = false;
   bool failSend = false;
