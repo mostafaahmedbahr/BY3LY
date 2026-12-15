@@ -1,12 +1,11 @@
-import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/features/helpSupport/presentation/view-model/social_links_config.dart';
+import 'package:by3ly/features/helpSupport/presentation/view_model/social_links_config.dart';
+import 'package:by3ly/features/helpSupport/presentation/view_model/support_contact_launcher.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// "Follow us on" card: a row of round brand logos. Each one opens the
 /// official page in its app (Facebook / Instagram / TikTok / WhatsApp),
@@ -15,14 +14,7 @@ class SocialLinksWidget extends StatelessWidget {
   const SocialLinksWidget({super.key});
 
   Future<void> _open(BuildContext context, SocialLink link) async {
-    var ok = false;
-    try {
-      // No canLaunchUrl here: on Android 11+ it returns false for https
-      // without extra <queries>, even though launching works fine.
-      ok = await launchUrl(link.uri, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      logError('SocialLinksWidget: launch error for ${link.name} — $e');
-    }
+    final ok = await SupportContactLauncher.openSocial(link);
     if (!ok && context.mounted) {
       Toast.showErrorToast(
         context: context,

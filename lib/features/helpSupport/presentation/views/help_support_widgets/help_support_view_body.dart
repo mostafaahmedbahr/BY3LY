@@ -1,22 +1,20 @@
 import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/features/helpSupport/presentation/view_model/help_support_config.dart';
+import 'package:by3ly/features/helpSupport/presentation/view_model/support_contact_launcher.dart';
 import 'package:by3ly/lang/locale_keys.dart';
-import 'package:by3ly/features/helpSupport/presentation/view-model/help_support_config.dart';
-import 'package:by3ly/features/helpSupport/presentation/view-model/help_support_cubit.dart';
-import 'package:by3ly/features/helpSupportChat/presentation/views/help_support_chat_view.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:page_transition/page_transition.dart';
 
+import 'help_support_chat_tile.dart';
 import 'help_support_list_item_widget.dart';
 import 'social_links_widget.dart';
-import 'package:by3ly/core/utils/guest_guard.dart';
-import 'package:by3ly/features/helpSupportChat/presentation/view_model/support_unread_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HelpSupportViewBody extends StatelessWidget {
   const HelpSupportViewBody({super.key});
+
+  static const _emailColor = Color(0xff2563EB);
+  static const _phoneColor = Color(0xff16A34A);
 
   /// Copies the support contact to the clipboard and tells the user —
   /// used when neither a mail client nor a dialer is available.
@@ -33,36 +31,14 @@ class HelpSupportViewBody extends StatelessWidget {
     );
   }
 
-  Future<void> _openChat(BuildContext context) async {
-    // The support thread is account-scoped; visitors are asked to log in.
-    if (!await GuestGuard.requireLogin(context)) return;
-    if (!context.mounted) return;
-    Navigator.push(
-      context,
-      PageTransition(
-        type: PageTransitionType.fade,
-        child: const HelpSupportChatView(),
-      ),
-    ).then((_) {
-      // Staff replies were marked as read inside the chat; sync the badge.
-      if (context.mounted) SupportUnreadCubit.get(context).refresh();
-    });
-  }
-
-  Future<void> _openEmail(BuildContext context) async {
-    final ok = await HelpSupportCubit.get(
-      context,
-    ).sendEmail(subject: context.tr(LocaleKeys.helpAndSupport));
-    if (!ok && context.mounted) {
-      await _copyAndNotify(context, HelpSupportConfig.email);
-    }
-  }
-
-  Future<void> _openCall(BuildContext context) async {
-    final ok = await HelpSupportCubit.get(context).makePhoneCall();
-    if (!ok && context.mounted) {
-      await _copyAndNotify(context, HelpSupportConfig.phone);
-    }
+  /// Runs [launch]; when it fails, copies [fallback] instead.
+  Future<void> _launchOrCopy(
+    BuildContext context,
+    Future<bool> Function() launch,
+    String fallback,
+  ) async {
+    final ok = await launch();
+    if (!ok && context.mounted) await _copyAndNotify(context, fallback);
   }
 
   @override
@@ -72,38 +48,34 @@ class HelpSupportViewBody extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         children: [
-          BlocBuilder<SupportUnreadCubit, SupportUnreadStates>(
-            builder: (context, _) => HelpSupportListItemWidget(
-              icon: Icons.chat_bubble_rounded,
-              iconColor: AppColors.secondColor,
-              onTap: () => _openChat(context),
-              title: context.tr(LocaleKeys.chat),
-              subTitle: context.tr(LocaleKeys.speakWithUsDirectly),
-              unreadCount: SupportUnreadCubit.get(context).count,
-            ),
-          ),
+          const HelpSupportChatTile(),
           HelpSupportListItemWidget(
             icon: Icons.mail_rounded,
-            iconColor: const Color(0xff2563EB),
-            onTap: () => _openEmail(context),
+            iconColor: _emailColor,
             title: context.tr(LocaleKeys.email),
             subTitle: HelpSupportConfig.email,
+            onTap: () {
+              final subject = context.tr(LocaleKeys.helpAndSupport);
+              _launchOrCopy(
+                context,
+                () => SupportContactLauncher.sendEmail(subject: subject),
+                HelpSupportConfig.email,
+              );
+            },
           ),
           HelpSupportListItemWidget(
             icon: Icons.phone_rounded,
-            iconColor: const Color(0xff16A34A),
-            onTap: () => _openCall(context),
+            iconColor: _phoneColor,
             title: context.tr(LocaleKeys.callUs),
             subTitle: HelpSupportConfig.phone,
+            onTap: () => _launchOrCopy(
+              context,
+              SupportContactLauncher.makePhoneCall,
+              HelpSupportConfig.phone,
+            ),
           ),
           const SocialLinksWidget(),
-          // HelpSupportListItemWidget(
-          //   icon: Icons.flag_rounded,
-          //   iconColor: AppColors.redColor,
-          //   onTap: () => _openReport(context),
-          //   title: context.tr(LocaleKeys.report),
-          //   subTitle: context.tr(LocaleKeys.reportProduct),
-          // ),
+          // FAQ section is hidden for now; re-enable with:
           // const SizedBox(height: 16),
           // const CommonQuestionsWidget(),
         ],

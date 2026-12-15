@@ -1,6 +1,5 @@
-import 'package:by3ly/features/helpSupport/presentation/view-model/help_support_config.dart';
-import 'package:by3ly/features/helpSupport/presentation/view-model/help_support_cubit.dart';
-import 'package:by3ly/features/helpSupport/presentation/view-model/help_support_states.dart';
+import 'package:by3ly/features/helpSupport/presentation/view_model/help_support_config.dart';
+import 'package:by3ly/features/helpSupport/presentation/view_model/support_contact_launcher.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/features/helpSupport/presentation/views/help_support_view.dart';
 import 'package:by3ly/features/helpSupport/presentation/views/help_support_widgets/common_questions_widget.dart';
@@ -63,11 +62,8 @@ Widget _testApp({Widget? child}) {
       fallbackLocale: const Locale('en'),
       assetLoader: const CodegenLoader(),
       child: Builder(
-        builder: (context) => MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (_) => HelpSupportCubit()),
-            BlocProvider(create: (_) => SupportUnreadCubit(_StubSupportRepo())),
-          ],
+        builder: (context) => BlocProvider(
+          create: (_) => SupportUnreadCubit(_StubSupportRepo()),
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             locale: context.locale,
@@ -118,22 +114,17 @@ void main() {
     });
   });
 
-  group('HelpSupportCubit', () {
-    test('starts in HelpSupportInitState', () {
-      final cubit = HelpSupportCubit();
-      expect(cubit.state, isA<HelpSupportInitState>());
-      cubit.close();
-    });
-
+  group('SupportContactLauncher', () {
     test(
       'launch methods return false instead of throwing on failure',
       () async {
-        final cubit = HelpSupportCubit();
-        // No mail client / dialer plugin in the test binding — the cubit
+        // No mail client / dialer plugin in the test binding — the launcher
         // must degrade gracefully instead of crashing.
-        expect(await cubit.sendEmail(subject: 'test'), isFalse);
-        expect(await cubit.makePhoneCall(), isFalse);
-        cubit.close();
+        expect(
+          await SupportContactLauncher.sendEmail(subject: 'test'),
+          isFalse,
+        );
+        expect(await SupportContactLauncher.makePhoneCall(), isFalse);
       },
     );
   });

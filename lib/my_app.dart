@@ -14,7 +14,6 @@ import 'main_importants.dart';
 import 'features/changeLang/presentation/view_model/change_lang_cubit.dart';
 import 'features/chat/presentation/view_model/chat_unread_cubit.dart';
 import 'features/fav/data/repos/fav_repos_imple.dart';
-import 'features/helpSupport/presentation/view-model/help_support_cubit.dart';
 import 'features/layout/presentation/view_model/layout_cubit.dart';
 import 'features/privacy/data/repos/privacy_repo_imple.dart';
 import 'features/privacy/presentation/view_model/privacy_cubit.dart';
@@ -54,7 +53,6 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (context) => PrivacyCubit(getIt.get<PrivacyRepoImpl>()),
         ),
-        BlocProvider(create: (context) => HelpSupportCubit()),
         BlocProvider(
           create: (context) => HelpSupportChatCubit(
             getIt.get<SupportChatRepositoryImpl>(),
