@@ -29,7 +29,7 @@ import 'package:by3ly/features/otp/data/repos/otp_repo_impl.dart';
 import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
 import 'package:by3ly/features/privacy/data/repos/privacy_repo_impl.dart';
 import 'package:by3ly/features/productDetails/data/repos/product_details_repo_impl.dart';
-import 'package:by3ly/features/productSeller/data/repos/product_seller_repos_imple.dart';
+import 'package:by3ly/features/productSeller/data/repos/product_seller_repo_impl.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos_imple.dart';
 import 'package:by3ly/features/register/data/repos/register_repo_imple.dart';
 import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos_imple.dart';

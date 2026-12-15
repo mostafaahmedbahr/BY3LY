@@ -6,7 +6,7 @@ import 'package:by3ly/features/fav/data/models/fav_model.dart';
 import 'package:by3ly/features/fav/data/repos/fav_repos.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'package:by3ly/features/productSeller/data/models/product_seller_model.dart';
-import 'package:by3ly/features/productSeller/data/repos/product_seller_repos.dart';
+import 'package:by3ly/features/productSeller/data/repos/product_seller_repo.dart';
 import 'package:by3ly/features/productSeller/presentation/view_model/product_seller_cubit.dart';
 import 'package:by3ly/features/productSeller/presentation/view_model/product_seller_states.dart';
 import 'package:by3ly/features/productSeller/presentation/views/seller_widgets/seller_hero_card.dart';
@@ -315,11 +315,11 @@ void main() {
   });
 
   group('ProductSellerCubit', () {
-    test('initial state is ProductSellerInitState', () {
+    test('initial state is ProductSellerInitialState', () {
       final cubit = ProductSellerCubit(FakeProductSellerRepo());
-      expect(cubit.state, isA<ProductSellerInitState>());
-      expect(cubit.state.toString(), 'ProductSellerInitState');
-      expect(cubit.sellerDataIndex, 1);
+      expect(cubit.state, isA<ProductSellerInitialState>());
+      expect(cubit.state.toString(), 'ProductSellerInitialState');
+      expect(cubit.selectedTab, SellerTab.profile);
       cubit.close();
     });
 
@@ -336,8 +336,8 @@ void main() {
       expect(repo.lastSellerId, 7);
       expect(events[0], isA<GetProductSellerDataLoadingState>());
       expect(events.last, isA<GetProductSellerDataSuccessState>());
-      expect(cubit.productSellerModel?.data?.seller?.id, 7);
-      expect(cubit.productSellerModel?.data?.products?.length, 2);
+      expect(cubit.seller?.id, 7);
+      expect(cubit.products.length, 2);
       await sub.cancel();
       await cubit.close();
     });
@@ -357,27 +357,24 @@ void main() {
         (events.last as GetProductSellerDataErrorState).error,
         'fetch failed',
       );
-      expect(cubit.productSellerModel, isNull);
+      expect(cubit.seller, isNull);
       await sub.cancel();
       await cubit.close();
     });
 
-    test(
-      'changeSellerDataIndex updates the index and emits SellerDataIndexState',
-      () async {
-        final cubit = ProductSellerCubit(FakeProductSellerRepo());
-        final events = <ProductSellerStates>[];
-        final sub = cubit.stream.listen(events.add);
+    test('selectTab updates the tab and emits SellerTabChangedState', () async {
+      final cubit = ProductSellerCubit(FakeProductSellerRepo());
+      final events = <ProductSellerStates>[];
+      final sub = cubit.stream.listen(events.add);
 
-        cubit.changeSellerDataIndex(2);
-        await Future<void>.delayed(Duration.zero);
+      cubit.selectTab(SellerTab.liveAds);
+      await Future<void>.delayed(Duration.zero);
 
-        expect(cubit.sellerDataIndex, 2);
-        expect(events.single, isA<SellerDataIndexState>());
-        await sub.cancel();
-        await cubit.close();
-      },
-    );
+      expect(cubit.selectedTab, SellerTab.liveAds);
+      expect(events.single, isA<SellerTabChangedState>());
+      await sub.cancel();
+      await cubit.close();
+    });
 
     test('loadMore fetches page 2 and appends without duplicates', () async {
       final repo = FakeProductSellerRepo(
@@ -390,15 +387,12 @@ void main() {
 
       await cubit.getProductSellerData(sellerId: 7);
       expect(cubit.hasMore, isTrue);
-      await cubit.getProductSellerData(sellerId: 7, loadMore: true);
+      await cubit.loadMore();
       await Future<void>.delayed(Duration.zero);
 
       expect(repo.calls, 2);
       expect(repo.lastPage, 2);
-      expect(cubit.productSellerModel!.data!.products!.map((p) => p.id), [
-        21,
-        22,
-      ]);
+      expect(cubit.products.map((p) => p.id), [21, 22]);
       expect(cubit.isLoadingMore, isFalse);
       expect(cubit.hasMore, isFalse);
       expect(events.last, isA<GetProductSellerDataSuccessState>());
@@ -412,7 +406,7 @@ void main() {
       await cubit.getProductSellerData(sellerId: 7);
       expect(cubit.hasMore, isFalse);
 
-      await cubit.getProductSellerData(sellerId: 7, loadMore: true);
+      await cubit.loadMore();
       expect(repo.calls, 1);
       await cubit.close();
     });
@@ -427,13 +421,80 @@ void main() {
       final sub = cubit.stream.listen(events.add);
 
       await cubit.getProductSellerData(sellerId: 7);
-      await cubit.getProductSellerData(sellerId: 7, loadMore: true);
+      await cubit.loadMore();
       await Future<void>.delayed(Duration.zero);
 
       expect(events.last, isA<GetProductSellerDataPaginationErrorState>());
-      expect(cubit.productSellerModel!.data!.products!.single.id, 21);
+      expect(cubit.products.single.id, 21);
       expect(cubit.isLoadingMore, isFalse);
       await sub.cancel();
+      await cubit.close();
+    });
+
+    test('loadMore before the first load does nothing', () async {
+      final repo = FakeProductSellerRepo();
+      final cubit = ProductSellerCubit(repo);
+
+      await cubit.loadMore();
+
+      expect(repo.calls, 0);
+      expect(cubit.state, isA<ProductSellerInitialState>());
+      await cubit.close();
+    });
+
+    test('a response without a seller is an error, not a success', () async {
+      final repo = FakeProductSellerRepo(
+        pageOneFixture: {
+          'status': false,
+          'data': {'products': const []},
+        },
+      );
+      final cubit = ProductSellerCubit(repo);
+
+      await cubit.getProductSellerData(sellerId: 7);
+
+      expect(cubit.state, isA<GetProductSellerDataErrorState>());
+      final error = (cubit.state as GetProductSellerDataErrorState).error;
+      expect(error, isNot('null'));
+      expect(error, isNotEmpty);
+      expect(cubit.seller, isNull);
+      await cubit.close();
+    });
+
+    test('a failed reload keeps the seller already shown', () async {
+      final repo = FakeProductSellerRepo();
+      final cubit = ProductSellerCubit(repo);
+      await cubit.getProductSellerData(sellerId: 7);
+
+      repo.shouldFail = true;
+      await cubit.getProductSellerData(sellerId: 7);
+
+      expect(cubit.state, isA<GetProductSellerDataErrorState>());
+      expect(cubit.seller?.id, 7);
+      expect(cubit.products.length, 2);
+      await cubit.close();
+    });
+
+    test('products without an id are never dropped as duplicates', () async {
+      final repo = FakeProductSellerRepo(
+        pageOneFixture: {
+          'status': true,
+          'data': {
+            'seller': _sellerJson['data']['seller'],
+            'products': [
+              {'name': 'a'},
+              {'name': 'b'},
+              {'id': 1, 'name': 'c'},
+              {'id': 1, 'name': 'c again'},
+            ],
+          },
+        },
+      );
+      final cubit = ProductSellerCubit(repo);
+
+      await cubit.getProductSellerData(sellerId: 7);
+
+      expect(cubit.products.map((p) => p.name), ['a', 'b', 'c']);
       await cubit.close();
     });
   });
@@ -460,15 +521,15 @@ void main() {
       expect(find.text('بيانات البائع'), findsOneWidget);
       expect(find.text('المعروض الان'), findsOneWidget);
       expect(find.text('المبيعات السابقة'), findsOneWidget);
-      expect(cubit.sellerDataIndex, 1);
+      expect(cubit.selectedTab, SellerTab.profile);
 
       await tester.tap(find.text('المعروض الان'));
       await _settle(tester);
-      expect(cubit.sellerDataIndex, 2);
+      expect(cubit.selectedTab, SellerTab.liveAds);
 
       await tester.tap(find.text('المبيعات السابقة'));
       await _settle(tester);
-      expect(cubit.sellerDataIndex, 3);
+      expect(cubit.selectedTab, SellerTab.previousSales);
 
       await cubit.close();
     });
@@ -483,7 +544,7 @@ void main() {
       await tester.pumpWidget(
         _harness(
           child: CustomScrollView(
-            slivers: [SellerProductsList(products: model.data!.products)],
+            slivers: [SellerProductsList(products: model.data!.products!)],
           ),
         ),
       );
@@ -500,34 +561,17 @@ void main() {
       );
       await _settle(tester);
       expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
-
-      await tester.pumpWidget(
-        _harness(
-          child: const CustomScrollView(
-            slivers: [SellerProductsList(products: null)],
-          ),
-        ),
-      );
-      await _settle(tester);
-      expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
     });
 
     testWidgets('info panel shows seller identity and store', (tester) async {
-      final cubit = ProductSellerCubit(FakeProductSellerRepo());
-      cubit.productSellerModel = ProductSellerModel.fromJson(_sellerJson);
+      final seller = ProductSellerModel.fromJson(_sellerJson).data!.seller!;
 
-      await tester.pumpWidget(
-        _harness(
-          providers: [BlocProvider<ProductSellerCubit>.value(value: cubit)],
-          child: const SellerInfoPanel(),
-        ),
-      );
+      await tester.pumpWidget(_harness(child: SellerInfoPanel(seller: seller)));
       await _settle(tester);
 
       expect(find.text('أحمد محمود'), findsOneWidget);
       expect(find.text('01012345678'), findsOneWidget);
       expect(find.text('أحمد ستور'), findsOneWidget);
-      await cubit.close();
     });
 
     testWidgets('contact CTA is hidden on your own profile', (tester) async {

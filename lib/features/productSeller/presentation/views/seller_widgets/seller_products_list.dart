@@ -7,20 +7,16 @@ import 'package:by3ly/features/productSeller/data/models/product_seller_model.da
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
-/// Shared product list used by both the "live now" and "previously sold"
-/// tabs — null-safe, animated, identical to every other product strip.
-///
-/// Emitted as a [SliverList] so the parent CustomScrollView builds only the
-/// visible rows (the old `ListView(shrinkWrap: true)` built all of them).
+/// The seller's products as animated rows, 10px apart, or an empty-state
+/// icon. A sliver, so the parent scroll view builds only the visible rows.
 class SellerProductsList extends StatelessWidget {
   const SellerProductsList({super.key, required this.products});
 
-  final List<Products>? products;
+  final List<SellerProduct> products;
 
   @override
   Widget build(BuildContext context) {
-    final items = products ?? const <Products>[];
-    if (items.isEmpty) {
+    if (products.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 40),
@@ -35,47 +31,51 @@ class SellerProductsList extends StatelessWidget {
       );
     }
 
-    return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
-        // Odd indices are the 10px separators, same as the old
-        // ListView.separated layout.
-        if (index.isOdd) return const SizedBox(height: 10);
-        final itemIndex = index ~/ 2;
-        final item = items[itemIndex];
-        // AnimationLimiter renders a RenderBox, so it must wrap each row
-        // (not the SliverList itself, which expects RenderSliver children).
-        return AnimationLimiter(
-          child: AnimationConfiguration.staggeredList(
-            position: itemIndex,
-            duration: const Duration(milliseconds: 300),
-            child: SlideAnimation(
-              verticalOffset: 36,
-              child: FadeInAnimation(
-                child: ProductRowCard(
-                  imageUrl: item.image ?? '',
-                  title: item.name ?? '',
-                  location: item.location,
-                  type: item.type,
-                  model: item.model,
-                  price: item.price,
-                  date: item.createdAt,
-                  productId: item.id,
-                  initialIsFavourite: item.isFavourite == true,
-                  isUrgent: item.isUrgent == true,
-                  featured: isFeatured(item.status),
-                  views: item.views,
-                  onTap: () {
-                    context.pushNamed(
-                      Routes.productDetailsView,
-                      arguments: {'type': 'home', 'productId': item.id ?? 0},
-                    );
-                  },
-                ),
-              ),
+    return SliverList.separated(
+      itemCount: products.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      // AnimationLimiter renders a RenderBox, so it wraps each row rather
+      // than the sliver.
+      itemBuilder: (context, index) => AnimationLimiter(
+        child: AnimationConfiguration.staggeredList(
+          position: index,
+          duration: const Duration(milliseconds: 300),
+          child: SlideAnimation(
+            verticalOffset: 36,
+            child: FadeInAnimation(
+              child: _SellerProductRow(product: products[index]),
             ),
           ),
-        );
-      }, childCount: items.length * 2 - 1),
+        ),
+      ),
+    );
+  }
+}
+
+class _SellerProductRow extends StatelessWidget {
+  const _SellerProductRow({required this.product});
+
+  final SellerProduct product;
+
+  @override
+  Widget build(BuildContext context) {
+    return ProductRowCard(
+      imageUrl: product.image ?? '',
+      title: product.name ?? '',
+      location: product.location,
+      type: product.type,
+      model: product.model,
+      price: product.price,
+      date: product.createdAt,
+      productId: product.id,
+      initialIsFavourite: product.isFavourite == true,
+      isUrgent: product.isUrgent == true,
+      featured: isFeatured(product.status),
+      views: product.views,
+      onTap: () => context.pushNamed(
+        Routes.productDetailsView,
+        arguments: {'type': 'home', 'productId': product.id ?? 0},
+      ),
     );
   }
 }
