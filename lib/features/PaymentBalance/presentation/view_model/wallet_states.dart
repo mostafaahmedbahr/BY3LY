@@ -1,32 +1,49 @@
-import '../../data/models/wallet_history_model.dart';
-
 abstract class WalletStates {}
 
-class WalletInitState extends WalletStates {
+class WalletInitialState extends WalletStates {
   @override
-  String toString() => 'WalletInitState';
+  String toString() => 'WalletInitialState';
 }
 
-class GetWalletHistoryLoadingState extends WalletStates {}
+class GetWalletHistoryLoadingState extends WalletStates {
+  @override
+  String toString() => 'GetWalletHistoryLoadingState';
+}
 
+/// The history is loaded; read it from the cubit.
 class GetWalletHistorySuccessState extends WalletStates {
-  final WalletHistoryModel model;
-  GetWalletHistorySuccessState(this.model);
+  @override
+  String toString() => 'GetWalletHistorySuccessState';
 }
 
 class GetWalletHistoryErrorState extends WalletStates {
-  final String error;
   GetWalletHistoryErrorState(this.error);
+  final String error;
+
+  @override
+  String toString() => 'GetWalletHistoryErrorState(error: $error)';
 }
 
-class TopUpLoadingState extends WalletStates {}
+/// A top-up request is in flight.
+class TopUpSubmittingState extends WalletStates {
+  @override
+  String toString() => 'TopUpSubmittingState';
+}
 
+/// The top-up was received for review. [message] is the server's,
+/// possibly empty.
 class TopUpSuccessState extends WalletStates {
-  final String message;
   TopUpSuccessState(this.message);
+  final String message;
+
+  @override
+  String toString() => 'TopUpSuccessState';
 }
 
 class TopUpErrorState extends WalletStates {
-  final String error;
   TopUpErrorState(this.error);
+  final String error;
+
+  @override
+  String toString() => 'TopUpErrorState(error: $error)';
 }

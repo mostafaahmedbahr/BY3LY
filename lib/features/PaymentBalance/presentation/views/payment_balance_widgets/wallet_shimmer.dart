@@ -1,4 +1,3 @@
-import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
 import 'package:by3ly/core/shared_widgets/shimmer_loading.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -34,8 +33,8 @@ class _HistorySkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        for (int i = 0; i < WalletPageShimmer._historySkeletons; i++) ...[
-          if (i > 0) const CustomSizedBox(height: 12),
+        for (var i = 0; i < WalletPageShimmer._historySkeletons; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(14),

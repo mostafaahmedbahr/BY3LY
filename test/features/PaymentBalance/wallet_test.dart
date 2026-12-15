@@ -5,7 +5,8 @@ import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:by3ly/core/general_models/general_model.dart';
 import 'package:by3ly/features/PaymentBalance/data/models/wallet_history_model.dart';
-import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repos.dart';
+import 'package:by3ly/features/PaymentBalance/data/models/top_up_request.dart';
+import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repo.dart';
 import 'package:by3ly/features/PaymentBalance/data/validators/top_up_amount.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/view_model/wallet_cubit.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/view_model/wallet_states.dart';
@@ -18,7 +19,7 @@ import 'package:easy_localization/src/translations.dart' show Translations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class FakeWalletRepos implements WalletRepos {
+class FakeWalletRepo implements WalletRepo {
   int getHistoryCalls = 0;
   int topUpCalls = 0;
 
@@ -26,9 +27,7 @@ class FakeWalletRepos implements WalletRepos {
   bool failTopUp = false;
   bool holdTopUp = false;
 
-  String? lastTopUpAmount;
-  String? lastTopUpMethod;
-  String? lastIdempotencyKey;
+  TopUpRequest? lastRequest;
   final List<String> idempotencyKeys = [];
 
   Completer<Either<Failure, GeneralModel>>? topUpGate;
@@ -66,18 +65,10 @@ class FakeWalletRepos implements WalletRepos {
   }
 
   @override
-  Future<Either<Failure, GeneralModel>> topUp({
-    required String amount,
-    required String paymentMethod,
-    required String receiptPath,
-    required String idempotencyKey,
-    String? transferReference,
-  }) async {
+  Future<Either<Failure, GeneralModel>> topUp(TopUpRequest request) async {
     topUpCalls++;
-    lastTopUpAmount = amount;
-    lastTopUpMethod = paymentMethod;
-    lastIdempotencyKey = idempotencyKey;
-    idempotencyKeys.add(idempotencyKey);
+    lastRequest = request;
+    idempotencyKeys.add(request.idempotencyKey);
     if (holdTopUp) {
       topUpGate = Completer<Either<Failure, GeneralModel>>();
       return topUpGate!.future;
@@ -194,6 +185,40 @@ void main() {
       expect(WalletHistoryItem.fromJson({'type': 'topup'}).isCredit, isTrue);
     });
 
+    test('transactionStatus reads English and Arabic keywords', () {
+      WalletTransactionStatus statusOf(Map<String, dynamic> json) =>
+          WalletHistoryItem.fromJson(json).transactionStatus;
+      expect(
+        statusOf({'status': 'approved'}),
+        WalletTransactionStatus.approved,
+      );
+      expect(
+        statusOf({'status_label': 'مرفوض'}),
+        WalletTransactionStatus.rejected,
+      );
+      expect(
+        statusOf({'status': 'under_review'}),
+        WalletTransactionStatus.pending,
+      );
+      expect(statusOf({'status': 'x'}), WalletTransactionStatus.unknown);
+      expect(statusOf({}), WalletTransactionStatus.unknown);
+    });
+
+    test('camelCase keys and dateLabel / hasReceipt', () {
+      final item = WalletHistoryItem.fromJson({
+        'balance': '20',
+        'createdAt': '2026-11-01T10:00:00Z',
+        'receiptUrl': ' https://x/r.jpg ',
+        'paymentMethod': 'instapay',
+      });
+      expect(item.amount, 20);
+      expect(item.dateLabel, '2026-11-01');
+      expect(item.hasReceipt, isTrue);
+      expect(item.paymentMethod, 'instapay');
+      expect(WalletHistoryItem.fromJson({}).dateLabel, '');
+      expect(WalletHistoryItem.fromJson({}).hasReceipt, isFalse);
+    });
+
     test('junk entries in the list are skipped, not crashing', () {
       final model = WalletHistoryModel.fromJson({
         'status': true,
@@ -208,9 +233,33 @@ void main() {
     });
   });
 
+  group('TopUpRequest', () {
+    test('fields omit a blank reference and trim a real one', () {
+      const blank = TopUpRequest(
+        amount: '10.00',
+        paymentMethod: 'instapay',
+        receiptPath: '/tmp/r.jpg',
+        idempotencyKey: 'k',
+        transferReference: '  ',
+      );
+      expect(blank.toFields().containsKey('transfer_reference'), isFalse);
+      expect(blank.toFields()['idempotency_key'], 'k');
+
+      const withRef = TopUpRequest(
+        amount: '10.00',
+        paymentMethod: 'instapay',
+        receiptPath: '/tmp/r.jpg',
+        idempotencyKey: 'k',
+        transferReference: ' REF ',
+      );
+      expect(withRef.toFields()['transfer_reference'], 'REF');
+      expect(withRef.fingerprint, '10.00|instapay|REF');
+    });
+  });
+
   group('WalletCubit', () {
     test('getHistory success emits success with parsed list', () async {
-      final repo = FakeWalletRepos();
+      final repo = FakeWalletRepo();
       final cubit = WalletCubit(repo);
 
       await cubit.getHistory();
@@ -221,7 +270,7 @@ void main() {
     });
 
     test('getHistory failure emits error with message', () async {
-      final repo = FakeWalletRepos()..failGetHistory = true;
+      final repo = FakeWalletRepo()..failGetHistory = true;
       final cubit = WalletCubit(repo);
 
       await cubit.getHistory();
@@ -231,7 +280,7 @@ void main() {
     });
 
     test('topUp success passes the reference through to repo', () async {
-      final repo = FakeWalletRepos();
+      final repo = FakeWalletRepo();
       final cubit = WalletCubit(repo);
 
       await cubit.topUp(
@@ -242,14 +291,15 @@ void main() {
       );
 
       expect(repo.topUpCalls, 1);
-      expect(repo.lastTopUpMethod, 'instapay');
-      expect(repo.lastTopUpAmount, '250.00');
-      expect(repo.lastIdempotencyKey, isNotEmpty);
+      expect(repo.lastRequest?.paymentMethod, 'instapay');
+      expect(repo.lastRequest?.amount, '250.00');
+      expect(repo.lastRequest?.transferReference, 'REF123');
+      expect(repo.lastRequest?.idempotencyKey, isNotEmpty);
       expect(cubit.state, isA<TopUpSuccessState>());
     });
 
     test('topUp failure surfaces error', () async {
-      final repo = FakeWalletRepos()..failTopUp = true;
+      final repo = FakeWalletRepo()..failTopUp = true;
       final cubit = WalletCubit(repo);
 
       await cubit.topUp(
@@ -264,7 +314,7 @@ void main() {
 
     test('invalid amounts are rejected before any request is made', () async {
       for (final amount in ['-1', '0', '0.5', '0.001', '1e3', '100000.01']) {
-        final repo = FakeWalletRepos();
+        final repo = FakeWalletRepo();
         final cubit = WalletCubit(repo);
 
         await cubit.topUp(
@@ -279,7 +329,7 @@ void main() {
     });
 
     test('a second call while one is in flight is ignored', () async {
-      final repo = FakeWalletRepos()..holdTopUp = true;
+      final repo = FakeWalletRepo()..holdTopUp = true;
       final cubit = WalletCubit(repo);
 
       final first = cubit.topUp(
@@ -294,7 +344,7 @@ void main() {
       );
 
       expect(repo.topUpCalls, 1);
-      expect(cubit.state, isA<TopUpLoadingState>());
+      expect(cubit.state, isA<TopUpSubmittingState>());
 
       repo.completeTopUp(Right(GeneralModel(status: true, message: 'ok')));
       await first;
@@ -304,7 +354,7 @@ void main() {
     });
 
     test('retrying the same request reuses the idempotency key', () async {
-      final repo = FakeWalletRepos()..failTopUp = true;
+      final repo = FakeWalletRepo()..failTopUp = true;
       final cubit = WalletCubit(repo);
 
       for (var i = 0; i < 2; i++) {
@@ -321,7 +371,7 @@ void main() {
     });
 
     test('a different amount gets a new idempotency key', () async {
-      final repo = FakeWalletRepos()..failTopUp = true;
+      final repo = FakeWalletRepo()..failTopUp = true;
       final cubit = WalletCubit(repo);
 
       await cubit.topUp(
@@ -338,23 +388,26 @@ void main() {
       expect(repo.idempotencyKeys[0], isNot(repo.idempotencyKeys[1]));
     });
 
-    test('the next top-up after a success gets a new idempotency key', () async {
-      final repo = FakeWalletRepos();
-      final cubit = WalletCubit(repo);
+    test(
+      'the next top-up after a success gets a new idempotency key',
+      () async {
+        final repo = FakeWalletRepo();
+        final cubit = WalletCubit(repo);
 
-      await cubit.topUp(
-        amount: '100',
-        paymentMethod: 'instapay',
-        receiptPath: '/tmp/r.jpg',
-      );
-      await cubit.topUp(
-        amount: '100',
-        paymentMethod: 'instapay',
-        receiptPath: '/tmp/r.jpg',
-      );
+        await cubit.topUp(
+          amount: '100',
+          paymentMethod: 'instapay',
+          receiptPath: '/tmp/r.jpg',
+        );
+        await cubit.topUp(
+          amount: '100',
+          paymentMethod: 'instapay',
+          receiptPath: '/tmp/r.jpg',
+        );
 
-      expect(repo.topUpCalls, 2);
-      expect(repo.idempotencyKeys[0], isNot(repo.idempotencyKeys[1]));
-    });
+        expect(repo.topUpCalls, 2);
+        expect(repo.idempotencyKeys[0], isNot(repo.idempotencyKeys[1]));
+      },
+    );
   });
 }

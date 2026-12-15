@@ -9,6 +9,9 @@ import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'receipt_sheet_action.dart';
+
+/// Opens the receipt image at [url] in a bottom sheet.
 Future<void> showReceiptSheet(BuildContext context, String url) {
   return showModalBottomSheet(
     context: context,
@@ -21,7 +24,8 @@ Future<void> showReceiptSheet(BuildContext context, String url) {
   );
 }
 
-/// Premium bottom sheet receipt viewer with download + share actions.
+/// A transfer receipt, with "save to gallery" and "share" actions. Only one
+/// action runs at a time.
 class ReceiptSheet extends StatefulWidget {
   const ReceiptSheet({super.key, required this.url});
 
@@ -35,7 +39,10 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
   bool _downloading = false;
   bool _sharing = false;
 
-  Future<String?> _downloadToTemp() async {
+  bool get _busy => _downloading || _sharing;
+
+  /// Downloads the image into the temp directory and returns its path.
+  Future<String> _downloadToTemp() async {
     final dir = await getTemporaryDirectory();
     final path =
         '${dir.path}/receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
@@ -43,13 +50,12 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
     return path;
   }
 
-  /// Save straight to the phone gallery.
-  Future<void> _download() async {
-    if (_downloading || _sharing) return;
+  Future<void> _saveToGallery() async {
+    if (_busy) return;
     setState(() => _downloading = true);
     try {
       final path = await _downloadToTemp();
-      if (!mounted || path == null) return;
+      if (!mounted) return;
       await Gal.putImage(path);
       if (!mounted) return;
       Toast.showSuccessToast(
@@ -68,11 +74,11 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
   }
 
   Future<void> _share() async {
-    if (_downloading || _sharing) return;
+    if (_busy) return;
     setState(() => _sharing = true);
     try {
       final path = await _downloadToTemp();
-      if (!mounted || path == null) return;
+      if (!mounted) return;
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(path)],
@@ -92,7 +98,7 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final maxH = MediaQuery.of(context).size.height * 0.62;
+    final maxImageHeight = MediaQuery.sizeOf(context).height * 0.62;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -118,7 +124,7 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
             ),
             const SizedBox(height: 12),
             ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxH),
+              constraints: BoxConstraints(maxHeight: maxImageHeight),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: CustomNetWorkImage(
@@ -132,17 +138,17 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
             Row(
               children: [
                 Expanded(
-                  child: _SheetAction(
+                  child: ReceiptSheetAction(
                     icon: Icons.download_rounded,
                     label: context.tr(LocaleKeys.downloadReceipt),
                     busy: _downloading,
                     filled: true,
-                    onTap: _download,
+                    onTap: _saveToGallery,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _SheetAction(
+                  child: ReceiptSheetAction(
                     icon: Icons.share_rounded,
                     label: context.tr(LocaleKeys.shareReceipt),
                     busy: _sharing,
@@ -154,69 +160,6 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SheetAction extends StatelessWidget {
-  const _SheetAction({
-    required this.icon,
-    required this.label,
-    required this.busy,
-    required this.filled,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool busy;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: busy ? null : onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        height: 48,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: filled ? AppColors.mainColor : AppColors.surface,
-          border: Border.all(
-            color: filled ? AppColors.mainColor : AppColors.border,
-          ),
-        ),
-        child: busy
-            ? SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: filled ? Colors.white : AppColors.mainColor,
-                ),
-              )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    icon,
-                    size: 20,
-                    color: filled ? Colors.white : AppColors.mainColor,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: filled ? Colors.white : AppColors.mainColor,
-                    ),
-                  ),
-                ],
-              ),
       ),
     );
   }

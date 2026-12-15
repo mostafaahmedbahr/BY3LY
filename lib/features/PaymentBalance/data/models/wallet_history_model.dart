@@ -1,31 +1,48 @@
-double? _asDouble(dynamic v) {
-  if (v == null) return null;
-  if (v is num) return v.toDouble();
-  if (v is String) return double.tryParse(v);
+// Safe parsing helpers: the API sends the same field as int, String, bool
+// or null depending on the endpoint, so every scalar is normalised before
+// it reaches a typed field.
+bool? _asBool(dynamic value) {
+  if (value == null) return null;
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  final text = value.toString().trim().toLowerCase();
+  if (text == 'true' || text == '1') return true;
+  if (text == 'false' || text == '0') return false;
   return null;
 }
 
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v;
-  if (v is num) return v != 0;
-  if (v is String) {
-    final lower = v.toLowerCase().trim();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
+int? _asInt(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toInt();
+  if (value is bool) return value ? 1 : 0;
+  return int.tryParse(value.toString().trim());
+}
+
+double? _asDouble(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toDouble();
+  return double.tryParse(value.toString().trim());
+}
+
+String? _asString(dynamic value) => value?.toString();
+
+/// The first non-null value among [keys]: the history endpoint has used
+/// both snake_case and camelCase (and a few synonyms) over time.
+dynamic _pick(Map<String, dynamic> json, List<String> keys) {
+  for (final key in keys) {
+    final value = json[key];
+    if (value != null) return value;
   }
   return null;
 }
 
-int? _asInt(dynamic v) {
-  if (v == null) return null;
-  if (v is int) return v;
-  if (v is double) return v.toInt();
-  if (v is String) return int.tryParse(v);
-  if (v is bool) return v ? 1 : 0;
-  return null;
-}
+List<WalletHistoryItem> _asItems(List<dynamic> raw) => raw
+    .whereType<Map>()
+    .map((item) => WalletHistoryItem.fromJson(Map<String, dynamic>.from(item)))
+    .toList();
 
+/// Wallet history envelope. `data` is either the list itself or a map that
+/// holds it under `history`, `transactions`, `data` or `items`.
 class WalletHistoryModel {
   bool? status;
   String? message;
@@ -35,39 +52,38 @@ class WalletHistoryModel {
 
   WalletHistoryModel.fromJson(Map<String, dynamic> json) {
     status = _asBool(json['status']);
-    message = json['message']?.toString();
+    message = _asString(json['message']);
     final raw = json['data'];
     if (raw is List) {
-      history = raw
-          .whereType<Map>()
-          .map((e) => WalletHistoryItem.fromJson(Map<String, dynamic>.from(e)))
-          .toList();
+      history = _asItems(raw);
     } else if (raw is Map) {
-      final map = Map<String, dynamic>.from(raw);
-      final list =
-          map['history'] ?? map['transactions'] ?? map['data'] ?? map['items'];
-      if (list is List) {
-        history = list
-            .whereType<Map>()
-            .map(
-              (e) => WalletHistoryItem.fromJson(Map<String, dynamic>.from(e)),
-            )
-            .toList();
-      }
+      final list = _pick(Map<String, dynamic>.from(raw), const [
+        'history',
+        'transactions',
+        'data',
+        'items',
+      ]);
+      history = list is List ? _asItems(list) : null;
     }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> map = <String, dynamic>{};
-    map['status'] = status;
-    map['message'] = message;
+    final Map<String, dynamic> jsonData = <String, dynamic>{};
+    jsonData['status'] = status;
+    jsonData['message'] = message;
     if (history != null) {
-      map['data'] = history?.map((e) => e.toJson()).toList();
+      jsonData['data'] = history?.map((item) => item.toJson()).toList();
     }
-    return map;
+    return jsonData;
   }
 }
 
+/// Where a transaction is in review, normalised from the free-text
+/// `status` / `status_label` the server sends (English or Arabic).
+enum WalletTransactionStatus { approved, rejected, pending, unknown }
+
+/// One wallet movement: a top-up (credit) or a payment from the wallet
+/// (debit), with its review status and, for transfers, the receipt.
 class WalletHistoryItem {
   int? id;
   double? amount;
@@ -93,53 +109,90 @@ class WalletHistoryItem {
 
   WalletHistoryItem.fromJson(Map<String, dynamic> json) {
     id = _asInt(json['id']);
-    amount = _asDouble(json['amount'] ?? json['balance']);
-    type = json['type']?.toString();
-    typeLabel = (json['type_label'] ?? json['typeLabel'] ?? json['title'])
-        ?.toString();
-    status = json['status']?.toString();
-    statusLabel = (json['status_label'] ?? json['statusLabel'])?.toString();
-    paymentMethod = (json['payment_method'] ?? json['paymentMethod'])
-        ?.toString();
-    receiptUrl = (json['receipt_url'] ?? json['receiptUrl'] ?? json['receipt'])
-        ?.toString();
-    createdAt =
-        (json['created_at'] ??
-                json['createdAt'] ??
-                json['date'] ??
-                json['created'])
-            ?.toString();
+    amount = _asDouble(_pick(json, const ['amount', 'balance']));
+    type = _asString(json['type']);
+    typeLabel = _asString(
+      _pick(json, const ['type_label', 'typeLabel', 'title']),
+    );
+    status = _asString(json['status']);
+    statusLabel = _asString(_pick(json, const ['status_label', 'statusLabel']));
+    paymentMethod = _asString(
+      _pick(json, const ['payment_method', 'paymentMethod']),
+    );
+    receiptUrl = _asString(
+      _pick(json, const ['receipt_url', 'receiptUrl', 'receipt']),
+    );
+    createdAt = _asString(
+      _pick(json, const ['created_at', 'createdAt', 'date', 'created']),
+    );
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> map = <String, dynamic>{};
-    map['id'] = id;
-    map['amount'] = amount;
-    map['type'] = type;
-    map['type_label'] = typeLabel;
-    map['status'] = status;
-    map['status_label'] = statusLabel;
-    map['payment_method'] = paymentMethod;
-    map['receipt_url'] = receiptUrl;
-    map['created_at'] = createdAt;
-    return map;
+    final Map<String, dynamic> jsonData = <String, dynamic>{};
+    jsonData['id'] = id;
+    jsonData['amount'] = amount;
+    jsonData['type'] = type;
+    jsonData['type_label'] = typeLabel;
+    jsonData['status'] = status;
+    jsonData['status_label'] = statusLabel;
+    jsonData['payment_method'] = paymentMethod;
+    jsonData['receipt_url'] = receiptUrl;
+    jsonData['created_at'] = createdAt;
+    return jsonData;
   }
+}
 
+extension WalletHistoryItemX on WalletHistoryItem {
+  static const _debitKeywords = ['debit', 'withdraw', 'pay', 'خصم', 'سحب'];
+
+  static const _statusKeywords = {
+    WalletTransactionStatus.approved: [
+      'approve',
+      'success',
+      'accept',
+      'مقبول',
+      'ناجح',
+      'مكتمل',
+    ],
+    WalletTransactionStatus.rejected: [
+      'reject',
+      'fail',
+      'cancel',
+      'مرفوض',
+      'فاشل',
+      'ملغي',
+    ],
+    WalletTransactionStatus.pending: [
+      'pend',
+      'review',
+      'wait',
+      'قيد',
+      'انتظار',
+      'مراجعة',
+    ],
+  };
+
+  /// Money in. Anything whose `type` doesn't read as a debit counts as one.
   bool get isCredit {
-    final t = (type ?? '').toLowerCase();
-    if (t.contains('debit') ||
-        t.contains('withdraw') ||
-        t.contains('pay') ||
-        t.contains('خصم') ||
-        t.contains('سحب')) {
-      return false;
-    }
-    return true;
+    final text = (type ?? '').toLowerCase();
+    return !_debitKeywords.any(text.contains);
   }
 
+  /// [status] and [statusLabel] matched against known keywords, in the
+  /// order approved, rejected, pending.
+  WalletTransactionStatus get transactionStatus {
+    final text = '${status ?? ''} ${statusLabel ?? ''}'.toLowerCase();
+    for (final entry in _statusKeywords.entries) {
+      if (entry.value.any(text.contains)) return entry.key;
+    }
+    return WalletTransactionStatus.unknown;
+  }
+
+  bool get hasReceipt => receiptUrl?.trim().isNotEmpty ?? false;
+
+  /// Only the date part of [createdAt]; empty when it is missing.
   String get dateLabel {
-    final v = (createdAt ?? '').trim();
-    if (v.isEmpty) return '';
-    return v.length > 10 ? v.substring(0, 10) : v;
+    final text = (createdAt ?? '').trim();
+    return text.length > 10 ? text.substring(0, 10) : text;
   }
 }

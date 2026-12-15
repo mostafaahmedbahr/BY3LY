@@ -4,7 +4,7 @@ import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/routing/app_router.dart';
 import 'package:by3ly/core/security/certificate_pinning.dart';
 import 'package:by3ly/core/security/pin_rotation_manager.dart';
-import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repos_imple.dart';
+import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repo_impl.dart';
 import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos_imple.dart';
 import 'package:by3ly/features/advertisements/data/repos/advertisements_repos_imple.dart';
 import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';

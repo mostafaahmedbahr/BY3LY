@@ -27,9 +27,7 @@ class TopUpAmount {
   static const int maxFractionDigits = 2;
 
   // No sign, no exponent notation, no grouping separators, at most 2 decimals.
-  static final RegExp _format = RegExp(
-    r'^\d+(?:\.\d{1,2})?$',
-  );
+  static final RegExp _format = RegExp(r'^\d+(?:\.\d{1,2})?$');
 
   /// Returns `null` when [raw] is a valid top-up amount.
   static TopUpAmountError? validate(String? raw) {

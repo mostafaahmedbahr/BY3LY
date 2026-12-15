@@ -160,7 +160,7 @@ class _TransferViewState extends State<TransferView> {
                   const SizedBox(height: 16),
                   BlocBuilder<WalletCubit, WalletStates>(
                     builder: (context, walletState) {
-                      final walletPaying = walletState is TopUpLoadingState;
+                      final walletPaying = walletState is TopUpSubmittingState;
                       return TransferConfirmButton(
                         loading: walletPaying,
                         label: context.tr(LocaleKeys.confirmTopUp),

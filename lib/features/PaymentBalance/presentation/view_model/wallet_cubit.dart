@@ -1,71 +1,82 @@
 import 'dart:math';
 
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../lang/locale_keys.dart';
+import '../../data/models/top_up_request.dart';
 import '../../data/models/wallet_history_model.dart';
-import '../../data/repos/wallet_repos.dart';
+import '../../data/repos/wallet_repo.dart';
 import '../../data/validators/top_up_amount.dart';
 import 'wallet_states.dart';
 
+/// The wallet history, and the transfer top-up (used by the transfer page
+/// in top-up mode). The balance itself lives on the profile.
 class WalletCubit extends Cubit<WalletStates> {
-  WalletCubit(this.walletRepos) : super(WalletInitState());
+  WalletCubit(this.walletRepo) : super(WalletInitialState());
 
-  static WalletCubit get(BuildContext context) => BlocProvider.of(context);
+  static WalletCubit get(BuildContext context) =>
+      BlocProvider.of<WalletCubit>(context);
 
-  final WalletRepos walletRepos;
-  WalletHistoryModel? historyModel;
+  final WalletRepo walletRepo;
 
-  List<WalletHistoryItem> get history => historyModel?.history ?? [];
+  // ----- History -----
 
-  /// Guards against a second submission while one is still in flight.
-  bool _topUpInFlight = false;
+  WalletHistoryModel? _historyModel;
 
-  /// Idempotency key for the current logical top-up. It is reused when the
-  /// exact same request is retried (e.g. the response was lost), and replaced
-  /// as soon as the amount/method/reference changes or a top-up succeeds.
-  String? _activeIdempotencyKey;
-  String? _activeRequestFingerprint;
+  List<WalletHistoryItem> get history => _historyModel?.history ?? const [];
 
   Future<void> getHistory() async {
     emit(GetWalletHistoryLoadingState());
-    var result = await walletRepos.getHistory();
-    return result.fold(
+    final result = await walletRepo.getHistory();
+    if (isClosed) return;
+    result.fold(
       (failure) {
+        logWarning('WalletCubit getHistory failed: ${failure.errMessage}');
         emit(GetWalletHistoryErrorState(failure.errMessage));
       },
-      (data) {
-        historyModel = data;
-        emit(GetWalletHistorySuccessState(data));
+      (model) {
+        _historyModel = model;
+        emit(GetWalletHistorySuccessState());
       },
     );
   }
 
-  /// Localized validation message shared with the confirm button / text field.
+  // ----- Top-up -----
+
+  bool _isToppingUp = false;
+
+  /// True while a top-up is in flight; a second one is ignored meanwhile.
+  bool get isToppingUp => _isToppingUp;
+
+  /// Idempotency key for the current logical top-up. It is reused when the
+  /// exact same request is retried (e.g. the response was lost), and
+  /// replaced as soon as the amount / method / reference changes or a
+  /// top-up succeeds.
+  String? _activeIdempotencyKey;
+  String? _activeFingerprint;
+
+  /// Localized validation message, shared with the transfer page.
   static String amountErrorMessage(TopUpAmountError error) {
-    switch (error) {
-      case TopUpAmountError.empty:
-      case TopUpAmountError.invalid:
-        return LocaleKeys.enterValidAmount.tr();
-      case TopUpAmountError.notPositive:
-        return LocaleKeys.topUpAmountNotPositive.tr();
-      case TopUpAmountError.belowMinimum:
-        return LocaleKeys.topUpAmountBelowMinimum.tr().replaceAll(
-              '{min}',
-              TopUpAmount.minAmount.toStringAsFixed(
-                TopUpAmount.maxFractionDigits,
-              ),
-            );
-      case TopUpAmountError.aboveMaximum:
-        return LocaleKeys.topUpAmountAboveMaximum.tr().replaceAll(
-              '{max}',
-              TopUpAmount.maxAmount.toStringAsFixed(
-                TopUpAmount.maxFractionDigits,
-              ),
-            );
-    }
+    String bound(double value) =>
+        value.toStringAsFixed(TopUpAmount.maxFractionDigits);
+    return switch (error) {
+      TopUpAmountError.empty ||
+      TopUpAmountError.invalid => LocaleKeys.enterValidAmount.tr(),
+      TopUpAmountError.notPositive => LocaleKeys.topUpAmountNotPositive.tr(),
+      TopUpAmountError.belowMinimum =>
+        LocaleKeys.topUpAmountBelowMinimum.tr().replaceAll(
+          '{min}',
+          bound(TopUpAmount.minAmount),
+        ),
+      TopUpAmountError.aboveMaximum =>
+        LocaleKeys.topUpAmountAboveMaximum.tr().replaceAll(
+          '{max}',
+          bound(TopUpAmount.maxAmount),
+        ),
+    };
   }
 
   Future<void> topUp({
@@ -75,7 +86,7 @@ class WalletCubit extends Cubit<WalletStates> {
     String? transferReference,
   }) async {
     // A double tap (or two callers) must never create two top-up requests.
-    if (_topUpInFlight) return;
+    if (_isToppingUp) return;
 
     final amountError = TopUpAmount.validate(amount);
     if (amountError != null) {
@@ -83,61 +94,83 @@ class WalletCubit extends Cubit<WalletStates> {
       return;
     }
 
-    final normalizedAmount = TopUpAmount.normalize(amount);
-    final fingerprint =
-        '$normalizedAmount|$paymentMethod|${transferReference?.trim() ?? ''}';
-    if (fingerprint != _activeRequestFingerprint ||
-        _activeIdempotencyKey == null) {
-      _activeIdempotencyKey = _generateIdempotencyKey();
-      _activeRequestFingerprint = fingerprint;
-    }
-    final idempotencyKey = _activeIdempotencyKey!;
+    final request = _requestFor(
+      amount: TopUpAmount.normalize(amount),
+      paymentMethod: paymentMethod,
+      receiptPath: receiptPath,
+      transferReference: transferReference,
+    );
 
-    _topUpInFlight = true;
-    emit(TopUpLoadingState());
+    _isToppingUp = true;
+    emit(TopUpSubmittingState());
     try {
-      var result = await walletRepos.topUp(
-        amount: normalizedAmount,
-        paymentMethod: paymentMethod,
-        receiptPath: receiptPath,
-        transferReference: transferReference,
-        idempotencyKey: idempotencyKey,
-      );
-      result.fold<void>(
+      final result = await walletRepo.topUp(request);
+      if (isClosed) return;
+      result.fold(
         (failure) {
+          logWarning('WalletCubit topUp failed: ${failure.errMessage}');
           emit(TopUpErrorState(failure.errMessage));
         },
-        (data) {
+        (model) {
           // A 2xx response with status:false is not a confirmed deposit.
-          if (data.status == false) {
+          if (model.status == false) {
+            final message = model.message?.trim() ?? '';
             emit(
               TopUpErrorState(
-                data.message?.trim().isNotEmpty ?? false
-                    ? data.message!.trim()
-                    : LocaleKeys.topUpRejected.tr(),
+                message.isNotEmpty ? message : LocaleKeys.topUpRejected.tr(),
               ),
             );
             return;
           }
-          // Only a confirmed top-up clears the key; the next submission gets
-          // a fresh one.
+          // Only a confirmed top-up clears the key; the next one gets a
+          // fresh key.
           _activeIdempotencyKey = null;
-          _activeRequestFingerprint = null;
-          emit(TopUpSuccessState(data.message ?? ''));
+          _activeFingerprint = null;
+          emit(TopUpSuccessState(model.message?.trim() ?? ''));
         },
       );
     } finally {
-      _topUpInFlight = false;
+      _isToppingUp = false;
     }
   }
 
-  /// 32 random hex characters, prefixed with a microsecond timestamp so keys
-  /// stay unique even across restarts / devices.
+  /// Builds the request, reusing the active idempotency key when it is the
+  /// same logical top-up as the last attempt.
+  TopUpRequest _requestFor({
+    required String amount,
+    required String paymentMethod,
+    required String receiptPath,
+    String? transferReference,
+  }) {
+    TopUpRequest build(String key) => TopUpRequest(
+      amount: amount,
+      paymentMethod: paymentMethod,
+      receiptPath: receiptPath,
+      transferReference: transferReference,
+      idempotencyKey: key,
+    );
+
+    final fingerprint = build('').fingerprint;
+    final key = fingerprint == _activeFingerprint
+        ? _activeIdempotencyKey
+        : null;
+    if (key != null) return build(key);
+
+    final freshKey = _generateIdempotencyKey();
+    _activeIdempotencyKey = freshKey;
+    _activeFingerprint = fingerprint;
+    return build(freshKey);
+  }
+
+  /// 32 random hex characters, prefixed with a microsecond timestamp so
+  /// keys stay unique even across restarts and devices.
   static String _generateIdempotencyKey() {
     final random = Random.secure();
-    final randomHex = List<int>.generate(16, (_) => random.nextInt(256))
-        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-        .join();
-    return '${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}-$randomHex';
+    final randomHex = List<int>.generate(
+      16,
+      (_) => random.nextInt(256),
+    ).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+    final timestamp = DateTime.now().microsecondsSinceEpoch.toRadixString(16);
+    return '$timestamp-$randomHex';
   }
 }

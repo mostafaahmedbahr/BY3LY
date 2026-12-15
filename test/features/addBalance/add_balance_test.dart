@@ -1,7 +1,9 @@
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/core/general_models/general_model.dart';
+import 'package:by3ly/features/PaymentBalance/data/models/top_up_request.dart';
 import 'package:by3ly/features/PaymentBalance/data/models/wallet_history_model.dart';
-import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repos_imple.dart';
+import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repo_impl.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/views/payment_and_balance_view.dart';
 import 'package:by3ly/features/addBalance/presentation/views/add_balance_view.dart';
 import 'package:by3ly/features/packages/data/models/checkout_request.dart';
@@ -22,12 +24,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeWalletRepo extends WalletRepoImpl {
-  _FakeWalletRepo() : super(null);
-
+class _FakeWalletRepo implements WalletRepoImpl {
   @override
   Future<Either<Failure, WalletHistoryModel>> getHistory() async =>
       right(WalletHistoryModel());
+
+  @override
+  Future<Either<Failure, GeneralModel>> topUp(TopUpRequest request) async =>
+      right(GeneralModel(status: true));
 }
 
 class _FakePackagesRepo implements PackagesRepoImpl {
