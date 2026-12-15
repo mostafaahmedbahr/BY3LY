@@ -8,7 +8,7 @@ import 'package:by3ly/features/notifications/presentation/view_model/notificatio
 import 'package:by3ly/features/productDetails/data/repos/product_details_repo_imple.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'core/shared_cubits/auth_cubit/auth_cubit.dart';
-import 'features/chooseLocation/data/repos/choose_location_repos_imple.dart';
+import 'features/chooseLocation/data/repos/choose_location_repos.dart';
 import 'features/forceUpdate/presentation/views/force_update_watcher.dart';
 import 'main_importants.dart';
 import 'features/changeLang/presentation/view_model/change_lang_cubit.dart';
@@ -75,8 +75,8 @@ class MyApp extends StatelessWidget {
           // Loaded once at startup: shared by add-ad and products filter.
           lazy: false,
           create: (context) =>
-              ChooseLocationCubit(getIt.get<ChooseLocationReposImpl>())
-                ..getAllCitiesAndCenters(),
+              ChooseLocationCubit(getIt.get<ChooseLocationRepos>())
+                ..loadCities(),
         ),
         BlocProvider(create: (context) => LanguageCubit()),
         BlocProvider(

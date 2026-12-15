@@ -1,40 +1,25 @@
-int? _asInt(dynamic v) {
-  if (v == null) return null;
-  if (v is int) return v;
-  if (v is num) return v.toInt();
-  if (v is bool) return v ? 1 : 0;
-  if (v is String) return int.tryParse(v.trim());
-  return null;
-}
+import 'location_json.dart';
 
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v;
-  if (v is num) return v != 0;
-  final text = v.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
+/// Response of `addLocation` (saving the user's governorate and center).
 class ChooseLocationModel {
-  bool? status;
-  int? number;
-  String? message;
+  const ChooseLocationModel({this.status, this.number, this.message});
 
-  ChooseLocationModel({this.status, this.number, this.message});
+  factory ChooseLocationModel.fromJson(Map<String, dynamic> json) =>
+      ChooseLocationModel(
+        status: readBool(json['status']),
+        number: readInt(json['number']),
+        message: readString(json['message']),
+      );
 
-  ChooseLocationModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json['status']);
-    number = _asInt(json['number']);
-    message = json['message']?.toString();
-  }
+  final bool? status;
+  final int? number;
+  final String? message;
 
-  Map<String, dynamic> toJson() {
-    final jsonData = <String, dynamic>{};
-    jsonData['status'] = status;
-    jsonData['number'] = number;
-    jsonData['message'] = message;
-    return jsonData;
-  }
+  bool get isSuccess => status == true;
+
+  Map<String, dynamic> toJson() => {
+    'status': status,
+    'number': number,
+    'message': message,
+  };
 }

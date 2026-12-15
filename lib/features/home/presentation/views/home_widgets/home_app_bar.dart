@@ -5,7 +5,7 @@ import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/shared_widgets/profile_info_shimmer.dart';
-import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos_imple.dart';
+import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos.dart';
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
 import 'package:by3ly/features/chooseLocation/presentation/views/choose_location_view.dart';
 import 'package:by3ly/features/notifications/presentation/view_model/notifications_cubit.dart';
@@ -151,8 +151,8 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                         // and starts with no stale selection.
                         child: BlocProvider(
                           create: (_) => ChooseLocationCubit(
-                            getIt.get<ChooseLocationReposImpl>(),
-                          )..getAllCitiesAndCenters(),
+                            getIt.get<ChooseLocationRepos>(),
+                          )..loadCities(),
                           child: const ChooseLocationView(),
                         ),
                       ),

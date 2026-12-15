@@ -1,37 +1,31 @@
-import 'package:by3ly/features/chooseLocation/data/models/choose_location_model.dart';
+import '../../data/models/choose_location_model.dart';
 
-import '../../data/models/cities_centers_model.dart';
+// States are not `const` on purpose: a const instance is identical to the
+// previous one, and Cubit.emit drops a state equal to the current state.
+sealed class ChooseLocationStates {}
 
-abstract class ChooseLocationStates {}
+final class ChooseLocationInitial extends ChooseLocationStates {}
 
-class ChooseLocationInitState extends ChooseLocationStates {}
+final class CitiesLoading extends ChooseLocationStates {}
 
-class ChooseLocationUpdateState extends ChooseLocationStates {}
+final class CitiesLoaded extends ChooseLocationStates {}
 
-class GetAllCitiesAndCentersLoading extends ChooseLocationStates {}
-
-class GetAllCitiesAndCentersSuccess extends ChooseLocationStates {
-  final AllCitiesAndCentersModel allCitiesAndCentersModel;
-  GetAllCitiesAndCentersSuccess(this.allCitiesAndCentersModel);
-}
-
-class GetAllCitiesAndCentersError extends ChooseLocationStates {
+final class CitiesLoadFailed extends ChooseLocationStates {
+  CitiesLoadFailed(this.message);
   final String message;
-  GetAllCitiesAndCentersError(this.message);
 }
 
-class CentersFilteredSuccessState extends ChooseLocationStates {}
+/// The chosen governorate or center changed.
+final class LocationSelectionChanged extends ChooseLocationStates {}
 
-class AddLocationCitiesAndCentersLoading extends ChooseLocationStates {}
+final class SaveLocationLoading extends ChooseLocationStates {}
 
-class AddLocationCitiesAndCentersSuccess extends ChooseLocationStates {
-  final ChooseLocationModel chooseLocationModel;
-  AddLocationCitiesAndCentersSuccess(this.chooseLocationModel);
+final class SaveLocationSuccess extends ChooseLocationStates {
+  SaveLocationSuccess(this.response);
+  final ChooseLocationModel response;
 }
 
-class AddLocationCitiesAndCentersError extends ChooseLocationStates {
+final class SaveLocationFailure extends ChooseLocationStates {
+  SaveLocationFailure(this.message);
   final String message;
-  AddLocationCitiesAndCentersError(this.message);
 }
-
-class ResetCenterState extends ChooseLocationStates {}

@@ -129,8 +129,8 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     // If the shared cities list hasn't loaded yet (slow network on app
     // start), fetch it now so the dropdowns appear without reopening.
     final locationCubit = ChooseLocationCubit.get(context);
-    if (locationCubit.allCitiesList.isEmpty) {
-      locationCubit.getAllCitiesAndCenters();
+    if (locationCubit.cities.isEmpty) {
+      locationCubit.loadCities();
     }
     _loadCategories();
   }
@@ -285,10 +285,10 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     final initial = widget.initial;
     String? cityName;
     String? centerName;
-    for (final city in ChooseLocationCubit.get(context).allCitiesList) {
+    for (final city in ChooseLocationCubit.get(context).cities) {
       if (city.id != _cityId) continue;
       cityName = city.name;
-      for (final center in city.centers ?? const []) {
+      for (final center in city.centers) {
         if (center.id == _centerId) centerName = center.name;
       }
       break;

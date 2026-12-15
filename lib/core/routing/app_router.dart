@@ -28,7 +28,7 @@ import '../../features/chat/presentation/views/conversations_view.dart';
 import '../../features/notifications/presentation/views/notifications_view.dart';
 import '../../features/legalContent/data/models/legal_content_model.dart';
 import '../../features/legalContent/presentation/views/legal_content_view.dart';
-import '../../features/chooseLocation/data/repos/choose_location_repos_imple.dart';
+import '../../features/chooseLocation/data/repos/choose_location_repos.dart';
 import '../../features/otp/data/repos/otp_repos_imple.dart';
 import '../../features/otp/presentation/view_model/otp_cubit.dart';
 import '../../features/otp/presentation/views/otp_view.dart';
@@ -68,8 +68,8 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) =>
-                ChooseLocationCubit(getIt.get<ChooseLocationReposImpl>())
-                  ..getAllCitiesAndCenters(),
+                ChooseLocationCubit(getIt.get<ChooseLocationRepos>())
+                  ..loadCities(),
             child: const ChooseLocationView(),
           ),
         );

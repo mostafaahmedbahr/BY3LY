@@ -61,9 +61,9 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
     // Governorates load at app start; refetch only if that failed (no
     // internet then, for instance) so the dropdowns never stay empty.
     final locationCubit = ChooseLocationCubit.get(context);
-    if (locationCubit.allCitiesList.isEmpty &&
-        locationCubit.state is! GetAllCitiesAndCentersLoading) {
-      locationCubit.getAllCitiesAndCenters();
+    if (locationCubit.cities.isEmpty &&
+        locationCubit.state is! CitiesLoading) {
+      locationCubit.loadCities();
     }
 
     final user = ProfileCubit.get(context).user;

@@ -25,10 +25,10 @@ class FilterPlaceFields extends StatelessWidget {
   final ValueChanged<int?> onCityChanged;
   final ValueChanged<int?> onCenterChanged;
 
-  static List<Centers> centersOf(List<Cities> cities, int? cityId) {
+  static List<CenterModel> centersOf(List<CityModel> cities, int? cityId) {
     if (cityId == null) return const [];
     for (final city in cities) {
-      if (city.id == cityId) return city.centers ?? const [];
+      if (city.id == cityId) return city.centers;
     }
     return const [];
   }
@@ -38,13 +38,13 @@ class FilterPlaceFields extends StatelessWidget {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, state) {
         final locationCubit = ChooseLocationCubit.get(context);
-        final cities = locationCubit.allCitiesList;
+        final cities = locationCubit.cities;
         if (cities.isEmpty) {
           return switch (state) {
-            GetAllCitiesAndCentersLoading() => const FilterFieldLoader(),
-            GetAllCitiesAndCentersError(:final message) => FilterLoadError(
+            CitiesLoading() => const FilterFieldLoader(),
+            CitiesLoadFailed(:final message) => FilterLoadError(
               message: message,
-              onRetry: locationCubit.getAllCitiesAndCenters,
+              onRetry: locationCubit.loadCities,
             ),
             _ => const FilterNoOptions(),
           };
@@ -72,7 +72,7 @@ class FilterPlaceFields extends StatelessWidget {
                     DropdownMenuItem<int>(
                       value: city.id,
                       child: Text(
-                        city.name ?? '',
+                        city.name,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -101,7 +101,7 @@ class FilterPlaceFields extends StatelessWidget {
                           DropdownMenuItem<int>(
                             value: center.id,
                             child: Text(
-                              center.name ?? '',
+                              center.name,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),

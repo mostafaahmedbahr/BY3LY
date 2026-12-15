@@ -13,6 +13,7 @@ import 'package:by3ly/features/allSubCategoriesProducts/data/repos/all_sub_categ
 import 'package:by3ly/features/changePassword/data/repos/change_password_repo_imple.dart';
 import 'package:by3ly/features/chat/data/repos/chat_repository_impl.dart';
 import 'package:by3ly/features/chat/presentation/view_model/chat_unread_cubit.dart';
+import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos.dart';
 import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos_imple.dart';
 import 'package:by3ly/features/compare/data/repos/compare_repos_imple.dart';
 import 'package:by3ly/features/deleteAccount/data/repos/delete_account_repos_imple.dart';
@@ -78,7 +79,7 @@ Future<void> setup() async {
 
   getIt.registerSingleton<OtpReposImpl>(OtpReposImpl(getIt.get<ApiService>()));
 
-  getIt.registerSingleton<ChooseLocationReposImpl>(
+  getIt.registerSingleton<ChooseLocationRepos>(
     ChooseLocationReposImpl(getIt.get<ApiService>()),
   );
   getIt.registerSingleton<FavDataRepoImpl>(

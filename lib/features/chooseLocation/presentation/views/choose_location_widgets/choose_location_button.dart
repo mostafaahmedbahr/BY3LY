@@ -1,37 +1,43 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../view_model/choose_location_cubit.dart';
 import '../../view_model/choose_location_states.dart';
 
-/// Premium confirm button. Disabled and greyed-out until a city is picked.
+/// Confirm button. Greyed out until a governorate and a center are chosen;
+/// tapping it then says which one is missing.
 class ChooseLocationButton extends StatelessWidget {
   const ChooseLocationButton({super.key});
+
+  static const _radius = BorderRadius.all(Radius.circular(16));
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, state) {
         final cubit = ChooseLocationCubit.get(context);
-        final hasCity = cubit.selectedCity.isNotEmpty;
-        final submittable = hasCity && cubit.centerIsSelect;
-        final loading = state is AddLocationCitiesAndCentersLoading;
+        final enabled = cubit.canSubmit;
+        final saving = cubit.isSaving;
 
         return SizedBox(
           height: 54,
           width: double.infinity,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: submittable
+              borderRadius: _radius,
+              gradient: enabled
                   ? const LinearGradient(
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [AppColors.mainColor, AppColors.secondColor],
                     )
                   : null,
-              color: submittable ? null : const Color(0xffB6B6B6),
-              boxShadow: submittable
+              color: enabled ? null : const Color(0xffB6B6B6),
+              boxShadow: enabled
                   ? [
                       BoxShadow(
                         color: AppColors.mainColor.withValues(alpha: 0.45),
@@ -41,48 +47,16 @@ class ChooseLocationButton extends StatelessWidget {
                     ]
                   : null,
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+            child: Material(
+              type: MaterialType.transparency,
               child: InkWell(
-                onTap: submittable && !loading
-                    ? () => cubit.addLocationCityAndCenter(
-                        cityId: cubit.selectedCityId,
-                        centerId: cubit.selectedCenterId,
-                      )
-                    : loading
+                borderRadius: _radius,
+                onTap: saving
                     ? null
-                    : () => _showHint(context, cubit),
-                child: loading
-                    ? const Center(
-                        child: SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            context.tr(LocaleKeys.choose),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ],
-                      ),
+                    : enabled
+                    ? cubit.saveLocation
+                    : () => _showMissingHint(context, cubit),
+                child: saving ? const _Spinner() : const _Label(),
               ),
             ),
           ),
@@ -91,17 +65,53 @@ class ChooseLocationButton extends StatelessWidget {
     );
   }
 
-  void _showHint(BuildContext context, ChooseLocationCubit cubit) {
-    if (cubit.selectedCity.isEmpty) {
-      Toast.showInfoToast(
-        context: context,
-        msg: context.tr(LocaleKeys.selectGovernorate),
-      );
-      return;
-    }
+  void _showMissingHint(BuildContext context, ChooseLocationCubit cubit) {
     Toast.showInfoToast(
       context: context,
-      msg: context.tr(LocaleKeys.chooseCenter),
+      msg: context.tr(
+        cubit.selectedCity == null
+            ? LocaleKeys.selectGovernorate
+            : LocaleKeys.chooseCenter,
+      ),
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          context.tr(LocaleKeys.choose),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.2,
+          ),
+        ),
+        const SizedBox(width: 10),
+        const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+      ],
+    );
+  }
+}
+
+class _Spinner extends StatelessWidget {
+  const _Spinner();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: SizedBox(
+        width: 22,
+        height: 22,
+        child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+      ),
     );
   }
 }

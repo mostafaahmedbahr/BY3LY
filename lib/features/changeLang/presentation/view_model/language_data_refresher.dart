@@ -28,8 +28,8 @@ void refreshLanguageScopedData(BuildContext context) {
     'HomeCubit.getBanners': () => context.read<HomeCubit>().getBanners(),
     'SearchCubit.getAllProductsForSearch': () =>
         context.read<SearchCubit>().getAllProductsForSearch(),
-    'ChooseLocationCubit.getAllCitiesAndCenters': () =>
-        context.read<ChooseLocationCubit>().getAllCitiesAndCenters(),
+    'ChooseLocationCubit.loadCities': () =>
+        context.read<ChooseLocationCubit>().loadCities(),
     'ReportProductCubit.refreshLoaded': () =>
         context.read<ReportProductCubit>().refreshLoaded(),
     'SeeAllBestViewCubit.getBestViewProducts': () =>

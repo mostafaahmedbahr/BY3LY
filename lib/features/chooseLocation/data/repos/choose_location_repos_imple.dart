@@ -1,50 +1,47 @@
 import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/app_services/remote_services/end_points.dart';
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/errors/failure.dart';
-import 'package:by3ly/features/chooseLocation/data/models/choose_location_model.dart';
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' show Response;
 
+import '../models/choose_location_model.dart';
 import '../models/cities_centers_model.dart';
+import '../models/location_json.dart';
 import 'choose_location_repos.dart';
 
 class ChooseLocationReposImpl implements ChooseLocationRepos {
-  final ApiService apiService;
+  ChooseLocationReposImpl(this._apiService);
 
-  ChooseLocationReposImpl(this.apiService);
-
-  @override
-  Future<Either<Failure, AllCitiesAndCentersModel>>
-  getAllCitiesAndCentersData() async {
-    try {
-      final response = await apiService.getData(endPoint: EndPoints.getCities);
-      final result = AllCitiesAndCentersModel.fromJson(response.data);
-      return right(result);
-    } catch (e) {
-      if (e is DioException) {
-        return left(ServerFailure.fromDioError(e));
-      }
-      return left(ServerFailure(e.toString()));
-    }
-  }
+  final ApiService _apiService;
 
   @override
-  Future<Either<Failure, ChooseLocationModel>> chooseLocationCityAndCenter({
+  Future<Either<Failure, AllCitiesAndCentersModel>> getCities() => _guard(
+    () => _apiService.getData(endPoint: EndPoints.getCities),
+    AllCitiesAndCentersModel.fromJson,
+  );
+
+  @override
+  Future<Either<Failure, ChooseLocationModel>> saveLocation({
     required int cityId,
     required int centerId,
-  }) async {
+  }) => _guard(
+    () => _apiService.postData(
+      endPoint: EndPoints.addLocation,
+      data: {'city_id': cityId, 'center_id': centerId},
+    ),
+    ChooseLocationModel.fromJson,
+  );
+
+  Future<Either<Failure, T>> _guard<T>(
+    Future<Response> Function() request,
+    T Function(Map<String, dynamic> json) parse,
+  ) async {
     try {
-      final response = await apiService.postData(
-        endPoint: EndPoints.addLocation,
-        data: {'city_id': cityId, 'center_id': centerId},
-      );
-      final result = ChooseLocationModel.fromJson(response.data);
-      return right(result);
+      final response = await request();
+      return right(parse(readMap(response.data) ?? const {}));
     } catch (e) {
-      if (e is DioException) {
-        return left(ServerFailure.fromDioError(e));
-      }
-      return left(ServerFailure(e.toString()));
+      return left(handleError(e));
     }
   }
 }

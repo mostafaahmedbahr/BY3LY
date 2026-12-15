@@ -7,6 +7,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'choose_location_widgets/choose_location_view_body.dart';
 
+/// Lets the user pick and save their governorate and center. Expects a
+/// [ChooseLocationCubit] above it that is already loading the cities.
 class ChooseLocationView extends StatelessWidget {
   const ChooseLocationView({super.key});
 
@@ -19,8 +21,8 @@ class ChooseLocationView extends StatelessWidget {
         elevation: 0,
         surfaceTintColor: AppColors.mainColor,
         iconTheme: const IconThemeData(color: Colors.white),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
@@ -42,7 +44,7 @@ class ChooseLocationView extends StatelessWidget {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(left: 10),
+            padding: const EdgeInsetsDirectional.only(end: 10),
             child: SvgPicture.asset(AppImages.currentLocation),
           ),
         ],

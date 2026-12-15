@@ -20,8 +20,8 @@ class CityDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, locationState) {
-        final cities = ChooseLocationCubit.get(context).allCitiesList;
-        if (locationState is GetAllCitiesAndCentersError) {
+        final cities = ChooseLocationCubit.get(context).cities;
+        if (locationState is CitiesLoadFailed) {
           return const _LoadFailedBox();
         }
         if (cities.isEmpty) {
@@ -40,7 +40,7 @@ class CityDropdown extends StatelessWidget {
                 for (final city in cities)
                   DropdownMenuItem<int>(
                     value: city.id,
-                    child: Text(city.name ?? ''),
+                    child: Text(city.name),
                   ),
               ],
               onChanged: (value) {
@@ -84,7 +84,7 @@ class _LoadFailedBox extends StatelessWidget {
           ),
           TextButton.icon(
             onPressed: () =>
-                ChooseLocationCubit.get(context).getAllCitiesAndCenters(),
+                ChooseLocationCubit.get(context).loadCities(),
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: Text(context.tr(LocaleKeys.retry)),
           ),

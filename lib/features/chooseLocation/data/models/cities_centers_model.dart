@@ -1,88 +1,87 @@
+import 'location_json.dart';
+
+/// Response of `getCities`: every governorate with its centers.
 class AllCitiesAndCentersModel {
-  bool? status;
-  String? message;
-  Data? data;
+  const AllCitiesAndCentersModel({
+    this.status,
+    this.message,
+    this.cities = const [],
+  });
 
-  AllCitiesAndCentersModel({this.status, this.message, this.data});
-
-  AllCitiesAndCentersModel.fromJson(Map<String, dynamic> json) {
-    status = json["status"];
-    message = json["message"];
-    data = json["data"] == null ? null : Data.fromJson(json["data"]);
+  factory AllCitiesAndCentersModel.fromJson(Map<String, dynamic> json) {
+    final data = readMap(json['data']);
+    return AllCitiesAndCentersModel(
+      status: readBool(json['status']),
+      message: readString(json['message']),
+      cities: readList(data?['cities'], CityModel.fromJson),
+    );
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["status"] = status;
-    jsonData["message"] = message;
-    if (data != null) {
-      jsonData["data"] = data?.toJson();
+  final bool? status;
+  final String? message;
+  final List<CityModel> cities;
+
+  bool get isSuccess => status == true;
+
+  Map<String, dynamic> toJson() => {
+    'status': status,
+    'message': message,
+    'data': {'cities': cities.map((c) => c.toJson()).toList()},
+  };
+}
+
+/// A governorate.
+class CityModel {
+  const CityModel({required this.id, required this.name, this.centers = const []});
+
+  factory CityModel.fromJson(Map<String, dynamic> json) => CityModel(
+    id: readInt(json['id']) ?? 0,
+    name: readString(json['name']) ?? '',
+    centers: readList(json['centers'], CenterModel.fromJson),
+  );
+
+  final int id;
+  final String name;
+  final List<CenterModel> centers;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'centers': centers.map((c) => c.toJson()).toList(),
+  };
+}
+
+/// A center (district) inside a governorate.
+class CenterModel {
+  const CenterModel({required this.id, required this.name});
+
+  factory CenterModel.fromJson(Map<String, dynamic> json) => CenterModel(
+    id: readInt(json['id']) ?? 0,
+    name: readString(json['name']) ?? '',
+  );
+
+  final int id;
+  final String name;
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name};
+}
+
+extension CityListLookup on List<CityModel> {
+  CityModel? byId(int? id) {
+    if (id == null) return null;
+    for (final city in this) {
+      if (city.id == id) return city;
     }
-    return jsonData;
+    return null;
   }
 }
 
-class Data {
-  List<Cities>? cities;
-
-  Data({this.cities});
-
-  Data.fromJson(Map<String, dynamic> json) {
-    cities = json["cities"] == null
-        ? null
-        : (json["cities"] as List).map((e) => Cities.fromJson(e)).toList();
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    if (cities != null) {
-      jsonData["cities"] = cities?.map((e) => e.toJson()).toList();
+extension CenterListLookup on List<CenterModel> {
+  CenterModel? byId(int? id) {
+    if (id == null) return null;
+    for (final center in this) {
+      if (center.id == id) return center;
     }
-    return jsonData;
-  }
-}
-
-class Cities {
-  int? id;
-  String? name;
-  List<Centers>? centers;
-
-  Cities({this.id, this.name, this.centers});
-
-  Cities.fromJson(Map<String, dynamic> json) {
-    id = (json["id"] as num).toInt();
-    name = json["name"];
-    centers = json["centers"] == null
-        ? null
-        : (json["centers"] as List).map((e) => Centers.fromJson(e)).toList();
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["name"] = name;
-    if (centers != null) {
-      jsonData["centers"] = centers?.map((e) => e.toJson()).toList();
-    }
-    return jsonData;
-  }
-}
-
-class Centers {
-  int? id;
-  String? name;
-
-  Centers({this.id, this.name});
-
-  Centers.fromJson(Map<String, dynamic> json) {
-    id = (json["id"] as num).toInt();
-    name = json["name"];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["name"] = name;
-    return jsonData;
+    return null;
   }
 }

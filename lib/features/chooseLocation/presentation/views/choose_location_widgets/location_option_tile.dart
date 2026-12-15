@@ -23,7 +23,7 @@ class LocationOptionTile extends StatelessWidget {
   const LocationOptionTile({
     super.key,
     required this.label,
-    required this.selected,
+    this.selected = false,
     required this.onTap,
   });
 
