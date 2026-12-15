@@ -9,7 +9,7 @@ import 'package:by3ly/features/notifications/presentation/view_model/notificatio
 import 'package:easy_localization/easy_localization.dart';
 import 'core/shared_cubits/auth_cubit/auth_cubit.dart';
 import 'features/chooseLocation/data/repos/choose_location_repos.dart';
-import 'features/forceUpdate/presentation/views/force_update_watcher.dart';
+import 'features/forceUpdate/presentation/views/force_update_widgets/force_update_resume_barrier.dart';
 import 'main_importants.dart';
 import 'features/changeLang/presentation/view_model/change_lang_cubit.dart';
 import 'features/chat/presentation/view_model/chat_unread_cubit.dart';
