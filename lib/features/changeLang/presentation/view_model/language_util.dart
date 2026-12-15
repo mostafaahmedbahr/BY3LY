@@ -1,37 +1,33 @@
 import 'package:flutter/material.dart';
 
-/// Pure, framework-free helpers for language selection.
-///
-/// Only ['ar', 'en'] are supported; anything else falls back to 'ar'.
+import '../../data/models/app_language.dart';
+
+/// Pure, framework-free helpers for language selection, backed by
+/// [AppLanguage]. Anything unsupported falls back to [AppLanguage.fallback].
 class LanguageUtil {
   const LanguageUtil._();
 
-  static const List<String> supported = ['ar', 'en'];
+  static final List<String> supported = List.unmodifiable(
+    AppLanguage.values.map((language) => language.code),
+  );
 
-  static const String fallbackCode = 'ar';
+  static final String fallbackCode = AppLanguage.fallback.code;
 
-  /// Returns a [Locale] for [code] when it is one of the supported
-  /// languages; otherwise returns the fallback locale.
-  static Locale localeFromSaved(String? code) {
-    if (code == null) return const Locale(fallbackCode, '');
-    final trimmed = code.trim().toLowerCase();
-    if (supported.contains(trimmed)) {
-      return Locale(trimmed, '');
-    }
-    return const Locale(fallbackCode, '');
-  }
+  /// The locale for a saved [code], or the fallback locale when it is
+  /// missing or unsupported.
+  static Locale localeFromSaved(String? code) =>
+      AppLanguage.fromCode(code).locale;
 
-  /// True when [code] is exactly one of the supported language codes.
-  static bool isSupportedCode(String? code) {
-    if (code == null) return false;
-    return supported.contains(code.trim().toLowerCase());
-  }
+  /// True when [code] is one of the supported language codes.
+  static bool isSupportedCode(String? code) =>
+      AppLanguage.tryParse(code) != null;
 
   /// True when the locale is RTL.
-  static bool isRtl(Locale locale) => locale.languageCode == 'ar';
+  static bool isRtl(Locale locale) =>
+      AppLanguage.fromCode(locale.languageCode).isRtl;
 
-  /// Display name in the current UI language (not translated here; the
-  /// view resolves it through locale keys so it follows the app locale).
+  /// Locale key of the language's name, so the view resolves it in the
+  /// current UI language.
   static String displayNameKey(String localeCode) =>
-      localeCode == 'ar' ? 'arabicLang' : 'englishLang';
+      AppLanguage.fromCode(localeCode).nameKey;
 }

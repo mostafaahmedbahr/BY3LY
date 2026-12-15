@@ -99,6 +99,8 @@ class EnLang {
     "arabicLang": "Arabic",
     "englishLang": "English",
     "changeLangYouWant": "Change Language You Want",
+    "changeLangHint":
+        "The language changes instantly across the app, and your data refreshes automatically.",
     'tipsForYourSafety': "Tips for your safety",
     "inspectProductThoroughlyBeforeBuying":
         "Inspect the product thoroughly before buying and make sure the price is appropriate.",

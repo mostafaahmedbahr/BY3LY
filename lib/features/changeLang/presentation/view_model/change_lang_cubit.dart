@@ -1,5 +1,4 @@
 import 'package:bloc/bloc.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/app_services/local_services/cache_helper.dart';
@@ -9,36 +8,62 @@ import '../../../allSubCategories/presentation/view_model/all_sub_categories_cub
 import '../../../packages/presentation/view_model/packages_cubit.dart';
 import 'language_util.dart';
 
-class LanguageCubit extends Cubit<Locale> {
-  LanguageCubit() : super(_getSavedLocale());
+/// Applies a locale to the UI (in the app: `context.setLocale`).
+typedef LocaleApplier = Future<void> Function(Locale locale);
 
-  static Locale _getSavedLocale() {
-    final savedLanguage = CacheHelper.getData(key: StorageKeys.language);
-    if (savedLanguage is String) {
-      return LanguageUtil.localeFromSaved(savedLanguage);
-    }
-    return const Locale('ar', '');
+/// Holds the saved app language and runs a language switch in the order the
+/// app needs it.
+class LanguageCubit extends Cubit<Locale> {
+  LanguageCubit({VoidCallback? clearLanguageScopedCaches})
+    : _clearLanguageScopedCaches =
+          clearLanguageScopedCaches ?? _clearSessionCaches,
+      super(savedLocale());
+
+  final VoidCallback _clearLanguageScopedCaches;
+
+  bool _isChanging = false;
+
+  /// True while a switch is in progress; further requests are ignored.
+  bool get isChanging => _isChanging;
+
+  /// The locale saved by the last switch, or the fallback locale.
+  static Locale savedLocale() {
+    final saved = CacheHelper.getData(key: StorageKeys.language);
+    return LanguageUtil.localeFromSaved(saved is String ? saved : null);
   }
 
-  /// Persists the choice first so the next request (Dio interceptor)
-  /// sends the new language, then updates the active locale.
+  /// Switches the app to [locale]. Returns false when another switch is
+  /// already running (double taps), true once the new locale is active.
   ///
-  /// Session-wide caches that hold API names in the previous language
-  /// (categories, sub-categories, payment methods) are dropped, so any
-  /// screen opened afterwards fetches them in the new language instead
-  /// of showing stale Arabic text.
-  Future<void> changeLanguage(BuildContext context, Locale locale) async {
-    final easyLocalization = EasyLocalization.of(context);
-    // Persist first so the Dio interceptor sends the new language on the
-    // re-fetch that happens right after switching.
-    await CacheHelper.saveData(
-      key: StorageKeys.language,
-      value: locale.languageCode,
-    );
+  /// The order matters:
+  ///  1. persist the code, so the Dio interceptor sends the new language on
+  ///     every request from now on;
+  ///  2. drop session caches that hold API names in the old language
+  ///     (categories, sub-categories, payment methods);
+  ///  3. apply the locale to the UI, then emit it.
+  Future<bool> changeLanguage(
+    Locale locale, {
+    required LocaleApplier applyLocale,
+  }) async {
+    if (_isChanging) return false;
+    _isChanging = true;
+    try {
+      await CacheHelper.saveData(
+        key: StorageKeys.language,
+        value: locale.languageCode,
+      );
+      _clearLanguageScopedCaches();
+      await applyLocale(locale);
+      if (!isClosed) emit(locale);
+      return true;
+    } finally {
+      _isChanging = false;
+    }
+  }
+
+  static void _clearSessionCaches() {
     AllCategoriesCubit.clearCache();
     AllSubCategoriesCubit.clearCache();
     PackagesCubit.clearCache();
-    await easyLocalization?.setLocale(locale);
-    if (!isClosed) emit(locale);
   }
 }

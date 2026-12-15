@@ -99,6 +99,8 @@ class ArLang {
     "arabicLang": "اللغة العربية",
     "englishLang": "اللغة الانجليزية",
     "changeLangYouWant": "قم باختيار اللغة المفضلة",
+    "changeLangHint":
+        "تتغير اللغة فورًا في التطبيق كله، وتتحدث البيانات تلقائيًا.",
     'tipsForYourSafety': "نصائح لسلامتك",
     "inspectProductThoroughlyBeforeBuying":
         "عاين المنتج كويس قبل متشتري وتاكد ان السعر مناسب",

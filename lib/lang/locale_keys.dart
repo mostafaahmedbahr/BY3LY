@@ -104,6 +104,7 @@ abstract class LocaleKeys {
   static const arabicLang = "arabicLang";
   static const englishLang = "englishLang";
   static const changeLangYouWant = "changeLangYouWant";
+  static const changeLangHint = "changeLangHint";
   static const tipsForYourSafety = "tipsForYourSafety";
   static const inspectProductThoroughlyBeforeBuying =
       'inspectProductThoroughlyBeforeBuying';

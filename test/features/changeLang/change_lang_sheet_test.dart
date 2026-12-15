@@ -1,4 +1,5 @@
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
+import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
 import 'package:by3ly/features/changeLang/presentation/views/change_lang_view.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -51,9 +52,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Both options visible (labels follow the active locale)
-    expect(find.textContaining('العربية'), findsOneWidget);
-    expect(find.textContaining('English'), findsOneWidget);
+    // Both options show their native names.
+    expect(find.text('العربية'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    // The other language also shows its name in the UI language.
+    expect(find.text('اللغة الانجليزية'), findsOneWidget);
 
     // Arabic option shows the check mark (it's preselected)
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
@@ -66,8 +69,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('English'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Arabic'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    // The other card shows the empty ring.
+    expect(find.byIcon(Icons.circle_outlined), findsOneWidget);
   });
 
   testWidgets('tapping the currently selected language pops the sheet', (
@@ -79,12 +85,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Tap the Arabic option (it's current) — should pop the sheet,
-    // not call refreshAllData.
-    await tester.tap(find.textContaining('العربية'));
+    // Tapping the current language just closes the sheet.
+    await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
 
     // After pop, the sheet is gone.
-    expect(find.textContaining('العربية'), findsNothing);
+    expect(find.text('العربية'), findsNothing);
+    expect(CacheHelper.getData(key: StorageKeys.language), 'ar');
+  });
+
+  testWidgets('picking another language saves and applies it', (tester) async {
+    CacheHelper.saveData(key: StorageKeys.language, value: 'ar');
+    await tester.pumpWidget(
+      languageSheetHarness(start: const Locale('ar', '')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(CacheHelper.getData(key: StorageKeys.language), 'en');
+    expect(find.text('English'), findsNothing);
   });
 }
