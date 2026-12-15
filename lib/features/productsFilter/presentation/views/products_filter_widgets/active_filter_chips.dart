@@ -1,14 +1,19 @@
-import 'package:by3ly/features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_widgets/products_filter.dart';
 import 'package:flutter/material.dart';
 
-import '../../view_model/search_cubit.dart';
+import '../../../data/models/products_filter.dart';
 import 'active_filter_chip.dart';
 
-/// One removable chip per active filter.
+/// One removable chip per active filter. Removing a chip hands the filter
+/// left without it to [onChanged].
 class ActiveFilterChips extends StatelessWidget {
-  const ActiveFilterChips({super.key, required this.filter});
+  const ActiveFilterChips({
+    super.key,
+    required this.filter,
+    required this.onChanged,
+  });
 
   final ProductsFilter filter;
+  final ValueChanged<ProductsFilter> onChanged;
 
   /// Each chip's label and the filter left once that chip is removed.
   List<({String label, ProductsFilter withoutIt})> get _chips {
@@ -44,7 +49,6 @@ class ActiveFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = SearchCubit.get(context);
     return SizedBox(
       width: double.infinity,
       child: Wrap(
@@ -54,7 +58,7 @@ class ActiveFilterChips extends StatelessWidget {
           for (final chip in _chips)
             ActiveFilterChip(
               label: chip.label,
-              onDeleted: () => cubit.applySearchFilter(chip.withoutIt),
+              onDeleted: () => onChanged(chip.withoutIt),
             ),
         ],
       ),

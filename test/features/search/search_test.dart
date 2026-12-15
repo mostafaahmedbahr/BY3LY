@@ -6,11 +6,11 @@ import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'package:by3ly/features/search/data/models/all_products_search_model.dart';
 import 'package:by3ly/features/search/data/repos/search_repos.dart';
 import 'package:by3ly/features/search/presentation/view_model/search_cubit.dart';
-import 'package:by3ly/features/search/presentation/view_model/search_products_matcher.dart';
+import 'package:by3ly/features/productsFilter/presentation/view_model/products_filter_matcher.dart';
 import 'package:by3ly/features/search/presentation/view_model/search_query_cubit.dart';
 import 'package:by3ly/features/search/presentation/view_model/search_states.dart';
 import 'package:by3ly/features/search/presentation/views/search_widgets/search_view_body.dart';
-import 'package:by3ly/features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_widgets/products_filter.dart';
+import 'package:by3ly/features/productsFilter/data/models/products_filter.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -479,11 +479,11 @@ void main() {
     );
   });
 
-  group('SearchProductsMatcher', () {
+  group('ProductsFilterMatcher', () {
     final products = AllProductsSearchModel.fromJson(
       _searchJsonPage1,
     ).data!.products!;
-    final matcher = SearchProductsMatcher();
+    final matcher = ProductsFilterMatcher<Products>();
 
     test('matches the query in name, case-insensitively', () {
       final result = matcher.match(

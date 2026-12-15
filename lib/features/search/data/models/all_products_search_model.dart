@@ -1,3 +1,5 @@
+import 'package:by3ly/features/productsFilter/data/models/filterable_product.dart';
+
 String? _asString(dynamic v) => v?.toString();
 
 int? _asInt(dynamic v) {
@@ -119,9 +121,11 @@ class Pagination {
   }
 }
 
-class Products {
+class Products implements FilterableProduct {
   int? id;
+  @override
   String? name;
+  @override
   String? desc;
   String? description;
   int? discount;
@@ -129,6 +133,7 @@ class Products {
   bool? isNegotiable;
   bool? isUrgent;
   int? status;
+  @override
   String? price;
   dynamic oldPrice;
   String? currency;
@@ -138,11 +143,16 @@ class Products {
   dynamic furnishingLabel;
   Seller? seller;
   String? image;
+  @override
   dynamic location;
+  @override
   dynamic cityId;
+  @override
   dynamic centerId;
+  @override
   int? categoryId;
   String? categoryType;
+  @override
   int? subCategoryId;
   String? subCategory;
   String? date;
@@ -155,10 +165,13 @@ class Products {
   bool? isFavourite;
   String? model;
   String? marka;
+  @override
   String? type;
   String? createdAt;
   int? views;
+  @override
   String? shippingType;
+  @override
   String? condition;
 
   Products({

@@ -2,8 +2,8 @@ import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Red circle with the number of active filters.
-class SearchFilterBadge extends StatelessWidget {
-  const SearchFilterBadge({super.key, required this.count});
+class ProductsFilterBadge extends StatelessWidget {
+  const ProductsFilterBadge({super.key, required this.count});
 
   final int count;
 

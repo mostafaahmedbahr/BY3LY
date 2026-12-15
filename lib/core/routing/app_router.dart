@@ -13,6 +13,7 @@ import '../../features/allSubCategories/data/repos/all_sub_categories_repo_imple
 import '../../features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
 import '../../features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos_imple.dart';
 import '../../features/allSubCategoriesProducts/presentation/view_model/all_sub_categories_products_cubit.dart';
+import '../../features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_args.dart';
 import '../../features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_view.dart';
 import '../../features/changePassword/data/repos/change_password_repo_imple.dart';
 import '../../features/changePassword/presentation/view_model/change_password_cubit.dart';
@@ -110,15 +111,15 @@ class AppRouter {
           ),
         );
       case Routes.allSubCategoriesProductsView:
-        final args = arguments as Map<String, dynamic>;
+        final args = arguments as AllSubCategoriesProductsArgs;
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => AllSubCategoriesProductsCubit(
               getIt.get<AllSubCategoriesProductsReposImpl>(),
-            ),
+              subCategoryId: args.subCategoryId,
+            )..fetch(),
             child: AllSubCategoriesProductsView(
-              subCategoryId: args["subCategoryId"],
-              subCategoryName: args["subCategoryName"],
+              subCategoryName: args.subCategoryName,
             ),
           ),
         );

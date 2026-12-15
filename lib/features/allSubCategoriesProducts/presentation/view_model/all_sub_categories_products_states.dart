@@ -1,55 +1,59 @@
-import '../../data/models/all_sub_categories_products_model.dart';
+sealed class AllSubCategoriesProductsStates {
+  const AllSubCategoriesProductsStates();
+}
 
-abstract class AllSubCategoriesProductsStates {}
-
-class AllSubCategoriesProductsInitState
-    extends AllSubCategoriesProductsStates {}
-
-class GetAllSubCategoriesProductsLoading
+final class AllSubCategoriesProductsInitState
     extends AllSubCategoriesProductsStates {
+  const AllSubCategoriesProductsInitState();
+
+  @override
+  String toString() => 'AllSubCategoriesProductsInitState';
+}
+
+/// Page 1 is loading (after opening, a retry or a filter change).
+final class GetAllSubCategoriesProductsLoading
+    extends AllSubCategoriesProductsStates {
+  const GetAllSubCategoriesProductsLoading();
+
   @override
   String toString() => 'GetAllSubCategoriesProductsLoading';
 }
 
-class GetAllSubCategoriesProductsSuccess
+final class GetAllSubCategoriesProductsSuccess
     extends AllSubCategoriesProductsStates {
-  final AllSubCategoriesProductsModel allSubCategoriesProductsModel;
-  GetAllSubCategoriesProductsSuccess(this.allSubCategoriesProductsModel);
+  const GetAllSubCategoriesProductsSuccess();
 
   @override
-  String toString() =>
-      'GetAllSubCategoriesProductsSuccess(status: ${allSubCategoriesProductsModel.status}, message: ${allSubCategoriesProductsModel.message})';
+  String toString() => 'GetAllSubCategoriesProductsSuccess';
 }
 
-class GetAllSubCategoriesProductsError extends AllSubCategoriesProductsStates {
+final class GetAllSubCategoriesProductsError
+    extends AllSubCategoriesProductsStates {
+  const GetAllSubCategoriesProductsError(this.message);
+
   final String message;
-  GetAllSubCategoriesProductsError(this.message);
 
   @override
   String toString() => 'GetAllSubCategoriesProductsError(message: $message)';
 }
 
 /// Next page is loading; already loaded products stay visible.
-class GetAllSubCategoriesProductsPaginating
+final class GetAllSubCategoriesProductsPaginating
     extends AllSubCategoriesProductsStates {
+  const GetAllSubCategoriesProductsPaginating();
+
   @override
   String toString() => 'GetAllSubCategoriesProductsPaginating';
 }
 
 /// Next page failed; loaded products stay visible and the footer shows retry.
-class GetAllSubCategoriesProductsPaginationError
+final class GetAllSubCategoriesProductsPaginationError
     extends AllSubCategoriesProductsStates {
+  const GetAllSubCategoriesProductsPaginationError(this.message);
+
   final String message;
-  GetAllSubCategoriesProductsPaginationError(this.message);
 
   @override
   String toString() =>
       'GetAllSubCategoriesProductsPaginationError(message: $message)';
-}
-
-/// Filter sheet applied/cleared — lets the list rebuild its chips.
-class SubCategoryProductsFilterChanged
-    extends AllSubCategoriesProductsStates {
-  @override
-  String toString() => 'SubCategoryProductsFilterChanged';
 }

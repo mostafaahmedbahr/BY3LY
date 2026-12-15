@@ -1,4 +1,4 @@
-import 'package:by3ly/features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_widgets/products_filter.dart';
+import 'package:by3ly/features/productsFilter/data/models/products_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

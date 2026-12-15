@@ -1,17 +1,18 @@
 import 'package:by3ly/core/utils/search_filter_cache.dart';
-import 'package:by3ly/features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_widgets/products_filter.dart';
 
-import '../../data/models/all_products_search_model.dart';
+import '../../data/models/filterable_product.dart';
+import '../../data/models/products_filter.dart';
 
 /// Filters the loaded products by the typed query and, as a local fallback
-/// for pages loaded before a filter change, by the [ProductsFilter].
+/// for keys the server does not apply (such as `type`) or pages loaded
+/// before a filter change, by the [ProductsFilter].
 ///
 /// The last result is cached, so rebuilds that change nothing are free.
-class SearchProductsMatcher {
-  final _cache = FilteredListCache<Products>();
+class ProductsFilterMatcher<T extends FilterableProduct> {
+  final _cache = FilteredListCache<T>();
 
-  List<Products> match(
-    List<Products> source, {
+  List<T> match(
+    List<T> source, {
     required String query,
     required ProductsFilter filter,
   }) {
@@ -27,13 +28,13 @@ class SearchProductsMatcher {
     );
   }
 
-  bool _matchesQuery(Products p, String q) {
+  bool _matchesQuery(T p, String q) {
     if (q.isEmpty) return true;
     return (p.name ?? '').toLowerCase().contains(q) ||
         (p.desc ?? '').toLowerCase().contains(q);
   }
 
-  bool _matchesFilter(Products p, ProductsFilter f) {
+  bool _matchesFilter(T p, ProductsFilter f) {
     return _matchesType(p, f) &&
         _matchesCategory(p, f) &&
         _matchesOption(p.shippingType, f.shippingType) &&
@@ -42,10 +43,10 @@ class SearchProductsMatcher {
         _matchesPlace(p, f);
   }
 
-  bool _matchesType(Products p, ProductsFilter f) =>
+  bool _matchesType(T p, ProductsFilter f) =>
       f.type == null || (p.type ?? '').trim() == f.type;
 
-  bool _matchesCategory(Products p, ProductsFilter f) {
+  bool _matchesCategory(T p, ProductsFilter f) {
     if (f.categoryId != null && !_sameId(p.categoryId, f.categoryId!)) {
       return false;
     }
@@ -63,7 +64,7 @@ class SearchProductsMatcher {
     return v.isEmpty || v == wanted;
   }
 
-  bool _matchesPrice(Products p, ProductsFilter f) {
+  bool _matchesPrice(T p, ProductsFilter f) {
     if (f.minPrice == null && f.maxPrice == null) return true;
     final price = _parsePrice(p.price);
     if (price == null) return false;
@@ -72,7 +73,7 @@ class SearchProductsMatcher {
     return true;
   }
 
-  bool _matchesPlace(Products p, ProductsFilter f) {
+  bool _matchesPlace(T p, ProductsFilter f) {
     if (f.cityId == null) return true;
     final location = p.location?.toString() ?? '';
     bool inLocation(String? name) => name != null && location.contains(name);
@@ -91,7 +92,7 @@ class SearchProductsMatcher {
   }
 
   /// The API sends ids as int, double or string.
-  bool _sameId(dynamic value, int id) => switch (value) {
+  bool _sameId(Object? value, int id) => switch (value) {
     int v => v == id,
     double v => v.toInt() == id,
     String v => int.tryParse(v.trim()) == id,

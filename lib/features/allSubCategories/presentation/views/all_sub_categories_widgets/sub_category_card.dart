@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
+import 'package:by3ly/features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_args.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../../main_importants.dart';
@@ -107,10 +108,10 @@ class SubCategoryCard extends StatelessWidget {
     if (id == null) return;
     context.pushNamed(
       Routes.allSubCategoriesProductsView,
-      arguments: {
-        'subCategoryId': id,
-        'subCategoryName': subCategory.name ?? '',
-      },
+      arguments: AllSubCategoriesProductsArgs(
+        subCategoryId: id,
+        subCategoryName: subCategory.name ?? '',
+      ),
     );
   }
 }

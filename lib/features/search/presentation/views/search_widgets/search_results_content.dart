@@ -1,10 +1,10 @@
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
+import 'package:by3ly/features/productsFilter/presentation/views/products_filter_widgets/active_filter_chips.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/all_products_search_model.dart';
 import '../../view_model/search_cubit.dart';
 import '../../view_model/search_states.dart';
-import 'active_filter_chips.dart';
 import 'search_empty_view.dart';
 import 'search_products_list.dart';
 import 'search_results_count.dart';
@@ -29,7 +29,7 @@ class SearchResultsContent extends StatelessWidget {
     return Column(
       children: [
         if (!filter.isEmpty) ...[
-          ActiveFilterChips(filter: filter),
+          ActiveFilterChips(filter: filter, onChanged: cubit.applySearchFilter),
           const CustomSizedBox(height: 8),
         ],
         SearchResultsCount(count: products.length),

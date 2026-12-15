@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 
 import 'all_sub_categories_products_widgets/all_sub_categories_products_view_body.dart';
 
+/// Products of one sub-category. Expects an [AllSubCategoriesProductsCubit]
+/// above it (provided by the router).
 class AllSubCategoriesProductsView extends StatelessWidget {
   const AllSubCategoriesProductsView({
     super.key,
-    required this.subCategoryId,
     required this.subCategoryName,
   });
 
-  final int subCategoryId;
   final String subCategoryName;
 
   @override
@@ -23,8 +23,8 @@ class AllSubCategoriesProductsView extends StatelessWidget {
         titleSpacing: 0,
         surfaceTintColor: AppColors.mainColor,
         iconTheme: const IconThemeData(color: Colors.white),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
@@ -47,7 +47,7 @@ class AllSubCategoriesProductsView extends StatelessWidget {
           ),
         ),
       ),
-      body: AllSubCategoriesProductsViewBody(subCategoryId: subCategoryId),
+      body: const AllSubCategoriesProductsViewBody(),
     );
   }
 }
