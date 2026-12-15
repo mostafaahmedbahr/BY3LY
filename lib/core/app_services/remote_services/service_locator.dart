@@ -88,8 +88,8 @@ Future<void> setup() async {
   getIt.registerSingleton<SearchReposImpl>(
     SearchReposImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<DeleteAccountReposImple>(
-    DeleteAccountReposImple(getIt.get<ApiService>()),
+  getIt.registerSingleton<DeleteAccountReposImpl>(
+    DeleteAccountReposImpl(getIt.get<ApiService>()),
   );
 
   getIt.registerSingleton<ProductDetailsRepoImpl>(

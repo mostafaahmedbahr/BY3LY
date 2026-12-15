@@ -13,8 +13,6 @@ import 'features/forceUpdate/presentation/views/force_update_watcher.dart';
 import 'main_importants.dart';
 import 'features/changeLang/presentation/view_model/change_lang_cubit.dart';
 import 'features/chat/presentation/view_model/chat_unread_cubit.dart';
-import 'features/deleteAccount/data/repos/delete_account_repos_imple.dart';
-import 'features/deleteAccount/presentation/view_model/delete_account_cubit.dart';
 import 'features/fav/data/repos/fav_repos_imple.dart';
 import 'features/helpSupport/presentation/view-model/help_support_cubit.dart';
 import 'features/layout/presentation/view_model/layout_cubit.dart';
@@ -77,10 +75,6 @@ class MyApp extends StatelessWidget {
                 ..loadCities(),
         ),
         BlocProvider(create: (context) => LanguageCubit()),
-        BlocProvider(
-          create: (context) =>
-              DeleteAccountCubit(getIt.get<DeleteAccountReposImple>()),
-        ),
         BlocProvider(
           create: (context) =>
               SeeAllBestViewCubit(getIt.get<SeeAllBestViewRepoImpl>()),

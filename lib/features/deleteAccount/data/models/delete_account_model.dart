@@ -1,46 +1,47 @@
-String? _asString(dynamic v) => v?.toString();
-
-int? _asInt(dynamic v) {
-  if (v == null) return null;
-  if (v is int) return v;
-  if (v is num) return v.toInt();
-  if (v is bool) return v ? 1 : 0;
-  if (v is String) return int.tryParse(v.trim());
-  return null;
-}
-
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v;
-  if (v is num) return v != 0;
-  if (v is String) {
-    final lower = v.toLowerCase().trim();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
-  }
-  return null;
-}
-
 /// API envelope for the delete-account request. Tolerant of the usual
 /// Laravel variants (`status: true|1|"1"`, numeric `number`, missing `message`).
 class DeleteAccountModel {
-  bool? status;
-  int? number;
-  String? message;
+  const DeleteAccountModel({this.status, this.number, this.message});
 
-  DeleteAccountModel({this.status, this.number, this.message});
+  factory DeleteAccountModel.fromJson(Map<String, dynamic> json) =>
+      DeleteAccountModel(
+        status: _asBool(json['status']),
+        number: _asInt(json['number']),
+        message: json['message']?.toString(),
+      );
 
-  DeleteAccountModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json['status']);
-    number = _asInt(json['number']);
-    message = _asString(json['message']);
+  final bool? status;
+  final int? number;
+  final String? message;
+
+  /// The server's message, or null when it sent none (or only whitespace).
+  String? get serverMessage {
+    final text = message?.trim();
+    return (text == null || text.isEmpty) ? null : text;
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['status'] = status;
-    data['number'] = number;
-    data['message'] = message;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'status': status,
+    'number': number,
+    'message': message,
+  };
 }
+
+int? _asInt(Object? v) => switch (v) {
+  int() => v,
+  num() => v.toInt(),
+  bool() => v ? 1 : 0,
+  String() => int.tryParse(v.trim()),
+  _ => null,
+};
+
+bool? _asBool(Object? v) => switch (v) {
+  bool() => v,
+  num() => v != 0,
+  String() => switch (v.toLowerCase().trim()) {
+    'true' || '1' => true,
+    'false' || '0' => false,
+    _ => null,
+  },
+  _ => null,
+};

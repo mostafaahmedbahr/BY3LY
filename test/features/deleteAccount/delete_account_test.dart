@@ -87,9 +87,9 @@ void main() {
       await cubit.deleteAccount();
 
       expect(repo.calls, 1);
-      expect(cubit.state, isA<DeleteAccountSuccess>());
-      expect(cubit.deleteAccountModel?.status, isTrue);
-      expect(cubit.deleteAccountModel?.message, 'تم حذف الحساب');
+      final state = cubit.state as DeleteAccountSuccess;
+      expect(state.deleteAccountModel.status, isTrue);
+      expect(state.deleteAccountModel.message, 'تم حذف الحساب');
     });
 
     test('failure emits Loading then Error with failure message', () async {

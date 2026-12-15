@@ -1,69 +1,27 @@
+import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/lang/locale_keys.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../data/repos/delete_account_repos_imple.dart';
+import '../view_model/delete_account_cubit.dart';
+import 'delete_account_widgets/delete_account_app_bar.dart';
 import 'delete_account_widgets/delete_account_view_body.dart';
 
+/// The cubit lives with this screen only: a deletion is a one-shot action,
+/// so a fresh visit always starts from the initial state.
 class DeleteAccountView extends StatelessWidget {
   const DeleteAccountView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                AppColors.darkMainColor,
-                AppColors.mainColor,
-                AppColors.secondColor,
-              ],
-              stops: [0.0, 0.55, 1.0],
-            ),
-          ),
-        ),
-        title: Row(
-          children: [
-            Container(
-              height: 34,
-              width: 34,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-              ),
-              child: const Icon(
-                Icons.person_remove_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                context.tr(LocaleKeys.settingsDeleteAccount),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ],
-        ),
+    return BlocProvider(
+      create: (_) => DeleteAccountCubit(getIt.get<DeleteAccountReposImpl>()),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: const DeleteAccountAppBar(),
+        body: const DeleteAccountViewBody(),
       ),
-      body: const DeleteAccountViewBody(),
     );
   }
 }

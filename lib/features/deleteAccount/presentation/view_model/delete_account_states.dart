@@ -1,19 +1,22 @@
 import '../../data/models/delete_account_model.dart';
 
-abstract class DeleteAccountStates {}
+// States are not `const` on purpose: a const instance is identical to the
+// previous one, and Cubit.emit drops a state equal to the current state.
+sealed class DeleteAccountStates {}
 
-class DeleteAccountInitState extends DeleteAccountStates {}
+final class DeleteAccountInitState extends DeleteAccountStates {}
 
-class DeleteAccountLoading extends DeleteAccountStates {}
+final class DeleteAccountLoading extends DeleteAccountStates {}
 
-class DeleteAccountSuccess extends DeleteAccountStates {
-  final DeleteAccountModel deleteAccountModel;
+final class DeleteAccountSuccess extends DeleteAccountStates {
   DeleteAccountSuccess(this.deleteAccountModel);
+  final DeleteAccountModel deleteAccountModel;
 }
 
-class DeleteAccountError extends DeleteAccountStates {
+final class DeleteAccountError extends DeleteAccountStates {
+  DeleteAccountError(this.message);
+
   /// Null when the server rejected the deletion without a message —
   /// the view substitutes a localized fallback.
   final String? message;
-  DeleteAccountError(this.message);
 }
