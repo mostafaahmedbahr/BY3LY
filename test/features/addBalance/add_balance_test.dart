@@ -4,8 +4,11 @@ import 'package:by3ly/features/PaymentBalance/data/models/wallet_history_model.d
 import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repos_imple.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/views/payment_and_balance_view.dart';
 import 'package:by3ly/features/addBalance/presentation/views/add_balance_view.dart';
+import 'package:by3ly/features/packages/data/models/checkout_request.dart';
 import 'package:by3ly/features/packages/data/models/packages_model.dart';
-import 'package:by3ly/features/packages/data/repos/packages_repos_imple.dart';
+import 'package:by3ly/features/packages/data/models/payment_methods_model.dart';
+import 'package:by3ly/features/packages/data/models/subscribe_package_model.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
 import 'package:by3ly/features/profile/data/models/logout_model.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
@@ -27,12 +30,19 @@ class _FakeWalletRepo extends WalletRepoImpl {
       right(WalletHistoryModel());
 }
 
-class _FakePackagesRepo extends PackagesRepoImpl {
-  _FakePackagesRepo() : super(null);
-
+class _FakePackagesRepo implements PackagesRepoImpl {
   @override
   Future<Either<Failure, PackagesModel>> getPackages() async =>
       right(PackagesModel());
+
+  @override
+  Future<Either<Failure, PaymentMethodsModel>> getPaymentMethods() async =>
+      right(PaymentMethodsModel());
+
+  @override
+  Future<Either<Failure, SubscribePackageModel>> checkout(
+    CheckoutRequest request,
+  ) async => right(SubscribePackageModel());
 }
 
 class _FakeProfileRepo implements ProfileRepos {

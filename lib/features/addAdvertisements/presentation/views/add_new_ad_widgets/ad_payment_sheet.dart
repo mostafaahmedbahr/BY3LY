@@ -2,7 +2,7 @@ import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/features/packages/data/repos/packages_repos_imple.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';

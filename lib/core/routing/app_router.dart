@@ -35,7 +35,7 @@ import '../../features/otp/data/repos/otp_repo_impl.dart';
 import '../../features/otp/presentation/view_model/otp_cubit.dart';
 import '../../features/otp/presentation/views/otp_view.dart';
 import '../../features/compare/presentation/views/compare_view.dart';
-import '../../features/packages/data/repos/packages_repos_imple.dart';
+import '../../features/packages/data/repos/packages_repo_impl.dart';
 import '../../features/packages/presentation/view_model/packages_cubit.dart';
 import '../../features/packages/presentation/views/packages_view.dart';
 import '../../features/productDetails/data/repos/product_details_repo_imple.dart';

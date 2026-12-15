@@ -1,14 +1,16 @@
 import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/features/packages/data/models/checkout_request.dart';
 import 'package:by3ly/features/packages/data/models/packages_model.dart';
 import 'package:by3ly/features/packages/data/models/payment_methods_model.dart';
 import 'package:by3ly/features/packages/data/models/subscribe_package_model.dart';
-import 'package:by3ly/features/packages/data/repos/packages_repos.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_cubit.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_states.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 
-class FakePackagesRepos implements PackagesRepos {
+class FakePackagesRepo implements PackagesRepo {
   int getPackagesCalls = 0;
   int getPaymentMethodsCalls = 0;
   int checkoutCalls = 0;
@@ -19,6 +21,9 @@ class FakePackagesRepos implements PackagesRepos {
 
   bool failGetPackages = false;
   bool failCheckout = false;
+
+  /// Overrides the checkout response body when set.
+  Map<String, dynamic>? checkoutResponse;
 
   @override
   Future<Either<Failure, PackagesModel>> getPackages() async {
@@ -89,22 +94,23 @@ class FakePackagesRepos implements PackagesRepos {
   }
 
   @override
-  Future<Either<Failure, SubscribePackageModel>> checkout({
-    required int packageId,
-    required String paymentMethod,
-    String? receiptPath,
-  }) async {
+  Future<Either<Failure, SubscribePackageModel>> checkout(
+    CheckoutRequest request,
+  ) async {
     checkoutCalls++;
-    lastCheckoutPackageId = packageId;
-    lastCheckoutMethod = paymentMethod;
-    lastCheckoutReceipt = receiptPath;
+    lastCheckoutPackageId = request.packageId;
+    lastCheckoutMethod = request.paymentMethod;
+    lastCheckoutReceipt = request.receiptPath;
     if (failCheckout) return Left(ServerFailure('rejected'));
     return Right(
-      SubscribePackageModel.fromJson({
-        'status': true,
-        'message': 'تم الاشتراك بنجاح',
-        'data': {'subscription_id': 100, 'package_id': packageId},
-      }),
+      SubscribePackageModel.fromJson(
+        checkoutResponse ??
+            {
+              'status': true,
+              'message': 'تم الاشتراك بنجاح',
+              'data': {'subscription_id': 100, 'package_id': request.packageId},
+            },
+      ),
     );
   }
 }
@@ -133,7 +139,7 @@ void main() {
       final p = model.data!.packages!.single;
       expect(p.price, 100);
       expect(p.isFree, isTrue);
-      expect(p.isSubscriped, isFalse);
+      expect(p.isSubscribed, isFalse);
       expect(p.features!.length, 2);
       expect(p.durationMonths, 1);
     });
@@ -144,7 +150,7 @@ void main() {
     });
 
     test('durationMonths maps 90→3, 180→6, 365→12', () {
-      Packages mk(int d) => Packages.fromJson({'duration_days': d});
+      Package mk(int d) => Package.fromJson({'duration_days': d});
       expect(mk(30).durationMonths, 1);
       expect(mk(90).durationMonths, 3);
       expect(mk(180).durationMonths, 6);
@@ -153,7 +159,7 @@ void main() {
     });
 
     test('features as a list of mixed maps/strings keeps strings only', () {
-      final p = Packages.fromJson({
+      final p = Package.fromJson({
         'features': [
           'نقطة أولى',
           {'title': 'عنوان'},
@@ -169,13 +175,16 @@ void main() {
     });
   });
 
-  group('Packages.isActiveWithAds (create-ad package gate)', () {
-    final future = DateTime.now().add(const Duration(days: 1)).toIso8601String();
-    final past = DateTime.now().subtract(const Duration(days: 1))
+  group('Package.isActiveWithAds (create-ad package gate)', () {
+    final future = DateTime.now()
+        .add(const Duration(days: 1))
+        .toIso8601String();
+    final past = DateTime.now()
+        .subtract(const Duration(days: 1))
         .toIso8601String();
 
     test('subscribed package with ads left and future ends_at is active', () {
-      final p = Packages.fromJson({
+      final p = Package.fromJson({
         'is_subscriped': true,
         'remaining_ads': 3,
         'ends_at': future,
@@ -185,7 +194,7 @@ void main() {
 
     test('remaining_ads == 0 or past ends_at is not active', () {
       expect(
-        Packages.fromJson({
+        Package.fromJson({
           'is_subscriped': true,
           'remaining_ads': 0,
           'ends_at': future,
@@ -193,7 +202,7 @@ void main() {
         isFalse,
       );
       expect(
-        Packages.fromJson({
+        Package.fromJson({
           'is_subscriped': true,
           'remaining_ads': 3,
           'ends_at': past,
@@ -203,7 +212,7 @@ void main() {
     });
 
     test('unsubscribed package is never active', () {
-      final p = Packages.fromJson({
+      final p = Package.fromJson({
         'is_subscriped': false,
         'remaining_ads': 9,
         'ends_at': future,
@@ -246,7 +255,7 @@ void main() {
 
   group('PackagesCubit', () {
     test('getPackages success fetches and stores model', () async {
-      final repo = FakePackagesRepos();
+      final repo = FakePackagesRepo();
       final cubit = PackagesCubit(repo);
 
       await cubit.getPackages();
@@ -265,7 +274,7 @@ void main() {
     });
 
     test('getPackages failure surfaces error message', () async {
-      final repo = FakePackagesRepos()..failGetPackages = true;
+      final repo = FakePackagesRepo()..failGetPackages = true;
       final cubit = PackagesCubit(repo);
 
       await cubit.getPackages();
@@ -275,7 +284,7 @@ void main() {
     });
 
     test('checkoutWithWallet posts wallet payload', () async {
-      final repo = FakePackagesRepos();
+      final repo = FakePackagesRepo();
       final cubit = PackagesCubit(repo);
       await cubit.getPackages();
 
@@ -287,16 +296,19 @@ void main() {
       expect(repo.lastCheckoutReceipt, isNull);
     });
 
-    test('purchasedThisVisit marked only after a successful checkout', () async {
-      final cubit = PackagesCubit(FakePackagesRepos());
-      expect(cubit.purchasedThisVisit, isFalse);
+    test(
+      'purchasedThisVisit marked only after a successful checkout',
+      () async {
+        final cubit = PackagesCubit(FakePackagesRepo());
+        expect(cubit.purchasedThisVisit, isFalse);
 
-      await cubit.checkoutWithWallet(packageId: 1);
-      expect(cubit.purchasedThisVisit, isTrue);
-    });
+        await cubit.checkoutWithWallet(packageId: 1);
+        expect(cubit.purchasedThisVisit, isTrue);
+      },
+    );
 
     test('failed checkout leaves purchasedThisVisit false', () async {
-      final cubit = PackagesCubit(FakePackagesRepos()..failCheckout = true);
+      final cubit = PackagesCubit(FakePackagesRepo()..failCheckout = true);
 
       await cubit.checkoutWithWallet(packageId: 1);
 
@@ -305,7 +317,7 @@ void main() {
     });
 
     test('checkoutWithTransfer without receipt is a no-op (guard)', () async {
-      final repo = FakePackagesRepos();
+      final repo = FakePackagesRepo();
       final cubit = PackagesCubit(repo);
 
       await cubit.getPaymentMethods();
@@ -319,8 +331,8 @@ void main() {
     test(
       'paymentMethods endpoints fetched once and selected automatically',
       () async {
-        PackagesCubit.cachedMethods = null;
-        final repo = FakePackagesRepos();
+        PackagesCubit.clearCache();
+        final repo = FakePackagesRepo();
         final cubit = PackagesCubit(repo);
 
         await cubit.getPaymentMethods();
@@ -329,12 +341,12 @@ void main() {
         expect(cubit.paymentMethods.length, 2);
         expect(cubit.selectedMethod?.code, 'vodafone_cash');
 
-        PackagesCubit.cachedMethods = null;
+        PackagesCubit.clearCache();
       },
     );
 
     test('checkout failure emits error state with package id', () async {
-      final repo = FakePackagesRepos()..failCheckout = true;
+      final repo = FakePackagesRepo()..failCheckout = true;
       final cubit = PackagesCubit(repo);
 
       await cubit.checkoutWithWallet(packageId: 42);
@@ -345,8 +357,8 @@ void main() {
     });
 
     test('paymentMethods cached across cubits (session cache)', () async {
-      PackagesCubit.cachedMethods = null;
-      final repo = FakePackagesRepos();
+      PackagesCubit.clearCache();
+      final repo = FakePackagesRepo();
       final c1 = PackagesCubit(repo);
       final c2 = PackagesCubit(repo);
 
@@ -356,7 +368,125 @@ void main() {
       // Second call serves from cache (only one repo call).
       expect(repo.getPaymentMethodsCalls, 1);
 
-      PackagesCubit.cachedMethods = null;
+      PackagesCubit.clearCache();
+    });
+
+    test(
+      'status:false checkout is reported as an error, not a purchase',
+      () async {
+        final repo = FakePackagesRepo()
+          ..checkoutResponse = {'status': false, 'message': ' رصيد غير كاف '};
+        final cubit = PackagesCubit(repo);
+
+        await cubit.checkoutWithWallet(packageId: 1);
+
+        expect(cubit.state, isA<SubscribePackageErrorState>());
+        expect(
+          (cubit.state as SubscribePackageErrorState).error,
+          'رصيد غير كاف',
+        );
+        expect(cubit.purchasedThisVisit, isFalse);
+      },
+    );
+
+    test('a second checkout while one is in flight is ignored', () async {
+      final repo = FakePackagesRepo();
+      final cubit = PackagesCubit(repo);
+
+      final first = cubit.checkoutWithWallet(packageId: 1);
+      expect(cubit.isSubscribing, isTrue);
+      expect(cubit.state, isA<SubscribePackageSubmittingState>());
+      await cubit.checkoutWithWallet(packageId: 2);
+      await first;
+
+      expect(repo.checkoutCalls, 1);
+      expect(repo.lastCheckoutPackageId, 1);
+      expect(cubit.isSubscribing, isFalse);
+    });
+
+    test(
+      'checkoutWithTransfer posts the selected method and receipt',
+      () async {
+        PackagesCubit.clearCache();
+        final repo = FakePackagesRepo();
+        final cubit = PackagesCubit(repo);
+        await cubit.getPaymentMethods();
+        cubit.selectMethod(cubit.paymentMethods.last);
+        cubit.receiptImage = XFile('/tmp/receipt.jpg');
+
+        await cubit.checkoutWithTransfer(packageId: 7);
+
+        expect(cubit.state, isA<SubscribePackageSuccessState>());
+        expect(repo.lastCheckoutPackageId, 7);
+        expect(repo.lastCheckoutMethod, 'instapay');
+        expect(repo.lastCheckoutReceipt, '/tmp/receipt.jpg');
+        PackagesCubit.clearCache();
+      },
+    );
+
+    test('clearTransferForm drops the receipt and resets the method', () async {
+      PackagesCubit.clearCache();
+      final cubit = PackagesCubit(FakePackagesRepo());
+      await cubit.getPaymentMethods();
+      cubit.selectMethod(cubit.paymentMethods.last);
+      cubit.receiptImage = XFile('/tmp/receipt.jpg');
+
+      cubit.clearTransferForm();
+
+      expect(cubit.receiptImage, isNull);
+      expect(cubit.selectedMethod?.code, 'vodafone_cash');
+      PackagesCubit.clearCache();
+    });
+
+    test('a cubit closed mid-request does not emit', () async {
+      final cubit = PackagesCubit(FakePackagesRepo());
+
+      final pending = cubit.getPackages();
+      await cubit.close();
+      await pending;
+
+      expect(cubit.state, isA<GetPackagesLoadingState>());
+    });
+
+    test('changeDuration ignores out-of-range tabs', () {
+      final cubit = PackagesCubit(FakePackagesRepo());
+
+      cubit.changeDuration(9);
+
+      expect(cubit.selectedDurationIndex, 0);
+      expect(cubit.state, isA<PackagesInitialState>());
+    });
+  });
+
+  group('CheckoutRequest', () {
+    test('wallet request posts payment_method "wallet" and no receipt', () {
+      const request = CheckoutRequest.wallet(packageId: 3);
+
+      expect(request.toJson(), {'package_id': 3, 'payment_method': 'wallet'});
+      expect(request.hasReceipt, isFalse);
+    });
+
+    test('a blank receipt path counts as no receipt', () {
+      const request = CheckoutRequest(
+        packageId: 3,
+        paymentMethod: 'instapay',
+        receiptPath: '  ',
+      );
+
+      expect(request.hasReceipt, isFalse);
+    });
+  });
+
+  group('Package.endsAtDate', () {
+    test('a date-only value lasts until the end of that day', () {
+      final p = Package.fromJson({'ends_at': '2026-12-31'});
+
+      expect(p.endsAtDate, DateTime(2026, 12, 31, 23, 59, 59));
+    });
+
+    test('missing or unreadable values are null', () {
+      expect(Package.fromJson({}).endsAtDate, isNull);
+      expect(Package.fromJson({'ends_at': 'soon'}).endsAtDate, isNull);
     });
   });
 }

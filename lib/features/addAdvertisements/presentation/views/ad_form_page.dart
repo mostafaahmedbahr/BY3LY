@@ -6,7 +6,7 @@ import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_impl
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_cubit.dart';
 import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repo_imple.dart';
 import 'package:by3ly/features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
-import 'package:by3ly/features/packages/data/repos/packages_repos_imple.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';

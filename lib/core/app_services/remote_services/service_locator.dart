@@ -26,7 +26,7 @@ import 'package:by3ly/features/legalContent/data/repos/legal_content_repo_impl.d
 import 'package:by3ly/features/login/data/repos/login_repo_impl.dart';
 import 'package:by3ly/features/notifications/data/repos/notifications_repo_impl.dart';
 import 'package:by3ly/features/otp/data/repos/otp_repo_impl.dart';
-import 'package:by3ly/features/packages/data/repos/packages_repos_imple.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
 import 'package:by3ly/features/privacy/data/repos/privacy_repo_imple.dart';
 import 'package:by3ly/features/productDetails/data/repos/product_details_repo_imple.dart';
 import 'package:by3ly/features/productSeller/data/repos/product_seller_repos_imple.dart';

@@ -18,9 +18,9 @@ class WalletCurrentPackageCard extends StatelessWidget {
     return BlocBuilder<PackagesCubit, PackagesStates>(
       builder: (context, state) {
         final packages = PackagesCubit.get(context).allPackages;
-        Packages? current;
+        Package? current;
         for (final p in packages) {
-          if (p.isSubscriped == true) {
+          if (p.isSubscribed == true) {
             current = p;
             break;
           }

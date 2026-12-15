@@ -1,81 +1,37 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:by3ly/lang/locale_keys.dart';
-
-String? _asString(dynamic value) {
+// Safe parsing helpers: the API sends the same field as int, String, bool
+// or null depending on the endpoint, so every scalar is normalised before
+// it reaches a typed field.
+bool? _asBool(dynamic value) {
   if (value == null) return null;
-  return value.toString();
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  final text = value.toString().trim().toLowerCase();
+  if (text == 'true' || text == '1') return true;
+  if (text == 'false' || text == '0') return false;
+  return null;
 }
 
 int? _asInt(dynamic value) {
   if (value == null) return null;
-
-  if (value is int) return value;
-  if (value is double) return value.toInt();
   if (value is num) return value.toInt();
-
-  if (value is String) {
-    return int.tryParse(value);
-  }
-
-  if (value is bool) {
-    return value ? 1 : 0;
-  }
-
-  return null;
+  if (value is bool) return value ? 1 : 0;
+  return int.tryParse(value.toString().trim());
 }
 
 double? _asDouble(dynamic value) {
   if (value == null) return null;
-
-  if (value is num) {
-    return value.toDouble();
-  }
-
-  if (value is String) {
-    return double.tryParse(value);
-  }
-
-  return null;
+  if (value is num) return value.toDouble();
+  return double.tryParse(value.toString().trim());
 }
 
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
+String? _asString(dynamic value) => value?.toString();
 
-  if (value is bool) return value;
-
-  if (value is int) {
-    return value != 0;
-  }
-
-  if (value is double) {
-    return value != 0;
-  }
-
-  if (value is String) {
-    final lower = value.toLowerCase().trim();
-
-    if (lower == 'true' || lower == '1') {
-      return true;
-    }
-
-    if (lower == 'false' || lower == '0') {
-      return false;
-    }
-  }
-
-  return null;
-}
-
-List<String>? _asStringList(dynamic value) {
-  if (value == null) return null;
-
+/// Features arrive as a list of strings, a list of `{title|name|...}` maps,
+/// or one bullet-separated string. Blank entries are dropped.
+List<String>? _asFeatureList(dynamic value) {
   if (value is List) {
     return value
         .map((item) {
-          if (item is String) {
-            return item.trim();
-          }
-
           if (item is Map) {
             return (item['title'] ??
                     item['name'] ??
@@ -84,14 +40,12 @@ List<String>? _asStringList(dynamic value) {
                 ?.toString()
                 .trim();
           }
-
           return item?.toString().trim();
         })
         .whereType<String>()
         .where((item) => item.isNotEmpty)
         .toList();
   }
-
   if (value is String && value.trim().isNotEmpty) {
     return value
         .split(RegExp(r'\n|•|-'))
@@ -99,71 +53,64 @@ List<String>? _asStringList(dynamic value) {
         .where((item) => item.isNotEmpty)
         .toList();
   }
-
   return null;
 }
 
-/// Packages Model
+/// Packages envelope: `{ status, message, data: { packages: [...] } }`.
 class PackagesModel {
   bool? status;
   String? message;
-  Data? data;
+  PackagesData? data;
 
   PackagesModel({this.status, this.message, this.data});
 
   PackagesModel.fromJson(Map<String, dynamic> json) {
     status = _asBool(json['status']);
     message = _asString(json['message']);
-
-    data = json['data'] is Map
-        ? Data.fromJson(Map<String, dynamic>.from(json['data']))
+    final raw = json['data'];
+    data = raw is Map
+        ? PackagesData.fromJson(Map<String, dynamic>.from(raw))
         : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-
-    data['status'] = status;
-    data['message'] = message;
-
-    if (this.data != null) {
-      data['data'] = this.data?.toJson();
+    final Map<String, dynamic> jsonData = <String, dynamic>{};
+    jsonData['status'] = status;
+    jsonData['message'] = message;
+    if (data != null) {
+      jsonData['data'] = data?.toJson();
     }
-
-    return data;
+    return jsonData;
   }
 }
 
-/// Data
-class Data {
-  List<Packages>? packages;
+class PackagesData {
+  List<Package>? packages;
 
-  Data({this.packages});
+  PackagesData({this.packages});
 
-  Data.fromJson(Map<String, dynamic> json) {
-    if (json['packages'] is List) {
-      packages = (json['packages'] as List)
-          .whereType<Map>()
-          .map((item) => Packages.fromJson(Map<String, dynamic>.from(item)))
-          .toList();
-    } else {
-      packages = null;
-    }
+  PackagesData.fromJson(Map<String, dynamic> json) {
+    final raw = json['packages'];
+    packages = raw is List
+        ? raw
+              .whereType<Map>()
+              .map((item) => Package.fromJson(Map<String, dynamic>.from(item)))
+              .toList()
+        : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-
+    final Map<String, dynamic> jsonData = <String, dynamic>{};
     if (packages != null) {
-      data['packages'] = packages?.map((item) => item.toJson()).toList();
+      jsonData['packages'] = packages?.map((item) => item.toJson()).toList();
     }
-
-    return data;
+    return jsonData;
   }
 }
 
-/// Package
-class Packages {
+/// One subscription package, with the user's own subscription to it
+/// ([isSubscribed], [endsAt], [remainingAds]) when there is one.
+class Package {
   int? id;
   String? code;
   String? name;
@@ -173,12 +120,12 @@ class Packages {
   int? durationDays;
   int? adsLimit;
   bool? isFree;
-  bool? isSubscriped;
+  bool? isSubscribed;
   String? endsAt;
   int? remainingAds;
   List<String>? features;
 
-  Packages({
+  Package({
     this.id,
     this.code,
     this.name,
@@ -188,13 +135,13 @@ class Packages {
     this.durationDays,
     this.adsLimit,
     this.isFree,
-    this.isSubscriped,
+    this.isSubscribed,
     this.endsAt,
     this.remainingAds,
     this.features,
   });
 
-  Packages.fromJson(Map<String, dynamic> json) {
+  Package.fromJson(Map<String, dynamic> json) {
     id = _asInt(json['id']);
     code = _asString(json['code']);
     name = _asString(json['name']);
@@ -204,107 +151,76 @@ class Packages {
     durationDays = _asInt(json['duration_days']);
     adsLimit = _asInt(json['ads_limit']);
     isFree = _asBool(json['is_free']);
-    isSubscriped = _asBool(json['is_subscriped']);
+    // The API spells this key "is_subscriped".
+    isSubscribed = _asBool(json['is_subscriped']);
     endsAt = _asString(json['ends_at']);
     remainingAds = _asInt(json['remaining_ads']);
-    features = _asStringList(json['features']);
+    features = _asFeatureList(json['features']);
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-
-    data['id'] = id;
-    data['code'] = code;
-    data['name'] = name;
-    data['description'] = description;
-    data['price'] = price;
-    data['currency'] = currency;
-    data['duration_days'] = durationDays;
-    data['ads_limit'] = adsLimit;
-    data['is_free'] = isFree;
-    data['is_subscriped'] = isSubscriped;
-    data['ends_at'] = endsAt;
-    data['remaining_ads'] = remainingAds;
-    data['features'] = features;
-
-    return data;
+    final Map<String, dynamic> jsonData = <String, dynamic>{};
+    jsonData['id'] = id;
+    jsonData['code'] = code;
+    jsonData['name'] = name;
+    jsonData['description'] = description;
+    jsonData['price'] = price;
+    jsonData['currency'] = currency;
+    jsonData['duration_days'] = durationDays;
+    jsonData['ads_limit'] = adsLimit;
+    jsonData['is_free'] = isFree;
+    jsonData['is_subscriped'] = isSubscribed;
+    jsonData['ends_at'] = endsAt;
+    jsonData['remaining_ads'] = remainingAds;
+    jsonData['features'] = features;
+    return jsonData;
   }
 }
 
-/// Packages Extension
-extension PackagesX on Packages {
+extension PackageX on Package {
   /// True while this is the user's subscribed package, it still has ads
   /// (`remaining_ads > 0`) and `ends_at` hasn't arrived yet.
   bool get isActiveWithAds {
-    if (isSubscriped != true) return false;
+    if (isSubscribed != true) return false;
 
     final remaining = remainingAds;
     if (remaining != null && remaining <= 0) return false;
 
-    final text = endsAt?.trim();
-    if (text != null && text.isNotEmpty) {
-      DateTime? end;
-      // Date-only values ("2026-12-31") stay valid for the whole day.
-      if (text.length == 10) {
-        final day = DateTime.tryParse(text);
-        if (day != null) {
-          end = DateTime(day.year, day.month, day.day, 23, 59, 59);
-        }
-      }
-      end ??= DateTime.tryParse(text);
-      if (end != null && !end.isAfter(DateTime.now())) return false;
-    }
+    final end = endsAtDate;
+    if (end != null && !end.isAfter(DateTime.now())) return false;
     return true;
   }
 
-  int? get durationMonths {
-    final d = durationDays;
-
-    if (d == null) {
-      return null;
-    }
-
-    const exact = {30: 1, 90: 3, 180: 6, 360: 12, 365: 12};
-
-    if (exact.containsKey(d)) {
-      return exact[d];
-    }
-
-    const tabs = [1, 3, 6, 12];
-
-    final approx = (d / 30).round();
-
-    var nearest = tabs.first;
-
-    for (final t in tabs) {
-      if ((t - approx).abs() < (nearest - approx).abs()) {
-        nearest = t;
+  /// `ends_at` as a moment; a date-only value ("2026-12-31") lasts until the
+  /// end of that day. Null when it is missing or unreadable.
+  DateTime? get endsAtDate {
+    final text = endsAt?.trim();
+    if (text == null || text.isEmpty) return null;
+    if (text.length == 10) {
+      final day = DateTime.tryParse(text);
+      if (day != null) {
+        return DateTime(day.year, day.month, day.day, 23, 59, 59);
       }
     }
-
-    return nearest;
+    return DateTime.tryParse(text);
   }
 
-  String get durationLabel {
-    switch (durationMonths) {
-      case 1:
-        return LocaleKeys.monthly.tr();
+  /// [durationDays] snapped to one of the duration tabs (1 / 3 / 6 / 12
+  /// months); null when the package has no duration.
+  int? get durationMonths {
+    final days = durationDays;
+    if (days == null) return null;
 
-      case 3:
-        return LocaleKeys.threeMonths.tr();
+    const exact = {30: 1, 90: 3, 180: 6, 360: 12, 365: 12};
+    final exactMonths = exact[days];
+    if (exactMonths != null) return exactMonths;
 
-      case 6:
-        return LocaleKeys.sixMonths.tr();
-
-      case 12:
-        return LocaleKeys.yearly.tr();
-
-      default:
-        if (durationDays != null) {
-          return LocaleKeys.durationDays.tr(args: ['$durationDays']);
-        }
-
-        return '';
+    const tabs = [1, 3, 6, 12];
+    final approx = (days / 30).round();
+    var nearest = tabs.first;
+    for (final tab in tabs) {
+      if ((tab - approx).abs() < (nearest - approx).abs()) nearest = tab;
     }
+    return nearest;
   }
 }

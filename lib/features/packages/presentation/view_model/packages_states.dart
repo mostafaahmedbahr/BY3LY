@@ -1,12 +1,8 @@
-import '../../data/models/packages_model.dart';
-import '../../data/models/payment_methods_model.dart';
-import '../../data/models/subscribe_package_model.dart';
-
 abstract class PackagesStates {}
 
-class PackagesInitState extends PackagesStates {
+class PackagesInitialState extends PackagesStates {
   @override
-  String toString() => 'PackagesInitState';
+  String toString() => 'PackagesInitialState';
 }
 
 class PackagesDurationChangedState extends PackagesStates {
@@ -19,43 +15,41 @@ class GetPackagesLoadingState extends PackagesStates {
   String toString() => 'GetPackagesLoadingState';
 }
 
+/// The packages are loaded; read them from the cubit.
 class GetPackagesSuccessState extends PackagesStates {
-  final PackagesModel packagesModel;
-  GetPackagesSuccessState(this.packagesModel);
-
   @override
   String toString() => 'GetPackagesSuccessState';
 }
 
 class GetPackagesErrorState extends PackagesStates {
-  final String error;
   GetPackagesErrorState(this.error);
+  final String error;
 
   @override
   String toString() => 'GetPackagesErrorState(error: $error)';
 }
 
-class SubscribePackageLoadingState extends PackagesStates {
+/// A checkout for [packageId] is in flight.
+class SubscribePackageSubmittingState extends PackagesStates {
+  SubscribePackageSubmittingState(this.packageId);
   final int packageId;
-  SubscribePackageLoadingState(this.packageId);
 
   @override
-  String toString() => 'SubscribePackageLoadingState(id: $packageId)';
+  String toString() => 'SubscribePackageSubmittingState(packageId: $packageId)';
 }
 
+/// The checkout went through. [message] is the server's, possibly empty.
 class SubscribePackageSuccessState extends PackagesStates {
-  final SubscribePackageModel model;
-  SubscribePackageSuccessState(this.model);
-
-  String get message => model.message ?? '';
+  SubscribePackageSuccessState(this.message);
+  final String message;
 
   @override
   String toString() => 'SubscribePackageSuccessState';
 }
 
 class SubscribePackageErrorState extends PackagesStates {
-  final String error;
   SubscribePackageErrorState(this.error);
+  final String error;
 
   @override
   String toString() => 'SubscribePackageErrorState(error: $error)';
@@ -66,17 +60,15 @@ class GetPaymentMethodsLoadingState extends PackagesStates {
   String toString() => 'GetPaymentMethodsLoadingState';
 }
 
+/// The payment methods are loaded; read them from the cubit.
 class GetPaymentMethodsSuccessState extends PackagesStates {
-  final PaymentMethodsModel methodsModel;
-  GetPaymentMethodsSuccessState(this.methodsModel);
-
   @override
   String toString() => 'GetPaymentMethodsSuccessState';
 }
 
 class GetPaymentMethodsErrorState extends PackagesStates {
-  final String error;
   GetPaymentMethodsErrorState(this.error);
+  final String error;
 
   @override
   String toString() => 'GetPaymentMethodsErrorState(error: $error)';

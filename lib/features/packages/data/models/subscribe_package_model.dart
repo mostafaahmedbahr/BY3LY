@@ -1,76 +1,34 @@
-String? _asString(dynamic value) {
+bool? _asBool(dynamic value) {
   if (value == null) return null;
-  return value.toString();
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  final text = value.toString().trim().toLowerCase();
+  if (text == 'true' || text == '1') return true;
+  if (text == 'false' || text == '0') return false;
+  return null;
 }
 
 int? _asInt(dynamic value) {
   if (value == null) return null;
-
-  if (value is int) return value;
-
-  if (value is double) return value.toInt();
-
   if (value is num) return value.toInt();
-
-  if (value is String) {
-    return int.tryParse(value);
-  }
-
-  if (value is bool) {
-    return value ? 1 : 0;
-  }
-
-  return null;
+  if (value is bool) return value ? 1 : 0;
+  return int.tryParse(value.toString().trim());
 }
 
 double? _asDouble(dynamic value) {
   if (value == null) return null;
-
-  if (value is num) {
-    return value.toDouble();
-  }
-
-  if (value is String) {
-    return double.tryParse(value);
-  }
-
-  return null;
+  if (value is num) return value.toDouble();
+  return double.tryParse(value.toString().trim());
 }
 
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
+String? _asString(dynamic value) => value?.toString();
 
-  if (value is bool) return value;
-
-  if (value is int) {
-    return value != 0;
-  }
-
-  if (value is String) {
-    final lower = value.toLowerCase().trim();
-
-    if (lower == 'true' || lower == '1') {
-      return true;
-    }
-
-    if (lower == 'false' || lower == '0') {
-      return false;
-    }
-  }
-
-  return null;
-}
-
-List<String>? _asStringList(dynamic value) {
-  if (value == null) return null;
-
+/// Features arrive as a list of strings, a list of `{title|name|...}` maps,
+/// or one bullet-separated string. Blank entries are dropped.
+List<String>? _asFeatureList(dynamic value) {
   if (value is List) {
     return value
         .map((item) {
-          if (item is String) {
-            return item.trim();
-          }
-
           if (item is Map) {
             return (item['title'] ??
                     item['name'] ??
@@ -79,14 +37,12 @@ List<String>? _asStringList(dynamic value) {
                 ?.toString()
                 .trim();
           }
-
           return item?.toString().trim();
         })
         .whereType<String>()
         .where((item) => item.isNotEmpty)
         .toList();
   }
-
   if (value is String && value.trim().isNotEmpty) {
     return value
         .split(RegExp(r'\n|•|-'))
@@ -94,11 +50,11 @@ List<String>? _asStringList(dynamic value) {
         .where((item) => item.isNotEmpty)
         .toList();
   }
-
   return null;
 }
 
-/// Subscribe Package Model
+/// Checkout envelope:
+/// `{ status, message, data: { subscription, payment_url, is_paid } }`.
 class SubscribePackageModel {
   final bool? status;
   final String? message;
@@ -121,7 +77,6 @@ class SubscribePackageModel {
   }
 }
 
-/// Subscribe Data
 class SubscribeData {
   final Subscription? subscription;
   final String? paymentUrl;
@@ -150,7 +105,7 @@ class SubscribeData {
   }
 }
 
-/// Subscription
+/// The subscription the checkout created.
 class Subscription {
   final int? id;
   final String? status;
@@ -227,7 +182,7 @@ class Subscription {
   }
 }
 
-/// Subscription Package
+/// The package a [Subscription] belongs to.
 class SubscriptionPackage {
   final int? id;
   final String? code;
@@ -255,7 +210,7 @@ class SubscriptionPackage {
       description: _asString(json['description']),
       durationDays: _asInt(json['duration_days']),
       adsLimit: _asInt(json['ads_limit']),
-      features: _asStringList(json['features']),
+      features: _asFeatureList(json['features']),
     );
   }
 

@@ -3,7 +3,7 @@ import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repos_imple.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/view_model/wallet_cubit.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/views/payment_balance_widgets/payment_and_balance_view_body.dart';
-import 'package:by3ly/features/packages/data/repos/packages_repos_imple.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';

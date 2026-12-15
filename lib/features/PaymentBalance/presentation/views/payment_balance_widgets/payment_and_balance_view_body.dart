@@ -16,7 +16,7 @@ import 'wallet_current_package_card.dart';
 import 'wallet_history_list.dart';
 import 'wallet_shimmer.dart';
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
-import '../../../../packages/data/repos/packages_repos_imple.dart';
+import '../../../../packages/data/repos/packages_repo_impl.dart';
 
 class PaymentAndBalanceViewBody extends StatefulWidget {
   const PaymentAndBalanceViewBody({super.key});
