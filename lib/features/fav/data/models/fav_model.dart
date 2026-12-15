@@ -1,129 +1,56 @@
-String? _asString(dynamic v) => v?.toString();
-
-int? _asInt(dynamic v) {
-  if (v == null) return null;
-  if (v is int) return v;
-  if (v is double) return v.toInt();
-  if (v is String) return int.tryParse(v);
-  if (v is bool) return v ? 1 : 0;
-  return null;
-}
-
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v;
-  if (v is int) return v != 0;
-  if (v is String) {
-    final lower = v.toLowerCase();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
-  }
-  return null;
-}
-
+/// API envelope for the favourites list. Tolerant of the usual Laravel
+/// variants (`status: true|1|"1"`, numeric strings, missing `data`).
 class FavDataModel {
-  bool? status;
-  String? message;
-  Data? data;
+  const FavDataModel({this.status, this.message, this.data});
 
-  FavDataModel({this.status, this.message, this.data});
+  factory FavDataModel.fromJson(Map<String, dynamic> json) => FavDataModel(
+    status: _asBool(json['status']) ?? false,
+    message: json['message']?.toString(),
+    data: switch (json['data']) {
+      final Map<String, dynamic> data => Data.fromJson(data),
+      _ => null,
+    },
+  );
 
-  FavDataModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]) ?? json["status"] == 1;
-    message = _asString(json["message"]);
-    if (json["data"] is Map<String, dynamic>) {
-      data = Data.fromJson(json["data"] as Map<String, dynamic>);
-    } else {
-      data = null;
-    }
-  }
+  final bool? status;
+  final String? message;
+  final Data? data;
 
-  static List<FavDataModel> fromList(List<Map<String, dynamic>> list) {
-    return list.map(FavDataModel.fromJson).toList();
-  }
+  /// The server's message, or null when it sent none (or only whitespace).
+  String? get serverMessage => _nonBlank(message);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["status"] = status;
-    jsonData["message"] = message;
-    if (data != null) {
-      jsonData["data"] = data?.toJson();
-    }
-    return jsonData;
-  }
-
-  FavDataModel copyWith({bool? status, String? message, Data? data}) =>
-      FavDataModel(
-        status: status ?? this.status,
-        message: message ?? this.message,
-        data: data ?? this.data,
-      );
+  Map<String, dynamic> toJson() => {
+    'status': status,
+    'message': message,
+    if (data != null) 'data': data!.toJson(),
+  };
 }
 
 class Data {
-  List<Favourites>? favourites;
+  const Data({this.favourites});
 
-  Data({this.favourites});
+  factory Data.fromJson(Map<String, dynamic> json) => Data(
+    favourites: switch (json['favourites']) {
+      final List list =>
+        list
+            .whereType<Map<String, dynamic>>()
+            .map(Favourites.fromJson)
+            .toList(),
+      _ => null,
+    },
+  );
 
-  Data.fromJson(Map<String, dynamic> json) {
-    if (json["favourites"] is List) {
-      favourites = (json["favourites"] as List)
-          .whereType<Map<String, dynamic>>()
-          .map(Favourites.fromJson)
-          .toList();
-    } else {
-      favourites = null;
-    }
-  }
+  /// Kept growable: the cubit drops an item from it right after removal.
+  final List<Favourites>? favourites;
 
-  static List<Data> fromList(List<Map<String, dynamic>> list) {
-    return list.map(Data.fromJson).toList();
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    if (favourites != null) {
-      jsonData["favourites"] = favourites?.map((e) => e.toJson()).toList();
-    }
-    return jsonData;
-  }
-
-  Data copyWith({List<Favourites>? favourites}) =>
-      Data(favourites: favourites ?? this.favourites);
+  Map<String, dynamic> toJson() => {
+    if (favourites != null)
+      'favourites': favourites!.map((e) => e.toJson()).toList(),
+  };
 }
 
 class Favourites {
-  int? id;
-  String? uniqueNumber;
-  String? name;
-  String? desc;
-  String? price;
-  String? image;
-  List<Images>? images;
-  int? rate;
-  int? sellerRate;
-  int? countCommenets;
-  List<dynamic>? commenets;
-  bool? isFavourite;
-  String? model;
-  String? marka;
-  String? type;
-  int? view;
-  int? sellerId;
-  String? sellerName;
-  String? sellerImage;
-  String? sellerPhone;
-  String? lat;
-  String? long;
-  int? status;
-  int? negotiable;
-  int? communication;
-  String? address;
-  String? createdAt;
-  bool? isUrgent;
-  int? views;
-
-  Favourites({
+  const Favourites({
     this.id,
     this.uniqueNumber,
     this.name,
@@ -155,180 +82,157 @@ class Favourites {
     this.views,
   });
 
-  Favourites.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    uniqueNumber = _asString(json["unique_number"]);
-    name = _asString(json["name"]);
-    desc = _asString(json["desc"]);
-    price = _asString(json["price"]);
-    image = _asString(json["image"]);
-    if (json["images"] is List) {
-      images = [];
-      for (final e in (json["images"] as List)) {
-        if (e is Map<String, dynamic>) {
-          images!.add(Images.fromJson(e));
-        } else if (e is String && e.trim().isNotEmpty) {
-          images!.add(Images(image: e.trim()));
-        }
-      }
-    } else {
-      images = null;
-    }
-    rate = _asInt(json["rate"]);
-    sellerRate = _asInt(json["seller_rate"]);
-    countCommenets = _asInt(json["countCommenets"]);
-    if (json["commenets"] is List) {
-      commenets = (json["commenets"] as List).toList();
-    } else {
-      commenets = null;
-    }
-    isFavourite = _asBool(json["isFavourite"]) ?? true;
-    model = _asString(json["model"]);
-    marka = _asString(json["marka"]);
-    type = _asString(json["type"]);
-    view = _asInt(json["view"]);
-    sellerId = _asInt(json["seller_id"]);
-    sellerName = _asString(json["seller_name"]);
-    sellerImage = _asString(json["seller_image"]);
-    sellerPhone = _asString(json["seller_phone"]);
-    lat = _asString(json["lat"]);
-    long = _asString(json["long"]);
-    status = _asInt(json["status"]);
-    negotiable = _asInt(json["negotiable"]);
-    communication = _asInt(json["communication"]);
-    address = _asString(json["address"]);
-    createdAt = _asString(json["created_at"]);
-    isUrgent = _asBool(json["is_urgent"]);
-    views = _asInt(json["views"]);
-  }
-
-  static List<Favourites> fromList(List<Map<String, dynamic>> list) {
-    return list.map(Favourites.fromJson).toList();
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["unique_number"] = uniqueNumber;
-    jsonData["name"] = name;
-    jsonData["desc"] = desc;
-    jsonData["price"] = price;
-    jsonData["image"] = image;
-    if (images != null) {
-      jsonData["images"] = images?.map((e) => e.toJson()).toList();
-    }
-    jsonData["rate"] = rate;
-    jsonData["seller_rate"] = sellerRate;
-    jsonData["countCommenets"] = countCommenets;
-    if (commenets != null) {
-      jsonData["commenets"] = commenets;
-    }
-    jsonData["isFavourite"] = isFavourite;
-    jsonData["model"] = model;
-    jsonData["marka"] = marka;
-    jsonData["type"] = type;
-    jsonData["view"] = view;
-    jsonData["seller_id"] = sellerId;
-    jsonData["seller_name"] = sellerName;
-    jsonData["seller_image"] = sellerImage;
-    jsonData["seller_phone"] = sellerPhone;
-    jsonData["lat"] = lat;
-    jsonData["long"] = long;
-    jsonData["status"] = status;
-    jsonData["negotiable"] = negotiable;
-    jsonData["communication"] = communication;
-    jsonData["address"] = address;
-    jsonData["created_at"] = createdAt;
-    jsonData["is_urgent"] = isUrgent;
-    jsonData["views"] = views;
-    return jsonData;
-  }
-
-  Favourites copyWith({
-    int? id,
-    String? uniqueNumber,
-    String? name,
-    String? desc,
-    String? price,
-    String? image,
-    List<Images>? images,
-    int? rate,
-    int? sellerRate,
-    int? countCommenets,
-    List<dynamic>? commenets,
-    bool? isFavourite,
-    String? model,
-    String? marka,
-    String? type,
-    int? view,
-    int? sellerId,
-    String? sellerName,
-    String? sellerImage,
-    String? sellerPhone,
-    String? lat,
-    String? long,
-    int? status,
-    int? negotiable,
-    int? communication,
-    String? address,
-    String? createdAt,
-    bool? isUrgent,
-    int? views,
-  }) => Favourites(
-    id: id ?? this.id,
-    uniqueNumber: uniqueNumber ?? this.uniqueNumber,
-    name: name ?? this.name,
-    desc: desc ?? this.desc,
-    price: price ?? this.price,
-    image: image ?? this.image,
-    images: images ?? this.images,
-    rate: rate ?? this.rate,
-    sellerRate: sellerRate ?? this.sellerRate,
-    countCommenets: countCommenets ?? this.countCommenets,
-    commenets: commenets ?? this.commenets,
-    isFavourite: isFavourite ?? this.isFavourite,
-    model: model ?? this.model,
-    marka: marka ?? this.marka,
-    type: type ?? this.type,
-    view: view ?? this.view,
-    sellerId: sellerId ?? this.sellerId,
-    sellerName: sellerName ?? this.sellerName,
-    sellerImage: sellerImage ?? this.sellerImage,
-    sellerPhone: sellerPhone ?? this.sellerPhone,
-    lat: lat ?? this.lat,
-    long: long ?? this.long,
-    status: status ?? this.status,
-    negotiable: negotiable ?? this.negotiable,
-    communication: communication ?? this.communication,
-    address: address ?? this.address,
-    createdAt: createdAt ?? this.createdAt,
-    isUrgent: isUrgent ?? this.isUrgent,
-    views: views ?? this.views,
+  factory Favourites.fromJson(Map<String, dynamic> json) => Favourites(
+    id: _asInt(json['id']),
+    uniqueNumber: json['unique_number']?.toString(),
+    name: json['name']?.toString(),
+    desc: json['desc']?.toString(),
+    price: json['price']?.toString(),
+    image: json['image']?.toString(),
+    images: _parseImages(json['images']),
+    rate: _asInt(json['rate']),
+    sellerRate: _asInt(json['seller_rate']),
+    countCommenets: _asInt(json['countCommenets']),
+    commenets: switch (json['commenets']) {
+      final List list => list.toList(),
+      _ => null,
+    },
+    // Everything on the favourites endpoint is a favourite by definition.
+    isFavourite: _asBool(json['isFavourite']) ?? true,
+    model: json['model']?.toString(),
+    marka: json['marka']?.toString(),
+    type: json['type']?.toString(),
+    view: _asInt(json['view']),
+    sellerId: _asInt(json['seller_id']),
+    sellerName: json['seller_name']?.toString(),
+    sellerImage: json['seller_image']?.toString(),
+    sellerPhone: json['seller_phone']?.toString(),
+    lat: json['lat']?.toString(),
+    long: json['long']?.toString(),
+    status: _asInt(json['status']),
+    negotiable: _asInt(json['negotiable']),
+    communication: _asInt(json['communication']),
+    address: json['address']?.toString(),
+    createdAt: json['created_at']?.toString(),
+    isUrgent: _asBool(json['is_urgent']),
+    views: _asInt(json['views']),
   );
+
+  final int? id;
+  final String? uniqueNumber;
+  final String? name;
+  final String? desc;
+  final String? price;
+  final String? image;
+  final List<Images>? images;
+  final int? rate;
+  final int? sellerRate;
+  final int? countCommenets;
+  final List<dynamic>? commenets;
+  final bool? isFavourite;
+  final String? model;
+  final String? marka;
+  final String? type;
+  final int? view;
+  final int? sellerId;
+  final String? sellerName;
+  final String? sellerImage;
+  final String? sellerPhone;
+  final String? lat;
+  final String? long;
+  final int? status;
+  final int? negotiable;
+  final int? communication;
+  final String? address;
+  final String? createdAt;
+  final bool? isUrgent;
+  final int? views;
+
+  /// Case-insensitive match on name or description, for the local search.
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return (name ?? '').toLowerCase().contains(q) ||
+        (desc ?? '').toLowerCase().contains(q);
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'unique_number': uniqueNumber,
+    'name': name,
+    'desc': desc,
+    'price': price,
+    'image': image,
+    if (images != null) 'images': images!.map((e) => e.toJson()).toList(),
+    'rate': rate,
+    'seller_rate': sellerRate,
+    'countCommenets': countCommenets,
+    if (commenets != null) 'commenets': commenets,
+    'isFavourite': isFavourite,
+    'model': model,
+    'marka': marka,
+    'type': type,
+    'view': view,
+    'seller_id': sellerId,
+    'seller_name': sellerName,
+    'seller_image': sellerImage,
+    'seller_phone': sellerPhone,
+    'lat': lat,
+    'long': long,
+    'status': status,
+    'negotiable': negotiable,
+    'communication': communication,
+    'address': address,
+    'created_at': createdAt,
+    'is_urgent': isUrgent,
+    'views': views,
+  };
 }
 
 class Images {
-  int? id;
-  String? image;
+  const Images({this.id, this.image});
 
-  Images({this.id, this.image});
+  factory Images.fromJson(Map<String, dynamic> json) =>
+      Images(id: _asInt(json['id']), image: json['image']?.toString());
 
-  Images.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    image = _asString(json["image"]);
-  }
+  final int? id;
+  final String? image;
 
-  static List<Images> fromList(List<Map<String, dynamic>> list) {
-    return list.map(Images.fromJson).toList();
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["id"] = id;
-    jsonData["image"] = image;
-    return jsonData;
-  }
-
-  Images copyWith({int? id, String? image}) =>
-      Images(id: id ?? this.id, image: image ?? this.image);
+  Map<String, dynamic> toJson() => {'id': id, 'image': image};
 }
+
+/// The API sends images either as objects (`{id, image}`) or bare URLs.
+List<Images>? _parseImages(Object? v) {
+  if (v is! List) return null;
+  return [
+    for (final e in v)
+      if (e is Map<String, dynamic>)
+        Images.fromJson(e)
+      else if (e is String && e.trim().isNotEmpty)
+        Images(image: e.trim()),
+  ];
+}
+
+String? _nonBlank(String? v) {
+  final text = v?.trim();
+  return (text == null || text.isEmpty) ? null : text;
+}
+
+int? _asInt(Object? v) => switch (v) {
+  int() => v,
+  num() => v.toInt(),
+  bool() => v ? 1 : 0,
+  String() => int.tryParse(v.trim()),
+  _ => null,
+};
+
+bool? _asBool(Object? v) => switch (v) {
+  bool() => v,
+  num() => v != 0,
+  String() => switch (v.toLowerCase().trim()) {
+    'true' || '1' => true,
+    'false' || '0' => false,
+    _ => null,
+  },
+  _ => null,
+};

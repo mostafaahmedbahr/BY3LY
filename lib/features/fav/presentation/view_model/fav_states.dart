@@ -2,101 +2,105 @@ import 'package:by3ly/core/general_models/general_model.dart';
 
 import '../../data/models/fav_model.dart';
 
-abstract class FavStates {}
+// States are not `const` on purpose: a const instance is identical to the
+// previous one, and Cubit.emit drops a state equal to the current state.
+sealed class FavStates {}
 
-class FavInitState extends FavStates {
+final class FavInitState extends FavStates {
   @override
   String toString() => 'FavInitState';
 }
 
-class GetFavDataLoading extends FavStates {
+final class GetFavDataLoading extends FavStates {
   @override
   String toString() => 'GetFavDataLoading';
 }
 
-class GetFavDataSuccess extends FavStates {
-  final FavDataModel favDataModel;
+final class GetFavDataSuccess extends FavStates {
   GetFavDataSuccess(this.favDataModel);
+  final FavDataModel favDataModel;
 
   @override
   String toString() => 'GetFavDataSuccess(status: ${favDataModel.status})';
 }
 
-class GetFavDataError extends FavStates {
-  final String message;
+final class GetFavDataError extends FavStates {
   GetFavDataError(this.message);
+  final String message;
 
   @override
   String toString() => 'GetFavDataError(message: $message)';
 }
 
-class RemoveProductFromFavLoading extends FavStates {
+final class RemoveProductFromFavLoading extends FavStates {
   @override
   String toString() => 'RemoveProductFromFavLoading';
 }
 
-class RemoveProductFromFavSuccess extends FavStates {
-  final GeneralModel removeProductFromFavModel;
+final class RemoveProductFromFavSuccess extends FavStates {
   RemoveProductFromFavSuccess(this.removeProductFromFavModel);
+  final GeneralModel removeProductFromFavModel;
 
   @override
   String toString() => 'RemoveProductFromFavSuccess';
 }
 
-class RemoveProductFromFavError extends FavStates {
-  final String message;
+final class RemoveProductFromFavError extends FavStates {
   RemoveProductFromFavError(this.message);
+  final String message;
 
   @override
   String toString() => 'RemoveProductFromFavError(message: $message)';
 }
 
-class AddProductToFavLoading extends FavStates {
+final class AddProductToFavLoading extends FavStates {
   @override
   String toString() => 'AddProductToFavLoading';
 }
 
-class AddProductToFavSuccess extends FavStates {
-  final GeneralModel addProductToFavModel;
+final class AddProductToFavSuccess extends FavStates {
   AddProductToFavSuccess(this.addProductToFavModel);
+  final GeneralModel addProductToFavModel;
 
   @override
   String toString() => 'AddProductToFavSuccess';
 }
 
-class AddProductToFavError extends FavStates {
-  final String message;
+final class AddProductToFavError extends FavStates {
   AddProductToFavError(this.message);
+  final String message;
 
   @override
   String toString() => 'AddProductToFavError(message: $message)';
 }
 
 /// Optimistic toggle (heart updates instantly, reverted on failure).
-class FavToggleOptimistic extends FavStates {
+final class FavToggleOptimistic extends FavStates {
+  FavToggleOptimistic(this.productId, this.isNowFavourite);
   final int productId;
   final bool isNowFavourite;
-  FavToggleOptimistic(this.productId, this.isNowFavourite);
 
   @override
   String toString() =>
-      'FavToggleOptimistic(productId: $productId, isNowFavourite: $isNowFavourite)';
+      'FavToggleOptimistic(productId: $productId, '
+      'isNowFavourite: $isNowFavourite)';
 }
 
-class FavToggleSuccess extends FavStates {
+final class FavToggleSuccess extends FavStates {
+  FavToggleSuccess(this.productId, this.isNowFavourite, this.message);
   final int productId;
   final bool isNowFavourite;
   final String? message;
-  FavToggleSuccess(this.productId, this.isNowFavourite, this.message);
 
   @override
   String toString() =>
-      'FavToggleSuccess(productId: $productId, isNowFavourite: $isNowFavourite)';
+      'FavToggleSuccess(productId: $productId, '
+      'isNowFavourite: $isNowFavourite)';
 }
 
-class FavToggleError extends FavStates {
-  final String message;
+final class FavToggleError extends FavStates {
   FavToggleError(this.message);
+  final String message;
 
   @override
   String toString() => 'FavToggleError(message: $message)';

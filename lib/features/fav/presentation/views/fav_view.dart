@@ -1,10 +1,11 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/lang/locale_keys.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import 'fav_widgets/fav_app_bar.dart';
 import 'fav_widgets/fav_view_body.dart';
 
+/// The [FavCubit] is app-wide (provided in MyApp): hearts on every product
+/// card read from it, so this screen only consumes it.
 class FavView extends StatelessWidget {
   const FavView({super.key});
 
@@ -12,58 +13,7 @@ class FavView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        titleSpacing: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                AppColors.darkMainColor,
-                AppColors.mainColor,
-                AppColors.secondColor,
-              ],
-              stops: [0.0, 0.55, 1.0],
-            ),
-          ),
-        ),
-        title: Row(
-          children: [
-            Container(
-              height: 34,
-              width: 34,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-              ),
-              child: const Icon(
-                Icons.favorite_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                context.tr(LocaleKeys.favoriteAds),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      appBar: const FavAppBar(),
       body: const FavViewBody(),
     );
   }

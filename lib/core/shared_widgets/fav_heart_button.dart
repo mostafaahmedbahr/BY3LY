@@ -70,7 +70,7 @@ class _FavHeartButtonState extends State<FavHeartButton> {
     _waiting = true;
     // The cubit emits FavToggleOptimistic right away; the consumer below
     // applies it and repaints this heart.
-    FavCubit.get(context).toggleFavourite(productId: widget.productId!);
+    context.read<FavCubit>().toggleFavourite(productId: widget.productId!);
   }
 
   bool _concernsThisProduct(FavStates state) {
@@ -125,7 +125,7 @@ class _FavHeartButtonState extends State<FavHeartButton> {
       buildWhen: (_, state) =>
           state is FavToggleError || _concernsThisProduct(state),
       builder: (context, _) =>
-          _buildHeart(context, _isFav(FavCubit.get(context))),
+          _buildHeart(context, _isFav(context.read<FavCubit>())),
     );
   }
 

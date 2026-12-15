@@ -1,7 +1,7 @@
-import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/features/fav/data/models/fav_model.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_states.dart';
@@ -9,13 +9,11 @@ import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 
-import '../../../../../core/shared_widgets/custom_sized_box.dart';
-import '../../../../../core/shared_widgets/custom_text_form_filed.dart';
-import '../../../../../core/utils/app_images/app_images.dart';
 import 'fav_data_list_loading.dart';
+import 'fav_empty_states.dart';
 import 'fav_item_widget.dart';
+import 'fav_search_field.dart';
 
 class FavViewBody extends StatefulWidget {
   const FavViewBody({super.key});
@@ -34,7 +32,7 @@ class _FavViewBodyState extends State<FavViewBody> {
     // network, so fetch again when the tab is opened with no data.
     // Guests never fire the request.
     if (GuestGuard.isGuest) return;
-    final cubit = FavCubit.get(context);
+    final cubit = context.read<FavCubit>();
     if (cubit.favDataModel?.data?.favourites == null) {
       cubit.getFavData();
     }
@@ -46,173 +44,82 @@ class _FavViewBodyState extends State<FavViewBody> {
     super.dispose();
   }
 
-  List<Favourites> _filtered(List<Favourites> source) {
-    final query = _searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return source;
-    return source.where((f) {
-      final name = (f.name ?? '').toLowerCase();
-      final desc = (f.desc ?? '').toLowerCase();
-      return name.contains(query) || desc.contains(query);
-    }).toList();
+  void _onStateChanged(BuildContext context, FavStates state) {
+    switch (state) {
+      case RemoveProductFromFavSuccess(:final removeProductFromFavModel):
+        final message = removeProductFromFavModel.message?.trim() ?? '';
+        Toast.showSuccessToast(
+          context: context,
+          msg: message.isNotEmpty
+              ? message
+              : context.tr(LocaleKeys.removedFromFav),
+        );
+      case RemoveProductFromFavError(:final message) ||
+          FavToggleError(:final message):
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      default:
+        break;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     // Favourites are account-scoped: guests see the standard wall.
-    if (GuestGuard.isGuest) {
-      return const GuestPlaceholder();
-    }
+    if (GuestGuard.isGuest) return const GuestPlaceholder();
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Column(
         children: [
-          CustomTextFormField(
+          FavSearchField(
             controller: _searchController,
-            keyboardType: TextInputType.text,
-            hintText: context.tr(LocaleKeys.searchWithBy3ly),
-            prefixIcon: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: SvgPicture.asset(AppImages.search),
-            ),
-            suffixIcon: _searchController.text.trim().isNotEmpty
-                ? IconButton(
-                    icon: const Icon(Icons.clear, size: 20),
-                    onPressed: () => setState(() => _searchController.clear()),
-                  )
-                : null,
             onChanged: (_) => setState(() {}),
           ),
           const CustomSizedBox(height: 16),
           Expanded(
             child: BlocConsumer<FavCubit, FavStates>(
-              listener: (context, state) {
-                if (state is RemoveProductFromFavSuccess) {
-                  final msg =
-                      (state.removeProductFromFavModel.message
-                              ?.trim()
-                              .isNotEmpty ??
-                          false)
-                      ? state.removeProductFromFavModel.message!
-                      : context.tr(LocaleKeys.removedFromFav);
-                  Toast.showSuccessToast(context: context, msg: msg);
-                } else if (state is RemoveProductFromFavError ||
-                    state is FavToggleError) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        state is RemoveProductFromFavError
-                            ? state.message
-                            : (state as FavToggleError).message,
-                      ),
-                    ),
-                  );
-                }
-              },
-              builder: (context, state) {
-                final favCubit = context.read<FavCubit>();
-                final favorites = favCubit.favDataModel?.data?.favourites;
-                if (state is GetFavDataLoading && favorites == null) {
-                  return const FavDataListLoading();
-                } else if (state is GetFavDataError && favorites == null) {
-                  return CustomErrorWidget(
-                    error: state.message,
-                    onTap: () => favCubit.getFavData(),
-                  );
-                }
-                final query = _searchController.text.trim();
-                final items = _filtered(favorites ?? const <Favourites>[]);
-                if (items.isEmpty) {
-                  // Distinguish "search found nothing" from "nothing saved".
-                  if (query.isNotEmpty) {
-                    return _EmptyHint(text: context.tr(LocaleKeys.noResults));
-                  }
-                  return const _EmptyFavourites();
-                }
-                return RefreshIndicator(
-                  onRefresh: () => favCubit.getFavData(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) =>
-                        FavItemWidget(favourite: items[index]),
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 14),
-                  ),
-                );
-              },
+              listener: _onStateChanged,
+              builder: _buildContent,
             ),
           ),
         ],
       ),
     );
   }
-}
 
-/// One-line hint used when a search query matches nothing.
-class _EmptyHint extends StatelessWidget {
-  const _EmptyHint({required this.text});
+  Widget _buildContent(BuildContext context, FavStates state) {
+    final cubit = context.read<FavCubit>();
+    final favourites = cubit.favDataModel?.data?.favourites;
 
-  final String text;
+    // Only show loading/error when there is nothing cached to display:
+    // background refreshes after a toggle must not flash the list away.
+    if (favourites == null) {
+      if (state is GetFavDataError) {
+        return CustomErrorWidget(error: state.message, onTap: cubit.getFavData);
+      }
+      if (state is GetFavDataLoading) return const FavDataListLoading();
+    }
 
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-      ),
-    );
-  }
-}
+    final query = _searchController.text;
+    final items = (favourites ?? const <Favourites>[])
+        .where((f) => f.matches(query))
+        .toList();
+    if (items.isEmpty) {
+      // Distinguish "search found nothing" from "nothing saved".
+      return query.trim().isNotEmpty
+          ? const FavNoResults()
+          : const FavEmptyView();
+    }
 
-/// Premium empty state — saved favourites show as a soft heart hero.
-class _EmptyFavourites extends StatelessWidget {
-  const _EmptyFavourites();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.redColor.withValues(alpha: 0.08),
-              ),
-              child: Icon(
-                Icons.favorite_border_rounded,
-                size: 44,
-                color: AppColors.redColor,
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              context.tr(LocaleKeys.favEmptyTitle),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: AppColors.text,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.tr(LocaleKeys.favEmptySubtitle),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.6,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
+    return RefreshIndicator(
+      onRefresh: cubit.getFavData,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        itemCount: items.length,
+        itemBuilder: (context, index) => FavItemWidget(favourite: items[index]),
+        separatorBuilder: (context, index) => const SizedBox(height: 14),
       ),
     );
   }
