@@ -7,6 +7,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'home_products_grid.dart';
+
 /// Shared "see all" surface: local search box + lazy product grid.
 /// Mirrors the most-viewed screen; each section only supplies its items,
 /// its card builder and the fields that should be searchable.
@@ -106,13 +108,7 @@ class _SearchableProductsGridState<T> extends State<SearchableProductsGrid<T>> {
                   )
                 : GridView.builder(
                     padding: const EdgeInsets.only(bottom: 12),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          mainAxisExtent: 235,
-                        ),
+                    gridDelegate: homeProductGridDelegate,
                     itemCount: products.length,
                     itemBuilder: (context, index) =>
                         widget.itemBuilder(products[index]),

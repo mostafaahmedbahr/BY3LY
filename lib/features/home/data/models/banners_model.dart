@@ -1,25 +1,6 @@
-String? _asString(dynamic v) => v?.toString();
+import 'lenient_json.dart';
 
-int? _asInt(dynamic v) {
-  if (v == null) return null;
-  if (v is int) return v;
-  if (v is double) return v.toInt();
-  if (v is String) return int.tryParse(v);
-  if (v is bool) return v ? 1 : 0;
-  return null;
-}
-
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v;
-  if (v is int) return v != 0;
-  if (v is String) {
-    final lower = v.toLowerCase();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
-  }
-  return null;
-}
+typedef _J = LenientJson;
 
 class BannersModel {
   bool? status;
@@ -29,21 +10,19 @@ class BannersModel {
   BannersModel({this.status, this.message, this.banners});
 
   BannersModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]);
-    message = _asString(json["message"]);
+    status = _J.boolean(json["status"]);
+    message = _J.string(json["message"]);
+    // `data` is either the list itself or a map wrapping it.
     final rawData = json["data"];
-    List<dynamic>? rawList;
-    if (rawData is List) {
-      rawList = rawData;
-    } else if (rawData is Map<String, dynamic>) {
-      final inner =
-          rawData["banners"] ??
-          rawData["data"] ??
-          rawData["slides"] ??
-          rawData["items"];
-      if (inner is List) rawList = inner;
-    }
-    banners = rawList?.map((e) => BannerItem.fromJson(e)).toList() ?? [];
+    final rawList = rawData is Map
+        ? rawData["banners"] ??
+              rawData["data"] ??
+              rawData["slides"] ??
+              rawData["items"]
+        : rawData;
+    banners = rawList is List
+        ? rawList.map(BannerItem.fromJson).toList()
+        : <BannerItem>[];
   }
 }
 
@@ -63,23 +42,20 @@ class BannerItem {
     if (json is String) {
       return BannerItem(image: json.trim().isEmpty ? null : json);
     }
-    if (json is! Map) return BannerItem();
-    final map = Map<String, dynamic>.from(json);
+    final map = _J.map(json);
+    if (map == null) return BannerItem();
+    String? firstOf(List<String> keys) => keys
+        .map((k) => _J.string(map[k]))
+        .firstWhere((v) => v != null, orElse: () => null);
     return BannerItem(
-      id: _asInt(map["id"]),
-      image:
-          _asString(map["image"]) ??
-          _asString(map["image_url"]) ??
-          _asString(map["banner"]) ??
-          _asString(map["photo"]) ??
-          _asString(map["url"]),
-      title: _asString(map["title"]) ?? _asString(map["name"]),
-      description: _asString(map["description"]) ?? _asString(map["desc"]),
-      link:
-          _asString(map["link"]) ??
-          _asString(map["url"]) ??
-          _asString(map["action_url"]) ??
-          _asString(map["redirect"]),
+      id: _J.integer(map["id"]),
+      image: firstOf(["image", "image_url", "banner", "photo", "url"]),
+      title: firstOf(["title", "name"]),
+      description: firstOf(["description", "desc"]),
+      link: firstOf(["link", "url", "action_url", "redirect"]),
     );
   }
+
+  /// Whether the slider can show this banner at all.
+  bool get hasImage => image?.trim().isNotEmpty ?? false;
 }

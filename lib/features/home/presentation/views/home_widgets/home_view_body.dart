@@ -1,15 +1,23 @@
+import 'package:by3ly/core/shared_widgets/container_search_widget.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
-import 'package:by3ly/features/home/presentation/view_model/home_cubit.dart';
-import 'package:by3ly/features/home/presentation/view_model/home_states.dart';
-import 'package:by3ly/features/home/presentation/views/home_widgets/banner_to_login.dart';
-import 'package:by3ly/features/home/presentation/views/home_widgets/best_view_products.dart';
-import 'package:by3ly/features/home/presentation/views/home_widgets/categories_list.dart';
-import 'package:by3ly/features/home/presentation/views/home_widgets/home_ads_strip.dart';
-import 'package:by3ly/features/home/presentation/views/home_widgets/home_banner_slider.dart';
-import 'package:by3ly/features/home/presentation/views/home_widgets/home_loading_widget.dart';
-import 'package:by3ly/features/home/presentation/views/home_widgets/latest_products.dart';
-import '../../../../../core/shared_widgets/container_search_widget.dart';
-import '../../../../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/features/seeAllBestView/presentation/views/see_all_best_view.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
+
+import '../../view_model/home_cubit.dart';
+import '../../view_model/home_states.dart';
+import '../all_products_view.dart';
+import 'banner_to_login.dart';
+import 'categories_list.dart';
+import 'home_ads_strip.dart';
+import 'home_banner_slider.dart';
+import 'home_loading_widget.dart';
+import 'home_products_section.dart';
 
 class HomeViewBody extends StatelessWidget {
   const HomeViewBody({super.key});
@@ -18,71 +26,53 @@ class HomeViewBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<HomeCubit, HomeStates>(
       builder: (context, state) {
-        var homeCubit = context.read<HomeCubit>();
-        // Show the full-page shimmer whenever there is no home data yet,
-        // whatever the current state is (home loading, banners loading,
-        // or init). getHome() and getBanners() run in parallel and the last
-        // emitted state wins, so checking a single loading state would let
-        // an empty page flash with no shimmer at all.
-        final hasData = homeCubit.homeModel != null;
-        if (state is GetHomeDataError && !hasData) {
-          return CustomErrorWidget(
-            error: state.message.toString(),
-            onTap: () => context.read<HomeCubit>()
-              ..getHome()
-              ..getBanners(),
-          );
+        final cubit = context.read<HomeCubit>();
+        // Decide on the data, not on a single loading state: getHome() and
+        // getBanners() run in parallel and the last emitted state wins, so
+        // checking one state would let an empty page flash with no shimmer.
+        final data = cubit.data;
+        if (data == null) {
+          return state is GetHomeDataError
+              ? CustomErrorWidget(error: state.message, onTap: cubit.loadAll)
+              : const HomeLoadingWidget();
         }
-        if (!hasData) {
-          return const HomeLoadingWidget();
-        }
-        final data = homeCubit.homeModel?.data;
-        final bestView = data?.bestView ?? [];
-        final latest = data?.latest ?? [];
-        final ads = data?.ads ?? [];
+        final categories = data.categories ?? [];
+        final bestView = data.bestView ?? [];
+        final latest = data.latest ?? [];
+        final ads = data.ads ?? [];
         return RefreshIndicator(
           color: AppColors.accent,
           backgroundColor: AppColors.surface,
-          // Refresh both requests in parallel; the shimmer stays away because
-          // homeModel/bannersModel keep their old data while reloading.
-          onRefresh: () async {
-            final cubit = context.read<HomeCubit>();
-            await Future.wait([cubit.getHome(), cubit.getBanners()]);
-          },
+          onRefresh: cubit.loadAll,
           child: CustomScrollView(
             // Always allow the drag, even when the content fits on screen.
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              /// Banners slider (above the search).
               const SliverToBoxAdapter(child: HomeBannerSlider()),
-
-              /// search
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.only(
-                    top: 10.h,
-                    bottom: 10.h,
-                    right: 20.w,
-                    left: 20.w,
+                  padding: EdgeInsets.symmetric(
+                    vertical: 10.h,
+                    horizontal: 20.w,
                   ),
                   child: const ContainerSearchWidget(),
                 ),
               ),
-
-              /// CategoriesList (title + horizontal, first 5).
-              const SliverToBoxAdapter(child: CategoriesList()),
-
-              ///BannerToLogin
+              SliverToBoxAdapter(child: CategoriesList(categories: categories)),
               const SliverToBoxAdapter(child: BannerToLogin()),
               SliverToBoxAdapter(child: Gap(10.h)),
-
-              /// BestView grid — a SliverGrid, so only visible cards build.
-              if (bestView.isNotEmpty) BestViewProducts(bestView: bestView),
-
-              /// Latest arrivals — same lazy grid as best-view.
-              if (latest.isNotEmpty) LatestProducts(latest: latest),
-
-              /// Sponsored ads strip (first image of available ads).
+              if (bestView.isNotEmpty)
+                HomeProductsSection(
+                  title: context.tr(LocaleKeys.bestView),
+                  products: bestView,
+                  seeAllPage: () => const SeeAllBestView(),
+                ),
+              if (latest.isNotEmpty)
+                HomeProductsSection(
+                  title: context.tr(LocaleKeys.latest),
+                  products: latest,
+                  seeAllPage: () => AllProductsView.latest(latest: latest),
+                ),
               if (ads.isNotEmpty)
                 SliverToBoxAdapter(child: HomeAdsStrip(ads: ads)),
             ],

@@ -15,31 +15,30 @@ class HomeCubit extends Cubit<HomeStates> {
 
   final HomeRepo homeRepo;
   HomeModel? homeModel;
-
   BannersModel? bannersModel;
 
+  /// Home sections; empty until the first successful load.
+  HomeDataModel? get data => homeModel?.data;
+
   /// Slider banners shown above the search (empty-image items dropped).
-  List<BannerItem> get banners => (bannersModel?.banners ?? [])
-      .where((b) => (b.image?.trim().isNotEmpty ?? false))
-      .toList();
+  List<BannerItem> get banners =>
+      (bannersModel?.banners ?? []).where((b) => b.hasImage).toList();
+
+  /// Loads the home sections and the banners in parallel. Used for the first
+  /// load, the error retry and pull-to-refresh: the old data stays on screen
+  /// while reloading, so refreshing never brings the shimmer back.
+  Future<void> loadAll() => Future.wait([getHome(), getBanners()]);
 
   Future<void> getHome() async {
     emit(GetHomeDataLoading());
     final result = await homeRepo.getHomeData();
-    return result.fold(
+    result.fold(
       (failure) {
         logWarning('HomeCubit getHome failed: ${failure.errMessage}');
         emit(GetHomeDataError(failure.errMessage));
       },
       (data) {
         homeModel = data;
-        final payload = data.data;
-        logWarning(
-          'HomeCubit getHome: categories=${payload?.categories?.length ?? 0}, '
-          'bestView=${payload?.bestView?.length ?? 0}, '
-          'latest=${payload?.latest?.length ?? 0}, '
-          'ads=${payload?.ads?.length ?? 0}',
-        );
         emit(GetHomeDataSuccess(data));
       },
     );
@@ -49,13 +48,12 @@ class HomeCubit extends Cubit<HomeStates> {
     final hadBanners = banners.isNotEmpty;
     if (!hadBanners) emit(GetBannersLoading());
     final result = await homeRepo.getBanners();
-    return result.fold(
+    result.fold(
       (failure) {
         logWarning('HomeCubit getBanners failed: ${failure.errMessage}');
         // Silent fail when we already show banners; full error only
         // when there is nothing to display.
-        if (hadBanners) return;
-        emit(GetBannersError(failure.errMessage));
+        if (!hadBanners) emit(GetBannersError(failure.errMessage));
       },
       (data) {
         bannersModel = data;

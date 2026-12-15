@@ -26,7 +26,7 @@ import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'features/helpSupportChat/presentation/view_model/help_support_chat_cubit.dart';
 import 'features/helpSupportChat/presentation/view_model/support_unread_cubit.dart';
 import 'features/helpSupportChat/data/repos/support_chat_repository_impl.dart';
-import 'package:by3ly/features/home/data/repos/home_repo_imple.dart';
+import 'package:by3ly/features/home/data/repos/home_repo_impl.dart';
 import 'package:by3ly/features/home/presentation/view_model/home_cubit.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos_imple.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';

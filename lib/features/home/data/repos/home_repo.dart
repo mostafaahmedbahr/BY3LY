@@ -1,7 +1,8 @@
-import 'package:by3ly/features/home/data/models/banners_model.dart';
-import 'package:by3ly/features/home/data/models/home_model.dart';
+import 'package:by3ly/core/errors/failure.dart';
 import 'package:dartz/dartz.dart';
-import '../../../../core/errors/failure.dart';
+
+import '../models/banners_model.dart';
+import '../models/home_model.dart';
 
 abstract class HomeRepo {
   Future<Either<Failure, HomeModel>> getHomeData();

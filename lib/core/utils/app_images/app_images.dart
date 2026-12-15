@@ -39,4 +39,15 @@ class AppImages {
   static const String serverErrorImage = "assets/images/Upload Error.svg";
 
   static const String appBarImage = "assets/images/image.png";
+
+  // Home "join now" banner.
+  static const String joinBannerDecorTop = "assets/images/Vector.svg";
+  static const String joinBannerDecorBottom = "assets/images/Vector (1).svg";
+  static const List<String> joinBannerProducts = [
+    "assets/images/home1.png",
+    "assets/images/home2.png",
+    "assets/images/home3.png",
+    "assets/images/home4.png",
+    "assets/images/home5.png",
+  ];
 }

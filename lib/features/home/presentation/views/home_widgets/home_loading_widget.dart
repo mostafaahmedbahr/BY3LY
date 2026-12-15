@@ -1,11 +1,12 @@
+import 'package:by3ly/core/shared_widgets/shimmer_loading.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_styles/app_styles.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../../../../core/shared_widgets/shimmer_loading.dart';
-import '../../../../../core/utils/app_colors/app_colors.dart';
-import '../../../../../core/utils/app_styles/app_styles.dart';
-import '../../../../../lang/locale_keys.dart';
+import 'home_products_grid.dart';
 
 /// Loading skeleton that mirrors [HomeViewBody] section by section
 /// (slider -> search -> categories -> login banner -> best-view grid)
@@ -43,19 +44,7 @@ class HomeLoadingWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      context.tr(LocaleKeys.categories),
-                      style: AppStyles.textStyle16W600Black,
-                    ),
-                    Text(
-                      context.tr(LocaleKeys.seeAll),
-                      style: TextStyle(color: AppColors.accent),
-                    ),
-                  ],
-                ),
+                const _HeaderSkeleton(LocaleKeys.categories),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 80,
@@ -98,29 +87,12 @@ class HomeLoadingWidget extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 20, left: 20, right: 20),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      context.tr(LocaleKeys.bestView),
-                      style: AppStyles.textStyle16W600Black,
-                    ),
-                    Text(
-                      context.tr(LocaleKeys.seeAll),
-                      style: TextStyle(color: AppColors.accent),
-                    ),
-                  ],
-                ),
+                const _HeaderSkeleton(LocaleKeys.bestView),
                 const SizedBox(height: 10),
                 GridView.builder(
                   physics: const NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    mainAxisExtent: 235,
-                  ),
+                  gridDelegate: homeProductGridDelegate,
                   itemCount: 6,
                   itemBuilder: (_, _) => const _ProductCardSkeleton(),
                 ),
@@ -129,6 +101,27 @@ class HomeLoadingWidget extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Section title + "see all" row, drawn as real text under the shimmer.
+class _HeaderSkeleton extends StatelessWidget {
+  const _HeaderSkeleton(this.titleKey);
+
+  final String titleKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(context.tr(titleKey), style: AppStyles.textStyle16W600Black),
+        Text(
+          context.tr(LocaleKeys.seeAll),
+          style: TextStyle(color: AppColors.accent),
+        ),
+      ],
     );
   }
 }

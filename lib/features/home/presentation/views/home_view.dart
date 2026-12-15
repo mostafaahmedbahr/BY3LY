@@ -24,11 +24,7 @@ class _HomeViewState extends State<HomeView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final cubit = context.read<HomeCubit>();
-      if (cubit.state is HomeInitState) {
-        cubit
-          ..getHome()
-          ..getBanners();
-      }
+      if (cubit.state is HomeInitState) cubit.loadAll();
     });
   }
 

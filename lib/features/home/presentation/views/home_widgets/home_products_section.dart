@@ -4,16 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:page_transition/page_transition.dart';
 
 import '../../../data/models/home_model.dart';
-import '../../../../seeAllBestView/presentation/views/see_all_best_view.dart';
-import 'best_view_products_list.dart';
+import 'home_products_grid.dart';
 import 'section_header.dart';
 
-/// Best-of section emitted as slivers so the parent CustomScrollView can keep
-/// the grid lazy. Padding/spacing match the old Padding + Column version.
-class BestViewProducts extends StatelessWidget {
-  const BestViewProducts({super.key, required this.bestView});
+/// Home product section (best-view, latest) emitted as slivers so the parent
+/// CustomScrollView keeps the grid lazy. "See all" opens [seeAllPage].
+class HomeProductsSection extends StatelessWidget {
+  const HomeProductsSection({
+    super.key,
+    required this.title,
+    required this.products,
+    required this.seeAllPage,
+  });
 
-  final List<BestView> bestView;
+  final String title;
+  final List<HomeProduct> products;
+  final Widget Function() seeAllPage;
 
   @override
   Widget build(BuildContext context) {
@@ -21,25 +27,25 @@ class BestViewProducts extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 20),
       sliver: SliverMainAxisGroup(
         slivers: [
-          SliverList(
-            delegate: SliverChildListDelegate([
-              SectionHeader(
-                title: context.tr(LocaleKeys.bestView),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SectionHeader(
+                title: title,
                 actionLabel: context.tr(LocaleKeys.seeAll),
                 onAction: () => Navigator.push(
                   context,
                   PageTransition(
                     type: PageTransitionType.fade,
-                    child: const SeeAllBestView(),
+                    child: seeAllPage(),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-            ]),
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            sliver: BestViewProductsList(bestView: bestView),
+            sliver: HomeProductsGrid(products: products),
           ),
         ],
       ),

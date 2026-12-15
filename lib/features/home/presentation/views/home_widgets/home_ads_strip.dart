@@ -1,13 +1,13 @@
 import 'package:by3ly/lang/locale_keys.dart';
-import 'package:page_transition/page_transition.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
+import 'package:page_transition/page_transition.dart';
 
 import '../../../data/models/home_model.dart';
-import '../all_ads_view.dart';
-import 'ads_products_list_item.dart';
+import '../all_products_view.dart';
+import 'home_product_card.dart';
 import 'section_header.dart';
 
 /// Ads section: title + horizontal scroll of product cards (same card as
@@ -15,12 +15,10 @@ import 'section_header.dart';
 class HomeAdsStrip extends StatelessWidget {
   const HomeAdsStrip({super.key, required this.ads});
 
-  final List<Ads> ads;
+  final List<HomeProduct> ads;
 
   @override
   Widget build(BuildContext context) {
-    if (ads.isEmpty) return const SizedBox.shrink();
-    // All ads are products now — no image-only filtering.
     return Padding(
       padding: EdgeInsets.only(bottom: 10.h),
       child: Column(
@@ -32,7 +30,7 @@ class HomeAdsStrip extends StatelessWidget {
               context,
               PageTransition(
                 type: PageTransitionType.fade,
-                child: AllAdsView(ads: ads),
+                child: AllProductsView.ads(ads: ads),
               ),
             ),
           ),
@@ -44,12 +42,10 @@ class HomeAdsStrip extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               itemCount: ads.length,
               separatorBuilder: (_, _) => Gap(12.w),
-              itemBuilder: (context, index) {
-                return SizedBox(
-                  width: 165,
-                  child: AdsProductsListItem(ad: ads[index]),
-                );
-              },
+              itemBuilder: (context, index) => SizedBox(
+                width: 165,
+                child: HomeProductCard.ad(product: ads[index]),
+              ),
             ),
           ),
         ],
