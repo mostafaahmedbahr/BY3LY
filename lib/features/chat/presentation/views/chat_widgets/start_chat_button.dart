@@ -86,10 +86,7 @@ class _StartChatButtonState extends State<StartChatButton> {
       bloc: _cubit,
       listener: (context, state) {
         if (state is StartChatSuccess) {
-          context.pushNamed(
-            Routes.chatView,
-            arguments: {'conversation': state.conversation},
-          );
+          context.pushNamed(Routes.chatView, arguments: state.conversation);
         } else if (state is StartChatError) {
           Toast.showErrorToast(
             msg: chatErrorText(state.message),

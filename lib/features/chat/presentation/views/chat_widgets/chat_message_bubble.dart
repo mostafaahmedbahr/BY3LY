@@ -1,9 +1,9 @@
 import 'package:by3ly/main_importants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:easy_localization/easy_localization.dart';
 
 import '../../../data/models/chat_models.dart';
 import '../chat_helpers.dart';
+import 'deleted_message_body.dart';
 
 class ChatMessageBubble extends StatelessWidget {
   const ChatMessageBubble({
@@ -56,41 +56,7 @@ class ChatMessageBubble extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (_isDeleted)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.redColor.withValues(alpha: 0.08),
-                    border: Border.all(
-                      color: AppColors.redColor.withValues(alpha: 0.25),
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.block_rounded,
-                        size: 16,
-                        color: AppColors.redColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          context.tr(LocaleKeys.deletedMessage),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontStyle: FontStyle.italic,
-                            color: AppColors.redColor.withValues(alpha: 0.9),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
+                const DeletedMessageBody()
               else ...[
                 if (message.isImage)
                   GestureDetector(
@@ -101,7 +67,7 @@ class ChatMessageBubble extends StatelessWidget {
                         width: 220,
                         height: 180,
                         child: CachedNetworkImage(
-                          imageUrl: _resolveImageUrl(message.image),
+                          imageUrl: message.imageUrl,
                           fit: BoxFit.cover,
                           placeholder: (_, _) =>
                               const Center(child: CustomLoading()),
@@ -164,50 +130,4 @@ class ChatMessageBubble extends StatelessWidget {
       ),
     );
   }
-}
-
-void showChatImage(BuildContext context, String imageUrl) {
-  showDialog<void>(
-    context: context,
-    barrierColor: Colors.black,
-    builder: (dialogContext) => Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(8),
-      child: GestureDetector(
-        onTap: () => Navigator.pop(dialogContext),
-        child: InteractiveViewer(
-          minScale: 0.8,
-          maxScale: 4,
-          child: CachedNetworkImage(
-            imageUrl: imageUrl,
-            fit: BoxFit.contain,
-            placeholder: (_, _) => const CustomLoading(),
-            errorWidget: (_, _, _) =>
-                const Icon(Icons.broken_image_outlined, color: Colors.white),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Resolves a possibly-relative image URL returned by the API.
-/// If the API already returns an absolute URL it is used as-is.
-String _resolveImageUrl(String? raw) {
-  if (raw == null || raw.isEmpty) {
-    logWarning('🖼️ RESOLVE IMAGE: raw is null/empty -> returning ""');
-    return '';
-  }
-  if (raw.startsWith('http://') || raw.startsWith('https://')) {
-    logSuccess('🖼️ RESOLVE IMAGE: already absolute -> ${safeUrl(raw)}');
-    return raw;
-  }
-  final base = EndPoints.baseUrl;
-  final cleanBase = base.endsWith('/') ? base : '$base/';
-  final cleanRaw = raw.startsWith('/') ? raw.substring(1) : raw;
-  final resolved = '$cleanBase$cleanRaw';
-  logSuccess(
-    '🖼️ RESOLVE IMAGE: relative "${safeUrl(raw)}" -> resolved "${safeUrl(resolved)}"',
-  );
-  return resolved;
 }

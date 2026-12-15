@@ -11,7 +11,7 @@ import 'chat_repository.dart';
 class ChatRepositoryImpl implements ChatRepository {
   ChatRepositoryImpl(this.apiService);
 
-  final ApiService? apiService;
+  final ApiService apiService;
 
   Future<Either<Failure, T>> _guard<T>(Future<T> Function() body) async {
     try {
@@ -57,7 +57,7 @@ class ChatRepositoryImpl implements ChatRepository {
     int perPage = 15,
   }) {
     return _guard(() async {
-      final response = await apiService!.getData(
+      final response = await apiService.getData(
         endPoint: EndPoints.conversations,
         query: {'page': page, 'per_page': perPage},
       );
@@ -68,7 +68,7 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Future<Either<Failure, ChatUnreadResponse>> getUnreadCount() {
     return _guard(() async {
-      final response = await apiService!.getData(
+      final response = await apiService.getData(
         endPoint: EndPoints.conversationsUnreadCount,
       );
       return ChatUnreadResponse.fromJson(response.data);
@@ -87,7 +87,7 @@ class ChatRepositoryImpl implements ChatRepository {
       final query = <String, dynamic>{'page': page, 'per_page': perPage};
       if (beforeId != null) query['before_id'] = beforeId;
       if (afterId != null) query['after_id'] = afterId;
-      final response = await apiService!.getData(
+      final response = await apiService.getData(
         endPoint: EndPoints.conversationMessages(conversationId),
         query: query,
       );
@@ -106,7 +106,7 @@ class ChatRepositoryImpl implements ChatRepository {
       if (productId != null) payload['product_id'] = productId;
       if (userId != null) payload['user_id'] = userId;
       if (body != null && body.trim().isNotEmpty) payload['body'] = body.trim();
-      final response = await apiService!.postData(
+      final response = await apiService.postData(
         endPoint: EndPoints.conversations,
         data: payload,
       );
@@ -120,7 +120,7 @@ class ChatRepositoryImpl implements ChatRepository {
     required String body,
   }) {
     return _guard(() async {
-      final response = await apiService!.postData(
+      final response = await apiService.postData(
         endPoint: EndPoints.conversationMessages(conversationId),
         data: {'body': body},
       );
@@ -140,7 +140,7 @@ class ChatRepositoryImpl implements ChatRepository {
           filename: imagePath.split(RegExp(r'[\\/]')).last,
         ),
       });
-      final response = await apiService!.postData(
+      final response = await apiService.postData(
         endPoint: EndPoints.conversationMessages(conversationId),
         data: formData,
         isMultipart: true,
@@ -154,7 +154,7 @@ class ChatRepositoryImpl implements ChatRepository {
     required int conversationId,
   }) {
     return _guard(() async {
-      final response = await apiService!.patchData(
+      final response = await apiService.patchData(
         endPoint: EndPoints.conversationRead(conversationId),
       );
       return ChatUnreadResponse.fromJson(response.data);
@@ -167,7 +167,7 @@ class ChatRepositoryImpl implements ChatRepository {
     required int messageId,
   }) {
     return _guard(() async {
-      final response = await apiService!.deleteData(
+      final response = await apiService.deleteData(
         endPoint: EndPoints.conversationMessage(conversationId, messageId),
       );
       return DeletedMessageResponse.fromJson(response.data);
@@ -179,7 +179,7 @@ class ChatRepositoryImpl implements ChatRepository {
     required int conversationId,
   }) {
     return _guard(() async {
-      final response = await apiService!.deleteData(
+      final response = await apiService.deleteData(
         endPoint: EndPoints.conversationById(conversationId),
       );
       return ChatUnreadResponse.fromJson(response.data);

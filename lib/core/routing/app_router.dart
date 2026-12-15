@@ -169,8 +169,7 @@ class AppRouter {
           ),
         );
       case Routes.chatView:
-        final chatArgs = arguments as Map<String, dynamic>;
-        final conversation = chatArgs["conversation"] as ConversationModel;
+        final conversation = arguments as ConversationModel;
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => ChatCubit(

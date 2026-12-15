@@ -97,9 +97,7 @@ class ConversationsCubit extends Cubit<ConversationsStates>
         } else if (conversations.isEmpty) {
           emit(ConversationsError(failure.errMessage));
         } else {
-          logError(
-            'ConversationsCubit refresh failed: ${failure.errMessage}',
-          );
+          logError('ConversationsCubit refresh failed: ${failure.errMessage}');
         }
       },
       (data) {
@@ -178,9 +176,13 @@ class ConversationsCubit extends Cubit<ConversationsStates>
 
     result.fold(
       (failure) {
-        conversations.insert(index, removed);
-        if (removedUnread > 0) {
-          _unreadCubit.setCount(_unreadCubit.count + removedUnread);
+        // A silent refresh may have re-added it (and re-synced the badge)
+        // while the request was running; only roll back what is still gone.
+        if (!conversations.any((c) => c.id == conversationId)) {
+          conversations.insert(index.clamp(0, conversations.length), removed);
+          if (removedUnread > 0) {
+            _unreadCubit.setCount(_unreadCubit.count + removedUnread);
+          }
         }
         emit(ConversationDeleteError(failure.errMessage));
       },

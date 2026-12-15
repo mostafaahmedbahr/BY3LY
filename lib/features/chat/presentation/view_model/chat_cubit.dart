@@ -1,10 +1,11 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
-import 'package:by3ly/core/utils/log_redactor.dart';
 import 'dart:async';
 
+import 'package:by3ly/core/extensions/log.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/errors/failure.dart';
 import '../../data/models/chat_models.dart';
 import '../../data/repos/chat_repository.dart';
 import 'chat_rules.dart';
@@ -21,6 +22,7 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
   static ChatCubit get(dynamic context) => BlocProvider.of(context);
 
   static const int _pageSize = 30;
+  static const String _genericError = 'Something went wrong';
 
   ConversationModel conversation;
 
@@ -98,7 +100,7 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
       },
       (data) {
         if (data.status != true || data.data == null) {
-          final message = data.message ?? 'Something went wrong';
+          final message = data.message ?? _genericError;
           if (!silent && messages.isEmpty) {
             emit(ChatMessagesError(message));
           }
@@ -107,13 +109,6 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
         final loaded = ChatRules.sortedMessagesDesc(
           data.data!.messages ?? const [],
         );
-        for (var m in loaded) {
-          logWarning(
-            '📥 LOADED MESSAGE: id=${m.id} type=${m.type} '
-            'bodyLength=${m.body?.length ?? 0} hasImage=${m.image?.isNotEmpty ?? false} '
-            'isMine=${m.isMine}',
-          );
-        }
         final changed = !ChatRules.sameMessageIds(messages, loaded);
         messages
           ..clear()
@@ -151,7 +146,7 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
       data,
     ) {
       if (data.status != true || data.data == null) {
-        emit(ChatOlderMessagesError(data.message ?? 'Something went wrong'));
+        emit(ChatOlderMessagesError(data.message ?? _genericError));
         return;
       }
       final older = ChatRules.sortedMessagesDesc(
@@ -266,32 +261,7 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
     );
     if (isClosed) return false;
     isSending = false;
-
-    return result.fold(
-      (failure) {
-        emit(ChatMessageSendError(failure.errMessage));
-        return false;
-      },
-      (data) {
-        final message = data.chatMessage;
-        logWarning(
-          '💬 SEND RESPONSE: status=${data.status} message=${redact(data.message)}',
-        );
-        logWarning(
-          '💬 PARSED MESSAGE: id=${message?.id} type=${message?.type} '
-          'bodyLength=${message?.body?.length ?? 0} '
-          'hasImage=${message?.image?.isNotEmpty ?? false} '
-          'isMine=${message?.isMine}',
-        );
-        if (data.status != true || message == null) {
-          emit(ChatMessageSendError(data.message ?? 'Something went wrong'));
-          return false;
-        }
-        _addSentMessage(message);
-        emit(ChatMessageSent(message));
-        return true;
-      },
-    );
+    return _handleSendResult(result);
   }
 
   Future<bool> sendImage(String imagePath) async {
@@ -316,7 +286,10 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
     );
     if (isClosed) return false;
     isSendingImage = false;
+    return _handleSendResult(result);
+  }
 
+  bool _handleSendResult(Either<Failure, SendMessageResponse> result) {
     return result.fold(
       (failure) {
         emit(ChatMessageSendError(failure.errMessage));
@@ -324,17 +297,8 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
       },
       (data) {
         final message = data.chatMessage;
-        logWarning(
-          '💬 SEND RESPONSE: status=${data.status} message=${redact(data.message)}',
-        );
-        logWarning(
-          '💬 PARSED MESSAGE: id=${message?.id} type=${message?.type} '
-          'bodyLength=${message?.body?.length ?? 0} '
-          'hasImage=${message?.image?.isNotEmpty ?? false} '
-          'isMine=${message?.isMine}',
-        );
         if (data.status != true || message == null) {
-          emit(ChatMessageSendError(data.message ?? 'Something went wrong'));
+          emit(ChatMessageSendError(data.message ?? _genericError));
           return false;
         }
         _addSentMessage(message);
@@ -359,15 +323,13 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
       data,
     ) {
       if (data.status != true) {
-        emit(ChatMessageDeleteError(data.message ?? 'Something went wrong'));
+        emit(ChatMessageDeleteError(data.message ?? _genericError));
         return;
       }
       final deleted = data.chatMessage;
       final index = messages.indexWhere((m) => m.id == messageId);
       if (index != -1) {
-        messages[index] =
-            deleted ??
-            messages[index].copyWith(isDeleted: true, body: null, image: null);
+        messages[index] = deleted ?? messages[index].asDeleted();
         if (conversation.lastMessage?.id == messageId) {
           conversation = conversation.copyWith(lastMessage: messages[index]);
         }
@@ -387,9 +349,7 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
       (failure) => emit(ChatConversationDeleteError(failure.errMessage)),
       (data) {
         if (data.status != true) {
-          emit(
-            ChatConversationDeleteError(data.message ?? 'Something went wrong'),
-          );
+          emit(ChatConversationDeleteError(data.message ?? _genericError));
           return;
         }
         if (data.unreadCount != null) {

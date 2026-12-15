@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
+import 'package:by3ly/core/shared_widgets/image_source_sheet.dart';
 import 'package:by3ly/main_importants.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
@@ -8,9 +9,9 @@ import '../../data/models/chat_models.dart';
 import '../view_model/chat_cubit.dart';
 import '../view_model/chat_states.dart';
 import 'chat_helpers.dart';
+import 'chat_widgets/chat_app_bar.dart';
 import 'chat_widgets/chat_input_bar.dart';
 import 'chat_widgets/chat_messages_list.dart';
-import 'package:by3ly/core/shared_widgets/image_source_sheet.dart';
 import 'chat_widgets/message_action_sheet.dart';
 
 class ChatView extends StatefulWidget {
@@ -102,14 +103,10 @@ class _ChatViewState extends State<ChatView> {
     final cubit = ChatCubit.get(context);
     final text = _controller.text;
     final sent = await cubit.sendText(text);
-    if (!mounted) return;
-    if (sent) {
-      // Only clear what was actually sent; text typed while the request was in
-      // flight must stay in the field.
-      if (_controller.text.trim() == text.trim()) {
-        _controller.clear();
-      }
-      _scrollToBottom();
+    // Only clear what was actually sent; text typed while the request was in
+    // flight must stay in the field. Scrolling is handled by the listener.
+    if (sent && mounted && _controller.text.trim() == text.trim()) {
+      _controller.clear();
     }
   }
 
@@ -124,8 +121,7 @@ class _ChatViewState extends State<ChatView> {
     );
     if (picked == null || !mounted) return;
 
-    final sent = await ChatCubit.get(context).sendImage(picked.path);
-    if (sent && mounted) _scrollToBottom();
+    await ChatCubit.get(context).sendImage(picked.path);
   }
 
   Future<void> _deleteMessage(ChatMessageModel message) async {
@@ -148,7 +144,7 @@ class _ChatViewState extends State<ChatView> {
         Clipboard.setData(ClipboardData(text: message.body ?? '')).then((_) {
           if (!mounted) return;
           Toast.showSuccessToast(
-            msg: context.tr(LocaleKeys.copy),
+            msg: context.tr(LocaleKeys.copiedToClipboard),
             context: context,
           );
         });
@@ -168,149 +164,53 @@ class _ChatViewState extends State<ChatView> {
     ChatCubit.get(context).deleteConversation();
   }
 
+  void _onStateChanged(BuildContext context, ChatStates state) {
+    final error = switch (state) {
+      ChatMessageSendError(:final message) ||
+      ChatOlderMessagesError(:final message) ||
+      ChatMessageDeleteError(:final message) ||
+      ChatConversationDeleteError(:final message) => message,
+      _ => null,
+    };
+    if (error != null) {
+      Toast.showErrorToast(msg: chatErrorText(error), context: context);
+      return;
+    }
+
+    if (state is ChatMessageDeleted) {
+      Toast.showSuccessToast(
+        msg: context.tr(LocaleKeys.messageDeleted),
+        context: context,
+      );
+    } else if (state is ChatConversationDeleted) {
+      Toast.showSuccessToast(
+        msg: context.tr(LocaleKeys.conversationDeleted),
+        context: context,
+      );
+      Navigator.of(context).pop(true);
+    } else if (state is ChatReceivingNewMessages) {
+      if (_isNearBottom) _scrollToBottom();
+    } else if (state is ChatMessageSent) {
+      _scrollToBottom();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ChatCubit, ChatStates>(
       buildWhen: ChatView.shouldRebuild,
-      listener: (context, state) {
-        if (state is ChatMessageSendError) {
-          Toast.showErrorToast(
-            msg: chatErrorText(state.message),
-            context: context,
-          );
-        } else if (state is ChatOlderMessagesError) {
-          Toast.showErrorToast(
-            msg: chatErrorText(state.message),
-            context: context,
-          );
-        } else if (state is ChatMessageDeleteError) {
-          Toast.showErrorToast(
-            msg: chatErrorText(state.message),
-            context: context,
-          );
-        } else if (state is ChatMessageDeleted) {
-          Toast.showSuccessToast(
-            msg: context.tr(LocaleKeys.messageDeleted),
-            context: context,
-          );
-        } else if (state is ChatConversationDeleteError) {
-          Toast.showErrorToast(
-            msg: chatErrorText(state.message),
-            context: context,
-          );
-        } else if (state is ChatConversationDeleted) {
-          Toast.showSuccessToast(
-            msg: context.tr(LocaleKeys.conversationDeleted),
-            context: context,
-          );
-          Navigator.of(context).pop(true);
-        } else if (state is ChatReceivingNewMessages) {
-          if (_isNearBottom) _scrollToBottom();
-        } else if (state is ChatMessageSent) {
-          _scrollToBottom();
-        }
-      },
+      listener: _onStateChanged,
       builder: (context, state) {
         final cubit = ChatCubit.get(context);
-        final otherUser = cubit.conversation.otherUser;
-        final product = cubit.conversation.product;
-        final isDeletingConversation = state is ChatConversationDeleting;
-
         return Scaffold(
           backgroundColor: AppColors.background,
-          appBar: AppBar(
-            backgroundColor: AppColors.surface,
-            surfaceTintColor: AppColors.mainColor,
-            shadowColor: AppColors.mainColor,
-            bottom: isDeletingConversation
-                ? PreferredSize(
-                    preferredSize: const Size.fromHeight(3),
-                    child: LinearProgressIndicator(
-                      minHeight: 3,
-                      color: AppColors.accent,
-                      backgroundColor: AppColors.border,
-                    ),
-                  )
-                : null,
-            titleSpacing: 0,
-            title: Row(
-              children: [
-                Container(
-                  height: 38,
-                  width: 38,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.surfaceVariant,
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: CustomNetWorkImage(
-                    imageUrl: otherUser?.image ?? '',
-                    raduis: 50,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        otherUser?.name ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.text,
-                        ),
-                      ),
-                      if (product?.name != null)
-                        Text(
-                          product!.name!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              PopupMenuButton<String>(
-                enabled: !isDeletingConversation,
-                color: AppColors.surface,
-                icon: Icon(Icons.more_vert_rounded, color: AppColors.text),
-                onSelected: (_) => _deleteConversation(),
-                itemBuilder: (context) => [
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.delete_outline_rounded,
-                          size: 20,
-                          color: AppColors.redColor,
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          context.tr(LocaleKeys.deleteConversation),
-                          style: TextStyle(color: AppColors.text),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
+          appBar: ChatAppBar(
+            conversation: cubit.conversation,
+            isDeletingConversation: state is ChatConversationDeleting,
+            onDeleteConversation: _deleteConversation,
           ),
           body: Column(
             children: [
-              // if (product != null) ChatProductHeader(product: product),
               Expanded(
                 child: ChatMessagesList(
                   scrollController: _scrollController,

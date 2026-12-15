@@ -6,6 +6,7 @@ import '../../../data/models/chat_models.dart';
 import '../../view_model/chat_cubit.dart';
 import '../../view_model/chat_states.dart';
 import '../chat_helpers.dart';
+import 'chat_image_viewer.dart';
 import 'chat_message_bubble.dart';
 
 class ChatMessagesList extends StatelessWidget {
@@ -70,7 +71,7 @@ class ChatMessagesList extends StatelessWidget {
               message: message,
               onLongPress: () => onMessageLongPress(message),
               onImageTap: message.isImage
-                  ? () => showChatImage(context, message.image ?? '')
+                  ? () => showChatImage(context, message.imageUrl)
                   : null,
             );
           },

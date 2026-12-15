@@ -1,3 +1,5 @@
+import '../../../../core/app_services/remote_services/end_points.dart';
+
 /// Safe parsing helpers for the chat API. The backend may send the same field
 /// as `int`, `double`, `String` or `null` depending on the endpoint, so every
 /// value is normalised before it reaches a strongly typed field.
@@ -16,6 +18,42 @@ num? _toNum(dynamic value) {
 String? _toStr(dynamic value) {
   if (value == null) return null;
   return value.toString();
+}
+
+/// Laravel serialises an empty object as `[]`, so a nested `data` may be a
+/// List. Indexing that with a String key throws, so every nested object goes
+/// through here first.
+Map<String, dynamic>? _asMap(dynamic value) {
+  if (value is Map<String, dynamic>) return value;
+  if (value is Map) return Map<String, dynamic>.from(value);
+  return null;
+}
+
+List<T>? _asList<T>(
+  dynamic value,
+  T Function(Map<String, dynamic> json) fromJson,
+) {
+  if (value is! List) return null;
+  return value
+      .map(_asMap)
+      .whereType<Map<String, dynamic>>()
+      .map(fromJson)
+      .toList();
+}
+
+T? _parse<T>(dynamic value, T Function(Map<String, dynamic> json) fromJson) {
+  final map = _asMap(value);
+  return map == null ? null : fromJson(map);
+}
+
+/// Resolves a possibly-relative image path returned by the API.
+String resolveChatImageUrl(String? raw) {
+  if (raw == null || raw.isEmpty) return '';
+  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+  const base = EndPoints.baseUrl;
+  final cleanBase = base.endsWith('/') ? base : '$base/';
+  final cleanRaw = raw.startsWith('/') ? raw.substring(1) : raw;
+  return '$cleanBase$cleanRaw';
 }
 
 bool? _toBool(dynamic value) {
@@ -152,8 +190,25 @@ class ChatMessageModel {
 
   bool get isImage => type == 'image' && (image?.isNotEmpty ?? false);
 
+  /// Absolute URL of [image], safe to hand to an image widget.
+  String get imageUrl => resolveChatImageUrl(image);
+
   DateTime? get createdAtDate =>
       createdAt == null ? null : DateTime.tryParse(createdAt!)?.toLocal();
+
+  /// The local tombstone used when the delete endpoint returns no message.
+  /// [copyWith] cannot clear fields (it ignores `null`), so build it here.
+  ChatMessageModel asDeleted() => ChatMessageModel(
+    id: id,
+    conversationId: conversationId,
+    senderId: senderId,
+    isMine: isMine,
+    type: type,
+    isRead: isRead,
+    readAt: readAt,
+    isDeleted: true,
+    createdAt: createdAt,
+  );
 
   ChatMessageModel copyWith({
     String? body,
@@ -200,15 +255,9 @@ class ConversationModel {
   ConversationModel.fromJson(Map<String, dynamic> json) {
     id = _toInt(json['id']);
     isSeller = _toBool(json['is_seller']);
-    otherUser = json['other_user'] == null
-        ? null
-        : ChatUserModel.fromJson(json['other_user']);
-    product = json['product'] == null
-        ? null
-        : ChatProductModel.fromJson(json['product']);
-    lastMessage = json['last_message'] == null
-        ? null
-        : ChatMessageModel.fromJson(json['last_message']);
+    otherUser = _parse(json['other_user'], ChatUserModel.fromJson);
+    product = _parse(json['product'], ChatProductModel.fromJson);
+    lastMessage = _parse(json['last_message'], ChatMessageModel.fromJson);
     unreadCount = _toInt(json['unread_count']) ?? 0;
     updatedAt = _toStr(json['updated_at']);
   }
@@ -286,9 +335,7 @@ class ConversationsResponse {
   ConversationsResponse.fromJson(Map<String, dynamic> json) {
     status = _toBool(json['status']);
     message = _toStr(json['message']);
-    data = json['data'] == null
-        ? null
-        : ConversationsData.fromJson(json['data']);
+    data = _parse(json['data'], ConversationsData.fromJson);
   }
 
   Map<String, dynamic> toJson() {
@@ -308,15 +355,8 @@ class ConversationsData {
   ConversationsData({this.conversations, this.pagination, this.unreadCount});
 
   ConversationsData.fromJson(Map<String, dynamic> json) {
-    conversations = json['conversations'] == null
-        ? null
-        : (json['conversations'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map(ConversationModel.fromJson)
-              .toList();
-    pagination = json['pagination'] == null
-        ? null
-        : ChatPagination.fromJson(json['pagination']);
+    conversations = _asList(json['conversations'], ConversationModel.fromJson);
+    pagination = _parse(json['pagination'], ChatPagination.fromJson);
     unreadCount = _toInt(json['unread_count']);
   }
 
@@ -341,9 +381,7 @@ class ChatMessagesResponse {
   ChatMessagesResponse.fromJson(Map<String, dynamic> json) {
     status = _toBool(json['status']);
     message = _toStr(json['message']);
-    data = json['data'] == null
-        ? null
-        : ChatMessagesData.fromJson(json['data']);
+    data = _parse(json['data'], ChatMessagesData.fromJson);
   }
 
   Map<String, dynamic> toJson() {
@@ -362,15 +400,8 @@ class ChatMessagesData {
   ChatMessagesData({this.messages, this.pagination});
 
   ChatMessagesData.fromJson(Map<String, dynamic> json) {
-    messages = json['messages'] == null
-        ? null
-        : (json['messages'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map(ChatMessageModel.fromJson)
-              .toList();
-    pagination = json['pagination'] == null
-        ? null
-        : ChatPagination.fromJson(json['pagination']);
+    messages = _asList(json['messages'], ChatMessageModel.fromJson);
+    pagination = _parse(json['pagination'], ChatPagination.fromJson);
   }
 
   Map<String, dynamic> toJson() {
@@ -393,7 +424,7 @@ class ChatUnreadResponse {
   ChatUnreadResponse.fromJson(Map<String, dynamic> json) {
     status = _toBool(json['status']);
     message = _toStr(json['message']);
-    unreadCount = _toInt(json['data']?['unread_count']);
+    unreadCount = _toInt(_asMap(json['data'])?['unread_count']);
   }
 
   Map<String, dynamic> toJson() {
@@ -415,9 +446,10 @@ class CreateConversationResponse {
   CreateConversationResponse.fromJson(Map<String, dynamic> json) {
     status = _toBool(json['status']);
     message = _toStr(json['message']);
-    conversation = json['data']?['conversation'] == null
-        ? null
-        : ConversationModel.fromJson(json['data']['conversation']);
+    conversation = _parse(
+      _asMap(json['data'])?['conversation'],
+      ConversationModel.fromJson,
+    );
   }
 
   Map<String, dynamic> toJson() {
@@ -441,9 +473,10 @@ class SendMessageResponse {
   SendMessageResponse.fromJson(Map<String, dynamic> json) {
     status = _toBool(json['status']);
     message = _toStr(json['message']);
-    chatMessage = json['data']?['message'] == null
-        ? null
-        : ChatMessageModel.fromJson(json['data']['message']);
+    chatMessage = _parse(
+      _asMap(json['data'])?['message'],
+      ChatMessageModel.fromJson,
+    );
   }
 
   Map<String, dynamic> toJson() {
@@ -467,9 +500,10 @@ class DeletedMessageResponse {
   DeletedMessageResponse.fromJson(Map<String, dynamic> json) {
     status = _toBool(json['status']);
     message = _toStr(json['message']);
-    chatMessage = json['data']?['message'] == null
-        ? null
-        : ChatMessageModel.fromJson(json['data']['message']);
+    chatMessage = _parse(
+      _asMap(json['data'])?['message'],
+      ChatMessageModel.fromJson,
+    );
   }
 
   Map<String, dynamic> toJson() {
