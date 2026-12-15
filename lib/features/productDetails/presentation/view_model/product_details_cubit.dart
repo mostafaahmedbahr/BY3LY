@@ -1,113 +1,145 @@
 import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 import 'package:by3ly/core/extensions/log.dart';
-import 'package:by3ly/features/productDetails/data/models/add_product_to_compare_model.dart';
-import 'package:by3ly/features/productDetails/data/models/pause_resume_ad_model.dart'
-    show PauseAdResumeAdModel;
-import 'package:by3ly/features/productDetails/data/models/product_details_model.dart';
-import 'package:by3ly/features/productDetails/data/repos/product_details_repo.dart';
-import 'package:by3ly/features/productDetails/presentation/view_model/product_details_states.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../lang/locale_keys.dart';
+import '../../data/models/product_details_model.dart';
+import '../../data/models/rate_product_request.dart';
+import '../../data/repos/product_details_repo.dart';
+import 'product_details_states.dart';
+
+/// One product's details page: the product, its gallery selection, rating
+/// and, for the seller's own ad, pause / resume. Provided per route.
 class ProductDetailsCubit extends Cubit<ProductDetailsStates> {
   ProductDetailsCubit(this.productDetailsRepo)
-    : super(ProductDetailsInitState());
+    : super(ProductDetailsInitialState());
 
   static ProductDetailsCubit get(BuildContext context) =>
       BlocProvider.of<ProductDetailsCubit>(context);
 
-  int imageIndex = 0;
-  void toggleBetweenImages(int index) {
-    imageIndex = index;
-    emit(ProductDetailsToggleBetweenImageState());
-  }
-
   final ProductDetailsRepo productDetailsRepo;
-  ProductDetailsModel? productDetailsModel;
 
+  // ----- Details -----
+
+  ProductDetailsData? _data;
+
+  /// The product as last loaded; null before the first successful load.
+  Product? get product => _data?.product;
+
+  List<RelatedProduct> get relatedProducts =>
+      _data?.relatedProducts ?? const [];
+
+  int? _productId;
+  String _type = 'home';
+  bool _isLoading = false;
+
+  /// Loads the product, remembering [productId] and [type] for [refresh] and
+  /// [rateProduct]. A failed reload keeps the product already shown.
   Future<void> getProductDetailsData({
     required int productId,
     required String type,
   }) async {
+    _productId = productId;
+    _type = type;
+    if (_isLoading) return;
+    _isLoading = true;
     emit(GetProductDetailsDataLoadingState());
-    var result = await productDetailsRepo.getProductDetailsData(
+
+    final result = await productDetailsRepo.getProductDetailsData(
       productId: productId,
       type: type,
     );
-    return result.fold(
+    _isLoading = false;
+    if (isClosed) return;
+
+    result.fold(
       (failure) {
-        logError(
-          'ProductDetailsCubit getProductDetailsData failed: ${failure.errMessage}',
+        logWarning(
+          'ProductDetailsCubit getProductDetailsData failed: '
+          '${failure.errMessage}',
         );
         emit(GetProductDetailsDataErrorState(failure.errMessage));
       },
-      (data) {
-        if (data.status == true) {
-          productDetailsModel = data;
-          emit(GetProductDetailsDataSuccessState(data));
-        } else {
-          emit(GetProductDetailsDataErrorState(data.message.toString()));
+      (model) {
+        final loaded = model.data;
+        if (model.status != true || loaded?.product == null) {
+          emit(
+            GetProductDetailsDataErrorState(
+              model.message ?? LocaleKeys.errorUnexpected.tr(),
+            ),
+          );
+          return;
         }
+        _data = loaded;
+        emit(GetProductDetailsDataSuccessState());
       },
     );
   }
 
-  AddProductToCompareModel? addProductToCompareModel;
-  Future<void> addProductToCompare({required int productId}) async {
-    emit(AddProductToCompareLoadingState());
-    var result = await productDetailsRepo.addProductToCompare(
-      productId: productId,
-    );
-    return result.fold(
-      (failure) {
-        logError(
-          'ProductDetailsCubit addProductToCompare failed: ${failure.errMessage}',
-        );
-        emit(AddProductToCompareErrorState(failure.errMessage));
-      },
-      (data) {
-        if (data.status == true) {
-          addProductToCompareModel = data;
-          emit(AddProductToCompareSuccessState(data));
-        } else {
-          emit(AddProductToCompareErrorState(data.message.toString()));
-        }
-      },
-    );
+  /// Reloads the product last requested; does nothing before the first load.
+  Future<void> refresh() async {
+    final productId = _productId;
+    if (productId == null) return;
+    await getProductDetailsData(productId: productId, type: _type);
   }
 
-  Future<void> rateProduct({
-    required int productId,
-    required int rate,
-    required String commenet,
-    required String type,
-  }) async {
+  // ----- Gallery -----
+
+  int _imageIndex = 0;
+
+  /// The gallery image shown large; may exceed the image count after a
+  /// reload, so clamp it before use.
+  int get imageIndex => _imageIndex;
+
+  void selectImage(int index) {
+    _imageIndex = index;
+    emit(ProductDetailsImageChangedState());
+  }
+
+  // ----- Rating -----
+
+  bool _isRating = false;
+
+  /// Rates the loaded product, then reloads it so the new rating shows.
+  Future<void> rateProduct({required int rate, required String comment}) async {
+    final productId = _productId;
+    if (productId == null || _isRating) return;
+    _isRating = true;
     emit(RateProductLoadingState());
-    var result = await productDetailsRepo.rateProduct(
-      productId: productId,
-      rate: rate,
-      commenet: commenet,
+
+    final result = await productDetailsRepo.rateProduct(
+      RateProductRequest(productId: productId, rate: rate, comment: comment),
     );
-    return result.fold(
+    _isRating = false;
+    if (isClosed) return;
+
+    result.fold(
       (failure) {
-        logError(
+        logWarning(
           'ProductDetailsCubit rateProduct failed: ${failure.errMessage}',
         );
         emit(RateProductErrorState(failure.errMessage));
       },
-      (data) {
-        if (data.status == true) {
-          emit(RateProductSuccessState(data.message));
-          // Refresh details so the new rate/review appears at once.
-          getProductDetailsData(productId: productId, type: type);
-        } else {
-          emit(RateProductErrorState(data.message ?? 'Something went wrong'));
+      (model) {
+        if (model.status != true) {
+          emit(
+            RateProductErrorState(
+              model.message ?? LocaleKeys.errorUnexpected.tr(),
+            ),
+          );
+          return;
         }
+        emit(RateProductSuccessState(model.message));
+        refresh();
       },
     );
   }
 
-  PauseAdResumeAdModel? pauseAdResumeAdModel;
+  // ----- Pause / resume (seller's own ad) -----
+
+  bool _isChangingPause = false;
 
   Future<void> pauseAd({required int adId}) =>
       _changePauseState(adId: adId, pause: true);
@@ -116,37 +148,44 @@ class ProductDetailsCubit extends Cubit<ProductDetailsStates> {
       _changePauseState(adId: adId, pause: false);
 
   /// Pauses or resumes the ad, then updates the loaded product locally so the
-  /// details screen reflects the new state without another request.
+  /// page reflects the new state without another request.
   Future<void> _changePauseState({
     required int adId,
     required bool pause,
   }) async {
+    if (_isChangingPause) return;
+    _isChangingPause = true;
     emit(PauseResumeAdLoadingState());
-    var result = pause
+
+    final result = pause
         ? await productDetailsRepo.pauseAd(adId: adId)
         : await productDetailsRepo.resumeAd(adId: adId);
+    _isChangingPause = false;
+    if (isClosed) return;
 
-    return result.fold(
+    result.fold(
       (failure) {
-        logError(
+        logWarning(
           'ProductDetailsCubit ${pause ? 'pauseAd' : 'resumeAd'} failed: '
           '${failure.errMessage}',
         );
         emit(PauseResumeAdErrorState(failure.errMessage));
       },
-      (data) {
-        if (data.status == true) {
-          pauseAdResumeAdModel = data;
-          final product = productDetailsModel?.data?.product;
-          final isPaused = data.data?.isPaused;
-          if (product != null && isPaused != null) {
-            product.isPaused = isPaused;
-          }
-          emit(PauseResumeAdSuccessState(data));
-          AdsChanges.notify();
-        } else {
-          emit(PauseResumeAdErrorState(data.message ?? 'Something went wrong'));
+      (model) {
+        if (model.status != true) {
+          emit(
+            PauseResumeAdErrorState(
+              model.message ?? LocaleKeys.errorUnexpected.tr(),
+            ),
+          );
+          return;
         }
+        final isPaused = model.data?.isPaused ?? pause;
+        product?.isPaused = isPaused;
+        emit(
+          PauseResumeAdSuccessState(isPaused: isPaused, message: model.message),
+        );
+        AdsChanges.notify();
       },
     );
   }

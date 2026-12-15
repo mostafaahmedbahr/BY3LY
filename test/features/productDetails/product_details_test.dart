@@ -1,8 +1,8 @@
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/general_models/general_model.dart';
-import 'package:by3ly/features/productDetails/data/models/add_product_to_compare_model.dart';
 import 'package:by3ly/features/productDetails/data/models/pause_resume_ad_model.dart';
 import 'package:by3ly/features/productDetails/data/models/product_details_model.dart';
+import 'package:by3ly/features/productDetails/data/models/rate_product_request.dart';
 import 'package:by3ly/features/productDetails/data/repos/product_details_repo.dart';
 import 'package:by3ly/features/productDetails/presentation/view_model/product_details_cubit.dart';
 import 'package:by3ly/features/productDetails/presentation/view_model/product_details_states.dart';
@@ -52,9 +52,26 @@ final Map<String, dynamic> _fixture = {
   },
 };
 
+/// A copy of [_fixture] whose product map was changed by [edit]; the shared
+/// fixture itself is never mutated.
+Map<String, dynamic> _fixtureWith(void Function(Map<String, dynamic>) edit) {
+  final data = Map<String, dynamic>.from(_fixture['data'] as Map);
+  final product = Map<String, dynamic>.from(data['product'] as Map);
+  edit(product);
+  data['product'] = product;
+  return {..._fixture, 'data': data};
+}
+
 class FakeProductDetailsRepo implements ProductDetailsRepo {
   int calls = 0;
   bool shouldFail = false;
+
+  bool failRate = false;
+  RateProductRequest? lastRateRequest;
+
+  bool failPause = false;
+  bool? pausedInResponse = true;
+  final List<String> pauseCalls = [];
 
   @override
   Future<Either<Failure, ProductDetailsModel>> getProductDetailsData({
@@ -71,26 +88,44 @@ class FakeProductDetailsRepo implements ProductDetailsRepo {
   }
 
   @override
-  Future<Either<Failure, AddProductToCompareModel>> addProductToCompare({
-    required int productId,
-  }) async => throw UnimplementedError();
+  Future<Either<Failure, GeneralModel>> rateProduct(
+    RateProductRequest request,
+  ) async {
+    lastRateRequest = request;
+    if (failRate) return Left(ServerFailure('rate failed'));
+    return Right(GeneralModel.fromJson({'status': true, 'message': 'thanks'}));
+  }
 
   @override
-  Future<Either<Failure, GeneralModel>> rateProduct({
-    required int productId,
-    required int rate,
-    required String commenet,
-  }) async => throw UnimplementedError();
-
-  @override
-  Future<Either<Failure, PauseAdResumeAdModel>> pauseAd({
+  Future<Either<Failure, PauseResumeAdModel>> pauseAd({
     required int adId,
-  }) async => throw UnimplementedError();
+  }) async => _pause('pause:$adId');
 
   @override
-  Future<Either<Failure, PauseAdResumeAdModel>> resumeAd({
+  Future<Either<Failure, PauseResumeAdModel>> resumeAd({
     required int adId,
-  }) async => throw UnimplementedError();
+  }) async => _pause('resume:$adId');
+
+  Either<Failure, PauseResumeAdModel> _pause(String call) {
+    pauseCalls.add(call);
+    if (failPause) return Left(ServerFailure('pause failed'));
+    return Right(
+      PauseResumeAdModel.fromJson({
+        'status': true,
+        'message': 'done',
+        'data': {'ad_id': 41, 'is_paused': pausedInResponse},
+      }),
+    );
+  }
+}
+
+class _StatusFalseRepo extends FakeProductDetailsRepo {
+  @override
+  Future<Either<Failure, ProductDetailsModel>> getProductDetailsData({
+    required int productId,
+    required String type,
+  }) async =>
+      Right(ProductDetailsModel.fromJson({'status': false, 'message': 'gone'}));
 }
 
 void main() {
@@ -123,35 +158,74 @@ void main() {
     });
 
     test('garbage images entry is skipped rather than crashing', () {
-      final json = Map<String, dynamic>.from(_fixture);
-      final product = Map<String, dynamic>.from(
-        (json['data'] as Map)['product'] as Map,
+      final json = _fixtureWith(
+        (product) => product['images'] = [
+          'garbage',
+          {'id': '3', 'image': 'ok.jpg'},
+        ],
       );
-      product['images'] = [
-        'garbage',
-        {'id': '3', 'image': 'ok.jpg'},
-      ];
-      (json['data'] as Map)['product'] = product;
       expect(
         ProductDetailsModel.fromJson(json).data!.product!.images,
         hasLength(1),
       );
     });
+    test('non-map seller and junk review entries are tolerated', () {
+      final json = _fixtureWith((product) {
+        product['seller'] = 'nope';
+        product['reviews'] = [
+          1,
+          {'id': '2', 'rate': '5', 'commenet': 'great'},
+        ];
+        product['safety_tips'] = 'not a list';
+      });
+
+      final parsed = ProductDetailsModel.fromJson(json).data!.product!;
+      expect(parsed.seller, isNull);
+      expect(parsed.reviews!.single.comment, 'great');
+      expect(parsed.safetyTips, isNull);
+    });
+
+    test('toJson keeps the backend keys', () {
+      final product = ProductDetailsModel.fromJson(_fixture).data!.product!;
+      final json = product.toJson();
+      expect(json['id'], 41);
+      expect(json.containsKey('countCommenets'), isTrue);
+      expect(json['seller'], containsPair('name', 'أحمد محمود'));
+    });
+  });
+
+  group('RateProductRequest', () {
+    test('uses the backend key for the comment', () {
+      const request = RateProductRequest(productId: 1, rate: 5, comment: 'x');
+      expect(request.toJson(), {'product_id': 1, 'rate': 5, 'commenet': 'x'});
+    });
+  });
+
+  group('PauseResumeAdModel', () {
+    test('parses stringy flags', () {
+      final model = PauseResumeAdModel.fromJson({
+        'status': 1,
+        'data': {'ad_id': '9', 'is_paused': '1', 'status': '2'},
+      });
+      expect(model.status, isTrue);
+      expect(model.data!.adId, 9);
+      expect(model.data!.isPaused, isTrue);
+    });
   });
 
   group('ProductDetailsCubit', () {
-    test('initial state and toggleBetweenImages', () async {
+    test('initial state and selectImage', () async {
       final cubit = ProductDetailsCubit(FakeProductDetailsRepo());
-      expect(cubit.state, isA<ProductDetailsInitState>());
+      expect(cubit.state, isA<ProductDetailsInitialState>());
       expect(cubit.imageIndex, 0);
 
       final events = <ProductDetailsStates>[];
       final sub = cubit.stream.listen(events.add);
-      cubit.toggleBetweenImages(2);
+      cubit.selectImage(2);
       await Future<void>.delayed(Duration.zero);
 
       expect(cubit.imageIndex, 2);
-      expect(events.single, isA<ProductDetailsToggleBetweenImageState>());
+      expect(events.single, isA<ProductDetailsImageChangedState>());
       await sub.cancel();
       await cubit.close();
     });
@@ -168,7 +242,8 @@ void main() {
       expect(repo.calls, 1);
       expect(events.first, isA<GetProductDetailsDataLoadingState>());
       expect(events.last, isA<GetProductDetailsDataSuccessState>());
-      expect(cubit.productDetailsModel?.data?.product?.id, 41);
+      expect(cubit.product?.id, 41);
+      expect(cubit.relatedProducts.single.id, 51);
       await sub.cancel();
       await cubit.close();
     });
@@ -184,8 +259,119 @@ void main() {
 
       expect(events.first, isA<GetProductDetailsDataLoadingState>());
       expect(events.last, isA<GetProductDetailsDataErrorState>());
-      expect(cubit.productDetailsModel, isNull);
+      expect(cubit.product, isNull);
       await sub.cancel();
+      await cubit.close();
+    });
+    test(
+      'a status:false response is an error with the server message',
+      () async {
+        final cubit = ProductDetailsCubit(_StatusFalseRepo());
+
+        await cubit.getProductDetailsData(productId: 41, type: 'home');
+
+        expect(cubit.state, isA<GetProductDetailsDataErrorState>());
+        expect((cubit.state as GetProductDetailsDataErrorState).error, 'gone');
+        expect(cubit.product, isNull);
+        await cubit.close();
+      },
+    );
+
+    test('a failed reload keeps the product already shown', () async {
+      final repo = FakeProductDetailsRepo();
+      final cubit = ProductDetailsCubit(repo);
+      await cubit.getProductDetailsData(productId: 41, type: 'home');
+
+      repo.shouldFail = true;
+      await cubit.refresh();
+
+      expect(cubit.state, isA<GetProductDetailsDataErrorState>());
+      expect(cubit.product?.id, 41);
+      expect(repo.calls, 2);
+      await cubit.close();
+    });
+
+    test('rateProduct sends the request and reloads on success', () async {
+      final repo = FakeProductDetailsRepo();
+      final cubit = ProductDetailsCubit(repo);
+      await cubit.getProductDetailsData(productId: 41, type: 'home');
+      final events = <ProductDetailsStates>[];
+      final sub = cubit.stream.listen(events.add);
+
+      await cubit.rateProduct(rate: 4, comment: 'good');
+      await Future<void>.delayed(Duration.zero);
+
+      final sent = repo.lastRateRequest!;
+      expect(sent.toJson(), {'product_id': 41, 'rate': 4, 'commenet': 'good'});
+      expect(events[0], isA<RateProductLoadingState>());
+      expect((events[1] as RateProductSuccessState).message, 'thanks');
+      expect(repo.calls, 2); // initial load + refresh
+      await sub.cancel();
+      await cubit.close();
+    });
+
+    test('rateProduct failure emits an error and does not reload', () async {
+      final repo = FakeProductDetailsRepo()..failRate = true;
+      final cubit = ProductDetailsCubit(repo);
+      await cubit.getProductDetailsData(productId: 41, type: 'home');
+
+      await cubit.rateProduct(rate: 4, comment: '');
+
+      expect(cubit.state, isA<RateProductErrorState>());
+      expect(repo.calls, 1);
+      await cubit.close();
+    });
+
+    test('rateProduct before any load does nothing', () async {
+      final repo = FakeProductDetailsRepo();
+      final cubit = ProductDetailsCubit(repo);
+
+      await cubit.rateProduct(rate: 4, comment: '');
+
+      expect(repo.lastRateRequest, isNull);
+      expect(cubit.state, isA<ProductDetailsInitialState>());
+      await cubit.close();
+    });
+
+    test('pauseAd updates the loaded product locally', () async {
+      final repo = FakeProductDetailsRepo();
+      final cubit = ProductDetailsCubit(repo);
+      await cubit.getProductDetailsData(productId: 41, type: 'home');
+
+      await cubit.pauseAd(adId: 41);
+
+      expect(repo.pauseCalls, ['pause:41']);
+      final state = cubit.state as PauseResumeAdSuccessState;
+      expect(state.isPaused, isTrue);
+      expect(state.message, 'done');
+      expect(cubit.product?.isPaused, isTrue);
+      expect(repo.calls, 1); // no reload needed
+      await cubit.close();
+    });
+
+    test(
+      'resumeAd without is_paused in the response assumes resumed',
+      () async {
+        final repo = FakeProductDetailsRepo()..pausedInResponse = null;
+        final cubit = ProductDetailsCubit(repo);
+        await cubit.getProductDetailsData(productId: 41, type: 'home');
+
+        await cubit.resumeAd(adId: 41);
+
+        expect(repo.pauseCalls, ['resume:41']);
+        expect((cubit.state as PauseResumeAdSuccessState).isPaused, isFalse);
+        expect(cubit.product?.isPaused, isFalse);
+        await cubit.close();
+      },
+    );
+
+    test('pause failure emits an error', () async {
+      final repo = FakeProductDetailsRepo()..failPause = true;
+      final cubit = ProductDetailsCubit(repo);
+
+      await cubit.pauseAd(adId: 41);
+
+      expect(cubit.state, isA<PauseResumeAdErrorState>());
       await cubit.close();
     });
   });

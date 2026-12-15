@@ -12,21 +12,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'product_rate_badge.dart';
+
 /// Rating section inside the product details page.
 ///
-/// Lets the user pick stars + write a comment, then POSTs
-/// `{product_id, rate, commenet}` to the rateProduct endpoint.
+/// Lets the user pick stars and write a comment, then rates the product
+/// loaded in [ProductDetailsCubit].
 class RateProductWidget extends StatefulWidget {
-  const RateProductWidget({
-    super.key,
-    required this.productId,
-    required this.type,
-    this.currentRate,
-    this.reviewsCount,
-  });
+  const RateProductWidget({super.key, this.currentRate, this.reviewsCount});
 
-  final int productId;
-  final String type;
   final int? currentRate;
   final int? reviewsCount;
 
@@ -37,13 +31,7 @@ class RateProductWidget extends StatefulWidget {
 class _RateProductWidgetState extends State<RateProductWidget> {
   bool _expanded = false;
   double _stars = 0;
-  late final TextEditingController _commentController;
-
-  @override
-  void initState() {
-    super.initState();
-    _commentController = TextEditingController();
-  }
+  final TextEditingController _commentController = TextEditingController();
 
   @override
   void dispose() {
@@ -51,7 +39,7 @@ class _RateProductWidgetState extends State<RateProductWidget> {
     super.dispose();
   }
 
-  void _submit() async {
+  Future<void> _submit() async {
     // Rating needs an account: guests stay on the default state.
     if (!await GuestGuard.requireLogin(context)) return;
     if (!mounted) return;
@@ -62,10 +50,8 @@ class _RateProductWidgetState extends State<RateProductWidget> {
       return;
     }
     ProductDetailsCubit.get(context).rateProduct(
-      productId: widget.productId,
       rate: _stars.toInt(),
-      commenet: _commentController.text.trim(),
-      type: widget.type,
+      comment: _commentController.text.trim(),
     );
   }
 
@@ -128,36 +114,9 @@ class _RateProductWidgetState extends State<RateProductWidget> {
                       ),
                     ),
                     if (widget.currentRate != null)
-                      Container(
-                        margin: const EdgeInsets.only(left: 8, right: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xffFFF8E6),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.star_rounded,
-                              size: 15,
-                              color: AppColors.yellowColor,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              '${widget.currentRate}'
-                              '${widget.reviewsCount != null ? ' (${widget.reviewsCount})' : ''}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xff1F2937),
-                              ),
-                            ),
-                          ],
-                        ),
+                      ProductRateBadge(
+                        rate: widget.currentRate!,
+                        reviewsCount: widget.reviewsCount,
                       ),
                     AnimatedRotation(
                       turns: _expanded ? 0.5 : 0,

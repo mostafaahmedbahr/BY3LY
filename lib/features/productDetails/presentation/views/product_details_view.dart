@@ -1,12 +1,7 @@
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
-import 'package:by3ly/core/shared_widgets/fav_heart_button.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/features/productDetails/presentation/view_model/product_details_cubit.dart';
-import 'package:by3ly/features/productDetails/presentation/view_model/product_details_states.dart';
-import 'package:by3ly/features/productDetails/presentation/views/product_details_widgets/product_details_loading.dart';
-import 'package:by3ly/features/productDetails/presentation/views/product_details_widgets/product_details_view_body.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -14,6 +9,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../view_model/product_details_cubit.dart';
+import '../view_model/product_details_states.dart';
+import 'product_details_widgets/product_details_app_bar.dart';
+import 'product_details_widgets/product_details_loading.dart';
+import 'product_details_widgets/product_details_view_body.dart';
+
+/// The product details page. Expects a [ProductDetailsCubit] that already
+/// started loading [productId].
 class ProductDetailsView extends StatelessWidget {
   const ProductDetailsView({
     super.key,
@@ -29,13 +32,12 @@ class ProductDetailsView extends StatelessWidget {
     return BlocConsumer<ProductDetailsCubit, ProductDetailsStates>(
       listener: (context, state) {
         if (state is PauseResumeAdSuccessState) {
-          final message = state.pauseAdResumeAdModel.message?.trim() ?? '';
+          final message = state.message?.trim() ?? '';
           Toast.showSuccessToast(
             msg: message.isNotEmpty
                 ? message
-                : (state.pauseAdResumeAdModel.data?.isPaused == true
-                      ? LocaleKeys.pauseAd.tr()
-                      : LocaleKeys.resumeAd.tr()),
+                : (state.isPaused ? LocaleKeys.pauseAd : LocaleKeys.resumeAd)
+                      .tr(),
             context: context,
           );
         } else if (state is PauseResumeAdErrorState) {
@@ -43,37 +45,25 @@ class ProductDetailsView extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final productDetailsCubit = ProductDetailsCubit.get(context);
-        if (state is GetProductDetailsDataLoadingState &&
-            productDetailsCubit.productDetailsModel?.data?.product == null) {
-          return const ProductDetailsLoading();
-        }
-        if (state is GetProductDetailsDataErrorState &&
-            productDetailsCubit.productDetailsModel?.data?.product == null) {
-          return Scaffold(
-            backgroundColor: AppColors.background,
-            body: CustomErrorWidget(
-              error: state.error.toString(),
-              onTap: () => context
-                  .read<ProductDetailsCubit>()
-                  .getProductDetailsData(productId: productId, type: type),
-            ),
-          );
-        }
-        final product = productDetailsCubit.productDetailsModel?.data?.product;
-        final relatedProducts =
-            productDetailsCubit.productDetailsModel?.data?.relatedProducts ??
-            [];
+        final cubit = ProductDetailsCubit.get(context);
+        final product = cubit.product;
+
         if (product == null) {
+          if (state is GetProductDetailsDataLoadingState ||
+              state is ProductDetailsInitialState) {
+            return const ProductDetailsLoading();
+          }
           return Scaffold(
             backgroundColor: AppColors.background,
             body: CustomErrorWidget(
-              onTap: () => context
-                  .read<ProductDetailsCubit>()
-                  .getProductDetailsData(productId: productId, type: type),
+              error: state is GetProductDetailsDataErrorState
+                  ? state.error
+                  : null,
+              onTap: cubit.refresh,
             ),
           );
         }
+
         // Pause / resume is only available for the seller's own ad.
         final currentUserId = _currentUserId(context);
         final isOwner =
@@ -82,116 +72,20 @@ class ProductDetailsView extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: AppColors.background,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            iconTheme: const IconThemeData(color: Colors.white),
-            flexibleSpace: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    AppColors.darkMainColor,
-                    AppColors.mainColor,
-                    AppColors.secondColor,
-                  ],
-                  stops: [0.0, 0.55, 1.0],
-                ),
-              ),
-            ),
-            bottom: state is PauseResumeAdLoadingState
-                ? const PreferredSize(
-                    preferredSize: Size.fromHeight(3),
-                    child: LinearProgressIndicator(
-                      minHeight: 3,
-                      color: AppColors.yellowColor,
-                      backgroundColor: Colors.transparent,
-                    ),
-                  )
-                : null,
-            title: Text(
-              product.name ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-            actions: [
-              // Favourites only apply to products you DON'T sell yourself.
-              if (!isOwner)
-                Container(
-                  height: 36,
-                  width: 36,
-                  margin: const EdgeInsets.only(left: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.border, width: 1.2),
-                  ),
-                  child: Center(
-                    child: FavHeartButton(
-                      productId: productId,
-                      initialIsFavourite: product.isFavourite == true,
-                      withBackground: false,
-                      iconSize: 20,
-                      favIconColor: AppColors.redColor,
-                    ),
-                  ),
-                ),
-              // Share the product link.
-              IconButton(
-                tooltip: context.tr(LocaleKeys.share),
-                onPressed: () => _shareProduct(context, product.name),
-                icon: const Icon(Icons.share_rounded, color: Colors.white),
-              ),
-              if (isOwner)
-                PopupMenuButton<String>(
-                  tooltip: '',
-                  color: AppColors.surface,
-                  icon: const Icon(
-                    Icons.more_vert_rounded,
-                    color: Colors.white,
-                  ),
-                  onSelected: (_) =>
-                      _confirmPauseResume(context, isPaused: isPaused),
-                  itemBuilder: (context) => [
-                    PopupMenuItem<String>(
-                      value: isPaused ? 'resume' : 'pause',
-                      child: Row(
-                        children: [
-                          Icon(
-                            isPaused
-                                ? Icons.play_arrow_rounded
-                                : Icons.pause_rounded,
-                            size: 20,
-                            color: AppColors.mainColor,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            (isPaused
-                                    ? LocaleKeys.resumeAd
-                                    : LocaleKeys.pauseAd)
-                                .tr(),
-                            style: TextStyle(color: AppColors.text),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-              else
-                const SizedBox(width: 4),
-            ],
+          appBar: ProductDetailsAppBar(
+            productId: productId,
+            title: product.name ?? '',
+            isFavourite: product.isFavourite == true,
+            isOwner: isOwner,
+            isPaused: isPaused,
+            isBusy: state is PauseResumeAdLoadingState,
+            onShare: () => _shareProduct(context, product.name),
+            onTogglePause: () =>
+                _confirmPauseResume(context, isPaused: isPaused),
           ),
           body: ProductDetailsViewBody(
             product: product,
-            relatedProducts: relatedProducts,
-            type: type,
+            relatedProducts: cubit.relatedProducts,
             isOwner: isOwner,
           ),
         );

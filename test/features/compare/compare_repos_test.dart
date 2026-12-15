@@ -2,9 +2,9 @@ import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/general_models/general_model.dart';
 import 'package:by3ly/features/compare/data/repos/compare_repos_imple.dart';
-import 'package:by3ly/features/productDetails/data/models/add_product_to_compare_model.dart';
 import 'package:by3ly/features/productDetails/data/models/pause_resume_ad_model.dart';
 import 'package:by3ly/features/productDetails/data/models/product_details_model.dart';
+import 'package:by3ly/features/productDetails/data/models/rate_product_request.dart';
 import 'package:by3ly/features/productDetails/data/repos/product_details_repo.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -63,23 +63,16 @@ class FakeProductDetailsRepo implements ProductDetailsRepo {
   }
 
   @override
-  Future<Either<Failure, AddProductToCompareModel>> addProductToCompare({
-    required int productId,
-  }) => throw UnimplementedError();
+  Future<Either<Failure, GeneralModel>> rateProduct(
+    RateProductRequest request,
+  ) => throw UnimplementedError();
 
   @override
-  Future<Either<Failure, GeneralModel>> rateProduct({
-    required int productId,
-    required int rate,
-    required String commenet,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<Either<Failure, PauseAdResumeAdModel>> pauseAd({required int adId}) =>
+  Future<Either<Failure, PauseResumeAdModel>> pauseAd({required int adId}) =>
       throw UnimplementedError();
 
   @override
-  Future<Either<Failure, PauseAdResumeAdModel>> resumeAd({required int adId}) =>
+  Future<Either<Failure, PauseResumeAdModel>> resumeAd({required int adId}) =>
       throw UnimplementedError();
 }
 

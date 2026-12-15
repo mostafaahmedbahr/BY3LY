@@ -1,45 +1,68 @@
-class PauseAdResumeAdModel {
+bool? _asBool(dynamic value) {
+  if (value == null) return null;
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  final text = value.toString().trim().toLowerCase();
+  if (text == 'true' || text == '1') return true;
+  if (text == 'false' || text == '0') return false;
+  return null;
+}
+
+int? _asInt(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toInt();
+  return int.tryParse(value.toString().trim());
+}
+
+String? _asString(dynamic value) => value?.toString();
+
+/// `POST pauseAd` / `POST resumeAd` envelope.
+class PauseResumeAdModel {
   bool? status;
   String? message;
-  Data? data;
+  PauseResumeAdData? data;
 
-  PauseAdResumeAdModel({this.status, this.message, this.data});
+  PauseResumeAdModel({this.status, this.message, this.data});
 
-  PauseAdResumeAdModel.fromJson(Map<String, dynamic> json) {
-    status = json["status"];
-    message = json["message"];
-    data = json["data"] == null ? null : Data.fromJson(json["data"]);
+  PauseResumeAdModel.fromJson(Map<String, dynamic> json) {
+    status = _asBool(json['status']);
+    message = _asString(json['message']);
+    final raw = json['data'];
+    data = raw is Map
+        ? PauseResumeAdData.fromJson(Map<String, dynamic>.from(raw))
+        : null;
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["status"] = status;
-    jsonData["message"] = message;
+    jsonData['status'] = status;
+    jsonData['message'] = message;
     if (data != null) {
-      jsonData["data"] = data?.toJson();
+      jsonData['data'] = data?.toJson();
     }
     return jsonData;
   }
 }
 
-class Data {
+/// The ad's state after the change.
+class PauseResumeAdData {
   int? adId;
   bool? isPaused;
   int? status;
 
-  Data({this.adId, this.isPaused, this.status});
+  PauseResumeAdData({this.adId, this.isPaused, this.status});
 
-  Data.fromJson(Map<String, dynamic> json) {
-    adId = json["ad_id"];
-    isPaused = json["is_paused"];
-    status = json["status"];
+  PauseResumeAdData.fromJson(Map<String, dynamic> json) {
+    adId = _asInt(json['ad_id']);
+    isPaused = _asBool(json['is_paused']);
+    status = _asInt(json['status']);
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> jsonData = <String, dynamic>{};
-    jsonData["ad_id"] = adId;
-    jsonData["is_paused"] = isPaused;
-    jsonData["status"] = status;
+    jsonData['ad_id'] = adId;
+    jsonData['is_paused'] = isPaused;
+    jsonData['status'] = status;
     return jsonData;
   }
 }

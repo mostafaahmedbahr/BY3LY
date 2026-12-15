@@ -1,20 +1,22 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/productDetails/data/models/product_details_model.dart';
-import 'package:by3ly/features/productDetails/presentation/views/all_related_products_view.dart';
-import 'package:by3ly/features/productDetails/presentation/views/product_details_widgets/related_products_list.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:page_transition/page_transition.dart';
 
-class RelatedProductsWidget extends StatelessWidget {
-  const RelatedProductsWidget({super.key, this.relatedProducts});
+import '../../../data/models/product_details_model.dart';
+import '../all_related_products_view.dart';
+import 'related_products_list.dart';
 
-  final List<RelatedProducts>? relatedProducts;
+/// "You may also like" heading with a see-all link, then the strip.
+class RelatedProductsWidget extends StatelessWidget {
+  const RelatedProductsWidget({super.key, required this.relatedProducts});
+
+  final List<RelatedProduct> relatedProducts;
 
   @override
   Widget build(BuildContext context) {
-    final items = relatedProducts ?? [];
+    final items = relatedProducts;
     if (items.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,7 +84,7 @@ class RelatedProductsWidget extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        RelatedProductsList(relatedProductsList: items),
+        RelatedProductsList(relatedProducts: items),
       ],
     );
   }
