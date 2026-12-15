@@ -2,59 +2,48 @@
 /// `GET /api/about`, `GET /api/terms`, `GET /api/privacy`.
 enum LegalContentType { about, terms, privacy }
 
-String? _asString(dynamic v) => v?.toString();
+// The legal endpoints are loosely typed on the server: `status` can arrive as
+// a bool, 0/1 or a string, and `data` is not always a map. The readers below
+// keep a malformed payload from crashing the screen.
 
-bool? _asBool(dynamic v) {
-  if (v == null) return null;
+String? _string(dynamic v) => v?.toString();
+
+bool? _bool(dynamic v) {
   if (v is bool) return v;
-  if (v is int) return v != 0;
+  if (v is num) return v != 0;
   if (v is String) {
-    final lower = v.toLowerCase();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
+    return switch (v.trim().toLowerCase()) {
+      'true' || '1' => true,
+      'false' || '0' => false,
+      _ => null,
+    };
   }
   return null;
 }
 
+/// Response envelope of the legal-content endpoints.
 class LegalContentModel {
-  bool? status;
-  String? message;
-  LegalContentData? data;
+  const LegalContentModel({this.status, this.message, this.data});
 
-  LegalContentModel({this.status, this.message, this.data});
-
-  LegalContentModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]);
-    message = _asString(json["message"]);
-    final raw = json["data"];
-    if (raw is Map) {
-      data = LegalContentData.fromJson(Map<String, dynamic>.from(raw));
-    } else {
-      data = null;
-    }
+  factory LegalContentModel.fromJson(Map<String, dynamic> json) {
+    final raw = json['data'];
+    return LegalContentModel(
+      status: _bool(json['status']),
+      message: _string(json['message']),
+      data: raw is Map
+          ? LegalPage.fromJson(Map<String, dynamic>.from(raw))
+          : null,
+    );
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> result = <String, dynamic>{};
-    result["status"] = status;
-    result["message"] = message;
-    if (data != null) {
-      result["data"] = data?.toJson();
-    }
-    return result;
-  }
+  final bool? status;
+  final String? message;
+  final LegalPage? data;
 }
 
-class LegalContentData {
-  String? title;
-
-  /// Body of the page as HTML.
-  String? content;
-  String? language;
-  String? direction;
-  String? updatedAt;
-
-  LegalContentData({
+/// One server-rendered legal page (About / Terms / Privacy).
+class LegalPage {
+  const LegalPage({
     this.title,
     this.content,
     this.language,
@@ -62,26 +51,24 @@ class LegalContentData {
     this.updatedAt,
   });
 
-  LegalContentData.fromJson(Map<String, dynamic> json) {
-    title = _asString(json["title"]);
-    // The pages are served under `content`; `html` is accepted as a
-    // fallback so an endpoint answering with the older key still renders.
-    content = _asString(json["content"]) ?? _asString(json["html"]);
-    language = _asString(json["language"]);
-    direction = _asString(json["direction"]);
-    updatedAt = _asString(json["updated_at"]);
-  }
+  factory LegalPage.fromJson(Map<String, dynamic> json) => LegalPage(
+    title: _string(json['title']),
+    // The pages are served under `content`; `html` is accepted as a fallback
+    // so an endpoint answering with the older key still renders.
+    content: _string(json['content']) ?? _string(json['html']),
+    language: _string(json['language']),
+    direction: _string(json['direction']),
+    updatedAt: _string(json['updated_at']),
+  );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> result = <String, dynamic>{};
-    result["title"] = title;
-    result["content"] = content;
-    result["language"] = language;
-    result["direction"] = direction;
-    result["updated_at"] = updatedAt;
-    return result;
-  }
+  final String? title;
 
-  /// Text direction of the page (`rtl` unless the server says `ltr`).
+  /// Body of the page as HTML.
+  final String? content;
+  final String? language;
+  final String? direction;
+  final String? updatedAt;
+
+  /// The pages are Arabic-first, so anything but an explicit `ltr` is RTL.
   bool get isRtl => (direction ?? 'rtl').toLowerCase() != 'ltr';
 }

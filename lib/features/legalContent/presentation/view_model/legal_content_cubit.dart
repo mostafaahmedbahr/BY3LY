@@ -1,38 +1,42 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
-import 'package:by3ly/features/legalContent/data/models/legal_content_model.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:by3ly/features/legalContent/data/repos/legal_content_repos.dart';
-import 'package:by3ly/features/legalContent/presentation/view_model/legal_content_states.dart';
+import '../../data/models/legal_content_model.dart';
+import '../../data/repos/legal_content_repo.dart';
+import 'legal_content_states.dart';
 
 class LegalContentCubit extends Cubit<LegalContentStates> {
-  LegalContentCubit(this.legalContentRepos) : super(LegalContentInitState());
+  LegalContentCubit(this._repo, {required this.type})
+    : super(LegalContentInitial());
 
   static LegalContentCubit get(BuildContext context) =>
       BlocProvider.of<LegalContentCubit>(context);
 
-  final LegalContentRepos legalContentRepos;
+  final LegalContentRepo _repo;
 
-  LegalContentModel? legalContentModel;
+  /// Which legal page this cubit loads.
+  final LegalContentType type;
 
-  Future<void> getLegalContent(LegalContentType type) async {
-    emit(GetLegalContentLoadingState());
-    var result = await legalContentRepos.getLegalContent(type);
-    return result.fold(
+  /// Last successfully loaded page; kept while reloading so a refresh or a
+  /// failed retry never blanks the screen.
+  LegalPage? page;
+
+  Future<void> getContent() async {
+    emit(LegalContentLoading());
+    final result = await _repo.getLegalContent(type);
+    result.fold(
       (failure) {
-        logWarning('LegalContentCubit failed: ${failure.errMessage}');
-        emit(GetLegalContentErrorState(failure.errMessage));
+        logWarning('LegalContentCubit($type) failed: ${failure.errMessage}');
+        emit(LegalContentError(failure.errMessage));
       },
-      (data) {
-        if (data.status == true) {
-          legalContentModel = data;
-          emit(GetLegalContentSuccessState(data));
-        } else {
-          emit(
-            GetLegalContentErrorState(data.message ?? 'Something went wrong'),
-          );
+      (model) {
+        if (model.status != true) {
+          emit(LegalContentError(model.message ?? 'Something went wrong'));
+          return;
         }
+        page = model.data;
+        emit(LegalContentSuccess());
       },
     );
   }

@@ -1,7 +1,7 @@
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/features/legalContent/data/models/legal_content_model.dart';
-import 'package:by3ly/features/legalContent/data/repos/legal_content_repos_imple.dart';
+import 'package:by3ly/features/legalContent/data/repos/legal_content_repo_impl.dart';
 import 'package:by3ly/features/legalContent/presentation/view_model/legal_content_cubit.dart';
 import 'package:by3ly/features/legalContent/presentation/view_model/legal_content_states.dart';
 import 'package:by3ly/features/legalContent/presentation/views/legal_content_view.dart';
@@ -13,10 +13,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class FakeLegalContentRepo extends LegalContentRepoImpl {
-  FakeLegalContentRepo({this.succeed = true}) : super(null);
+class FakeLegalContentRepo implements LegalContentRepoImpl {
+  FakeLegalContentRepo({this.succeed = true});
 
-  final bool succeed;
+  bool succeed;
   int calls = 0;
   LegalContentType? lastType;
 
@@ -113,18 +113,33 @@ void main() {
   });
 
   group('LegalContentCubit', () {
-    test('getLegalContent success stores model and emits Success', () async {
-      final cubit = LegalContentCubit(FakeLegalContentRepo());
-      await cubit.getLegalContent(LegalContentType.about);
-      expect(cubit.state, isA<GetLegalContentSuccessState>());
-      expect(cubit.legalContentModel?.data?.title, 'العنوان');
+    test('getContent success stores page and emits Success', () async {
+      final repo = FakeLegalContentRepo();
+      final cubit = LegalContentCubit(repo, type: LegalContentType.about);
+      await cubit.getContent();
+      expect(cubit.state, isA<LegalContentSuccess>());
+      expect(cubit.page?.title, 'العنوان');
+      expect(repo.lastType, LegalContentType.about);
     });
 
     test('failure emits Error with failure message', () async {
-      final cubit = LegalContentCubit(FakeLegalContentRepo(succeed: false));
-      await cubit.getLegalContent(LegalContentType.terms);
-      expect(cubit.state, isA<GetLegalContentErrorState>());
-      expect((cubit.state as GetLegalContentErrorState).error, 'offline');
+      final cubit = LegalContentCubit(
+        FakeLegalContentRepo(succeed: false),
+        type: LegalContentType.terms,
+      );
+      await cubit.getContent();
+      expect(cubit.state, isA<LegalContentError>());
+      expect((cubit.state as LegalContentError).error, 'offline');
+    });
+
+    test('failed reload keeps the last loaded page', () async {
+      final repo = FakeLegalContentRepo();
+      final cubit = LegalContentCubit(repo, type: LegalContentType.privacy);
+      await cubit.getContent();
+      repo.succeed = false;
+      await cubit.getContent();
+      expect(cubit.state, isA<LegalContentError>());
+      expect(cubit.page?.title, 'العنوان');
     });
   });
 
