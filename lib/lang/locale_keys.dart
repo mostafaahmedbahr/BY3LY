@@ -140,9 +140,6 @@ abstract class LocaleKeys {
   static const couldNotOpenPhone = "couldNotOpenPhone";
   static const numberCopied = 'numberCopied';
   static const back = 'back';
-  static const sendReceiptPicture = 'sendReceiptPicture';
-  static const uploadImageFromCamera = "uploadImageFromCamera";
-  static const uploadImageFromGallery = "uploadImageFromGallery";
   static const balance = "balance";
   static const previousActivities = "previousActivities";
   static const addCredit = "addCredit";
