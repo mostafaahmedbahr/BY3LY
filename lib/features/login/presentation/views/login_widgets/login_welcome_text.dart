@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 
-/// Welcome copy above the form: brand wordmark inline with the greeting,
-/// tagline underneath.
-class LoginMessageTextWidget extends StatelessWidget {
-  const LoginMessageTextWidget({super.key});
+/// Welcome copy above the form: the greeting with the brand name, then the
+/// tagline.
+class LoginWelcomeText extends StatelessWidget {
+  const LoginWelcomeText({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,6 @@ class LoginMessageTextWidget extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
         ),
-        Gap(22.h),
       ],
     );
   }

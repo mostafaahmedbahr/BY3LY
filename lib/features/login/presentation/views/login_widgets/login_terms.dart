@@ -9,8 +9,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 
 /// Terms & conditions footnote below the CTA stack.
-class LoginTermsWidget extends StatelessWidget {
-  const LoginTermsWidget({super.key});
+class LoginTerms extends StatelessWidget {
+  const LoginTerms({super.key});
 
   @override
   Widget build(BuildContext context) {

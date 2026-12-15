@@ -3,53 +3,25 @@ import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_validator/app_validator.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/features/login/presentation/view_model/login_cubit.dart';
-import 'package:by3ly/features/login/presentation/view_model/login_states.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// "Forgot password?" link shown under the password field on login.
-class ForgotPasswordButton extends StatelessWidget {
-  const ForgotPasswordButton({super.key});
+import '../../view_model/login_cubit.dart';
+import '../../view_model/login_states.dart';
 
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: TextButton(
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        onPressed: () => ForgotPasswordDialog.show(context),
-        child: Text(
-          context.tr(LocaleKeys.forgotPassword),
-          style: const TextStyle(
-            color: AppColors.mainColor,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Asks for the account email and calls `resetPassword`.
+/// Asks for the account email and sends a password reset link to it.
 class ForgotPasswordDialog extends StatefulWidget {
   const ForgotPasswordDialog({super.key});
 
+  /// Opens the dialog with the screen's [LoginCubit].
   static Future<void> show(BuildContext context) {
-    final cubit = context.read<LoginCubit>();
+    final cubit = LoginCubit.get(context);
     return showDialog(
       context: context,
-      builder: (_) => BlocProvider.value(
-        value: cubit,
-        child: const ForgotPasswordDialog(),
-      ),
+      builder: (_) =>
+          BlocProvider.value(value: cubit, child: const ForgotPasswordDialog()),
     );
   }
 
@@ -59,36 +31,42 @@ class ForgotPasswordDialog extends StatefulWidget {
 
 class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCon = TextEditingController();
+  final _emailController = TextEditingController();
 
   @override
   void dispose() {
-    _emailCon.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
   void _submit() {
-    if (_formKey.currentState!.validate()) {
-      context.read<LoginCubit>().resetPassword(email: _emailCon.text);
+    if (_formKey.currentState?.validate() ?? false) {
+      LoginCubit.get(context).resetPassword(email: _emailController.text);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<LoginCubit, LoginStates>(
-      listenWhen: (_, current) =>
+      listenWhen: (previous, current) =>
           current is ResetPasswordSuccessState ||
           current is ResetPasswordErrorState,
       listener: (context, state) {
-        if (state is ResetPasswordSuccessState) {
-          Navigator.of(context).pop();
-          Toast.showSuccessToast(msg: state.message, context: context);
-        } else if (state is ResetPasswordErrorState) {
-          Toast.showErrorToast(msg: state.error, context: context);
+        switch (state) {
+          case ResetPasswordSuccessState(:final message):
+            Navigator.of(context).pop();
+            Toast.showSuccessToast(msg: message, context: context);
+          case ResetPasswordErrorState(:final error):
+            Toast.showErrorToast(msg: error, context: context);
+          default:
+            break;
         }
       },
+      buildWhen: (previous, current) =>
+          (previous is ResetPasswordSubmittingState) !=
+          (current is ResetPasswordSubmittingState),
       builder: (context, state) {
-        final busy = state is ResetPasswordLoadingState;
+        final busy = state is ResetPasswordSubmittingState;
         return AlertDialog(
           backgroundColor: AppColors.surface,
           shape: RoundedRectangleBorder(
@@ -114,7 +92,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                 IgnorePointer(
                   ignoring: busy,
                   child: CustomTextFormField(
-                    controller: _emailCon,
+                    controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     validator: MyValidators.emailValidator,
                     hintText: context.tr(LocaleKeys.email),

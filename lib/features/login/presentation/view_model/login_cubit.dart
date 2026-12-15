@@ -1,136 +1,160 @@
 import 'dart:async';
 
+import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
+import 'package:by3ly/core/app_services/local_services/cache_token.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/core/notifications/device_token_sync.dart';
-import 'package:by3ly/features/login/presentation/view_model/login_states.dart';
+import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../../../core/app_services/local_services/cache_helper.dart';
-import '../../../../core/app_services/local_services/cache_token.dart';
 import '../../data/models/login_model.dart';
-import '../../data/repos/login_repos.dart';
+import '../../data/models/login_request.dart';
+import '../../data/repos/login_repo.dart';
+import 'login_states.dart';
 
+/// Screen-scoped sign-in form: the fields, the submit and the
+/// "forgot password" request.
 class LoginCubit extends Cubit<LoginStates> {
-  LoginCubit(this.loginRepo) : super(LoginInitState());
+  LoginCubit(this.loginRepo) : super(LoginInitialState());
 
   static LoginCubit get(BuildContext context) =>
       BlocProvider.of<LoginCubit>(context);
 
-  final TextEditingController phoneCon = TextEditingController();
-  final TextEditingController emailCon = TextEditingController();
-  final TextEditingController passwordCon = TextEditingController();
-
-  final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
   final LoginRepo loginRepo;
-  LoginModel? loginModel;
-  bool isPasswordVisible = true;
 
-  void changePasswordVisible() {
-    isPasswordVisible = !isPasswordVisible;
-    emit(ChangePasswordVisibleState());
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  bool obscurePassword = true;
+
+  bool get isSubmitting => state is LoginSubmittingState;
+  bool get isResettingPassword => state is ResetPasswordSubmittingState;
+
+  void togglePasswordVisibility() {
+    obscurePassword = !obscurePassword;
+    emit(LoginPasswordVisibilityChangedState());
   }
 
-  Future<void> login({
-    required String phone,
-    required String password,
-    required String deviceToken,
-  }) async {
-    if (state is LoginLoadingState) return; // debounce double taps
-    emit(LoginLoadingState());
-    final result = await loginRepo.login(
-      phone: phone,
-      password: password,
-      deviceToken: deviceToken,
+  /// Validates the form and, if it passes, signs in with its values.
+  Future<void> submit() async {
+    if (isSubmitting) return;
+    final valid = formKey.currentState?.validate() ?? false;
+    if (!valid) return;
+
+    await login(
+      LoginRequest(
+        phone: phoneController.text.trim(),
+        password: passwordController.text,
+        deviceToken:
+            CacheHelper.getData(key: StorageKeys.fcmToken)?.toString() ?? '',
+      ),
     );
-    return result.fold((failure) => emit(LoginErrorState(failure.errMessage)), (
-      data,
-    ) async {
-      final envelopeData = data.data;
-      if (data.status == true && envelopeData != null) {
-        if (envelopeData.isActive == true) {
-          loginModel = data;
-          final user = envelopeData.user;
-          try {
-            await CacheTokenManger.saveUserToken(user?.token?.toString() ?? '');
-          } catch (e) {
-            // Secure storage is best-effort — a failing keychain must not
-            // block login. In-memory token above still authenticates.
-            logError('LoginCubit: token persist failed — $e');
-          }
-          await CacheHelper.saveData(key: 'email', value: user?.email);
-          await CacheHelper.saveData(
-            key: 'isActive',
-            value: envelopeData.isActive,
+  }
+
+  /// Sends [request]. An activated account is signed in; one that isn't
+  /// activated yet is sent to the OTP screen.
+  Future<void> login(LoginRequest request) async {
+    if (isSubmitting) return;
+    emit(LoginSubmittingState());
+
+    final result = await loginRepo.login(request);
+    if (isClosed) return;
+    await result.fold(
+      (failure) async {
+        logWarning('LoginCubit login failed: ${failure.errMessage}');
+        emit(LoginErrorState(failure.errMessage));
+      },
+      (model) async {
+        final data = model.data;
+        if (model.status != true || data == null) {
+          final message = model.message?.trim() ?? '';
+          emit(
+            LoginErrorState(
+              message.isNotEmpty ? message : LocaleKeys.loginFailed.tr(),
+            ),
           );
-          // Login already sends device_token; this guarantees the server is
-          // synced even if that field was missing/rejected in the payload.
-          unawaited(DeviceTokenSync.sync(force: true));
-          emit(LoginSuccessState(data));
-        } else {
-          // Account exists but is not activated yet — the UI routes to
-          // the OTP screen instead of hanging on the loading spinner.
-          // The not-active response may omit the user's email. Keep the one
-          // saved at registration instead of wiping it with null.
-          final email = envelopeData.user?.email?.trim();
-          if (email != null && email.isNotEmpty) {
-            await CacheHelper.saveData(key: 'email', value: email);
-          }
-          await CacheHelper.saveData(
-            key: 'requiresOtp',
-            value: envelopeData.requiresOtp,
-          );
-          await CacheHelper.saveData(
-            key: 'isActive',
-            value: envelopeData.isActive,
-          );
-          emit(LoginSuccessWithNoActiveState());
+          return;
         }
-      } else {
-        final message = data.message?.trim();
-        emit(
-          LoginErrorState(
-            (message == null || message.isEmpty) ? trFallback() : message,
-          ),
-        );
-      }
-    });
+        if (data.isActive == true) {
+          await _onActivated(model, data);
+        } else {
+          await _onNotActivated(data);
+        }
+      },
+    );
+  }
+
+  Future<void> _onActivated(LoginModel model, Data data) async {
+    final token = data.user?.token ?? '';
+    try {
+      await CacheTokenManger.saveUserToken(token);
+    } catch (e) {
+      // Secure storage is best-effort: a failing keychain must not block
+      // login, the in-memory token still authenticates this session.
+      logError('LoginCubit: token persist failed: $e');
+    }
+    await CacheHelper.saveData(key: StorageKeys.email, value: data.user?.email);
+    await CacheHelper.saveData(key: StorageKeys.isActive, value: true);
+    // Login already sends device_token; this makes sure the server is synced
+    // even if that field was missing or rejected.
+    unawaited(DeviceTokenSync.sync(force: true));
+    if (isClosed) return;
+    emit(LoginSuccessState(token: token, message: model.message));
+  }
+
+  Future<void> _onNotActivated(Data data) async {
+    // The not-active response may omit the email: keep the one saved at
+    // registration instead of wiping it.
+    final responseEmail = data.user?.email?.trim() ?? '';
+    if (responseEmail.isNotEmpty) {
+      await CacheHelper.saveData(key: StorageKeys.email, value: responseEmail);
+    }
+    await CacheHelper.saveData(
+      key: StorageKeys.requiresOtp,
+      value: data.requiresOtp,
+    );
+    await CacheHelper.saveData(key: StorageKeys.isActive, value: data.isActive);
+    if (isClosed) return;
+    final email = responseEmail.isNotEmpty
+        ? responseEmail
+        : CacheHelper.getData(key: StorageKeys.email)?.toString() ?? '';
+    emit(LoginNotActivatedState(email: email));
   }
 
   Future<void> resetPassword({required String email}) async {
-    if (state is ResetPasswordLoadingState) return;
-    emit(ResetPasswordLoadingState());
+    if (isResettingPassword) return;
+    emit(ResetPasswordSubmittingState());
+
     final result = await loginRepo.resetPassword(email: email.trim());
+    if (isClosed) return;
     result.fold(
-      (failure) => emit(
-        ResetPasswordErrorState(
-          failure.errMessage.trim().isEmpty
-              ? LocaleKeys.resetPasswordFailed.tr()
-              : failure.errMessage,
-        ),
-      ),
-      (message) => emit(
-        ResetPasswordSuccessState(
-          message.trim().isEmpty
-              ? LocaleKeys.resetPasswordEmailSent.tr()
-              : message,
-        ),
-      ),
+      (failure) {
+        final error = failure.errMessage.trim();
+        emit(
+          ResetPasswordErrorState(
+            error.isNotEmpty ? error : LocaleKeys.resetPasswordFailed.tr(),
+          ),
+        );
+      },
+      (message) {
+        final text = message.trim();
+        emit(
+          ResetPasswordSuccessState(
+            text.isNotEmpty ? text : LocaleKeys.resetPasswordEmailSent.tr(),
+          ),
+        );
+      },
     );
   }
 
-  /// Server rejected the sign in without a message — use the localized
-  /// fallback string from the caller's locale if available.
-  String trFallback() => LocaleKeys.loginFailed.tr();
-
   @override
   Future<void> close() {
-    phoneCon.dispose();
-    emailCon.dispose();
-    passwordCon.dispose();
+    phoneController.dispose();
+    passwordController.dispose();
     return super.close();
   }
 }

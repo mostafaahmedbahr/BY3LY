@@ -3,6 +3,8 @@ import 'package:by3ly/features/allSubCategories/presentation/views/all_sub_categ
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
 import 'package:by3ly/features/chooseLocation/presentation/views/choose_location_view.dart';
 import 'package:by3ly/features/layout/presentation/views/layout_view.dart';
+import 'package:by3ly/features/login/data/repos/login_repo_impl.dart';
+import 'package:by3ly/features/login/presentation/view_model/login_cubit.dart';
 import 'package:by3ly/features/login/presentation/views/login_view.dart';
 import 'package:by3ly/features/register/presentation/views/register_view.dart';
 import 'package:by3ly/features/splash/presentation/views/splash_view.dart';
@@ -53,7 +55,12 @@ class AppRouter {
       case Routes.splashView:
         return MaterialPageRoute(builder: (context) => const SplashView());
       case Routes.loginView:
-        return MaterialPageRoute(builder: (context) => const LoginView());
+        return MaterialPageRoute(
+          builder: (context) => BlocProvider(
+            create: (context) => LoginCubit(getIt.get<LoginRepoImpl>()),
+            child: const LoginView(),
+          ),
+        );
       case Routes.layoutView:
         return MaterialPageRoute(builder: (context) => const LayoutView());
       case Routes.otpView:

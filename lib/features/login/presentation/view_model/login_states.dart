@@ -1,34 +1,42 @@
-import 'package:by3ly/features/login/data/models/login_model.dart';
-
 abstract class LoginStates {}
 
-class LoginInitState extends LoginStates {
+class LoginInitialState extends LoginStates {
   @override
-  String toString() => 'LoginInitState';
+  String toString() => 'LoginInitialState';
 }
 
-class LoginLoadingState extends LoginStates {
+class LoginPasswordVisibilityChangedState extends LoginStates {
   @override
-  String toString() => 'LoginLoadingState';
+  String toString() => 'LoginPasswordVisibilityChangedState';
 }
 
+class LoginSubmittingState extends LoginStates {
+  @override
+  String toString() => 'LoginSubmittingState';
+}
+
+/// Signed in to an activated account; the token is already persisted.
 class LoginSuccessState extends LoginStates {
-  LoginSuccessState(this.loginModel);
-  final LoginModel loginModel;
+  LoginSuccessState({required this.token, this.message});
+
+  final String token;
+
+  /// The server's message, if it sent one.
+  final String? message;
 
   @override
-  String toString() => 'LoginSuccessState';
+  String toString() => 'LoginSuccessState(message: $message)';
 }
 
-/// Account exists but hasn't been activated yet — the listener routes
-/// to the OTP screen. `code` is kept nullable for backwards compatibility
-/// (older servers embedded the code in the payload).
-class LoginSuccessWithNoActiveState extends LoginStates {
-  LoginSuccessWithNoActiveState({this.code});
-  final int? code;
+/// The account exists but isn't activated yet: the listener opens the OTP
+/// screen for [email].
+class LoginNotActivatedState extends LoginStates {
+  LoginNotActivatedState({required this.email});
+
+  final String email;
 
   @override
-  String toString() => 'LoginSuccessWithNoActiveState(code: $code)';
+  String toString() => 'LoginNotActivatedState(email: $email)';
 }
 
 class LoginErrorState extends LoginStates {
@@ -39,14 +47,9 @@ class LoginErrorState extends LoginStates {
   String toString() => 'LoginErrorState(error: $error)';
 }
 
-class ChangePasswordVisibleState extends LoginStates {
+class ResetPasswordSubmittingState extends LoginStates {
   @override
-  String toString() => 'ChangePasswordVisibleState';
-}
-
-class ResetPasswordLoadingState extends LoginStates {
-  @override
-  String toString() => 'ResetPasswordLoadingState';
+  String toString() => 'ResetPasswordSubmittingState';
 }
 
 class ResetPasswordSuccessState extends LoginStates {
