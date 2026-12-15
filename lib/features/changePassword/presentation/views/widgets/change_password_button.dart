@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/routing/routes.dart';
 import '../../../../layout/presentation/view_model/layout_cubit.dart';
+import '../../../../layout/presentation/view_model/layout_tab.dart';
 import '../../view_model/change_password_cubit.dart';
 import '../../view_model/change_password_states.dart';
 import 'premium_cta_button.dart';
@@ -33,7 +34,7 @@ class ChangePasswordButton extends StatelessWidget {
             (route) => false,
           );
           context.read<ChangePasswordCubit>().clearUserData();
-          context.read<LayoutCubit>().changeBottomNav(0, context);
+          context.read<LayoutCubit>().changeBottomNav(LayoutTab.home);
         } else if (state is ChangePasswordErrorState) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

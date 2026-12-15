@@ -4,15 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../features/layout/presentation/view_model/layout_cubit.dart';
+import '../../features/layout/presentation/view_model/layout_tab.dart';
 import '../utils/app_images/app_images.dart';
 import 'custom_text_form_filed.dart';
 
 /// Read-only search field that opens the search tab when tapped.
 class ContainerSearchWidget extends StatelessWidget {
   const ContainerSearchWidget({super.key});
-
-  /// Index of the search tab in the bottom navigation.
-  static const int _searchTab = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +20,7 @@ class ContainerSearchWidget extends StatelessWidget {
       label: hint,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () =>
-            LayoutCubit.get(context).changeBottomNav(_searchTab, context),
+        onTap: () => LayoutCubit.get(context).changeBottomNav(LayoutTab.search),
         borderRadius: BorderRadius.circular(10),
         child: IgnorePointer(
           child: CustomTextFormField(
