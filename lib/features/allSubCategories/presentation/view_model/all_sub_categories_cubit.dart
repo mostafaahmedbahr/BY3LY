@@ -1,7 +1,9 @@
 import 'dart:collection';
 
 import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,8 +24,6 @@ class AllSubCategoriesCubit extends Cubit<AllSubCategoriesStates> {
       BlocProvider.of<AllSubCategoriesCubit>(context);
 
   final AllSubCategoriesRepo _repo;
-
-  static const String _fallbackError = 'Something went wrong';
 
   // ------------------------------------------------------ session cache ---
 
@@ -116,7 +116,7 @@ class AllSubCategoriesCubit extends Cubit<AllSubCategoriesStates> {
   void _emitError(int categoryId, String? message) {
     final error = (message?.trim().isNotEmpty ?? false)
         ? message!
-        : _fallbackError;
+        : LocaleKeys.errorUnexpected.tr();
     logWarning('AllSubCategoriesCubit($categoryId) failed: $error');
     _subCategories = const [];
     emit(GetAllSubCategoriesError(categoryId, error));

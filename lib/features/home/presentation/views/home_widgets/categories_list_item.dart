@@ -3,6 +3,7 @@ import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/features/allSubCategories/presentation/views/all_sub_categories_args.dart';
 import 'package:flutter/material.dart';
 
 /// Premium category chip: white rounded card, hairline border, soft shadow,
@@ -33,12 +34,11 @@ class CategoriesListItem extends StatelessWidget {
         }
         context.pushNamed(
           Routes.allSubCategoriesView,
-          arguments: {
-            'mainCategoryId': id,
-            'mainCategoryName': name,
-            'mainCategoryImage': image,
-            'mainCategoryIsAvailable': true,
-          },
+          arguments: AllSubCategoriesArgs(
+            mainCategoryId: id,
+            mainCategoryName: name,
+            mainCategoryImage: image,
+          ),
         );
       },
       borderRadius: BorderRadius.circular(16),

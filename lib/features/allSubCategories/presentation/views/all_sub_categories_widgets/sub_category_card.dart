@@ -1,5 +1,4 @@
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../../main_importants.dart';
@@ -16,6 +15,14 @@ class SubCategoryCard extends StatelessWidget {
   static double radius() => 22.r;
 
   bool get _locked => !subCategory.isAvailable;
+
+  /// "Available soon" when locked, "no products" when empty, else an
+  /// invitation to open the section.
+  String get _subtitleKey {
+    if (_locked) return LocaleKeys.categoryUnavailableTitle;
+    if (!subCategory.hasProducts) return LocaleKeys.noProductsInSection;
+    return LocaleKeys.discoverProducts;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +68,9 @@ class SubCategoryCard extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4.w),
                   child: Text(
-                    context.tr(LocaleKeys.discoverProducts),
+                    context.tr(_subtitleKey),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11.sp,
                       color: AppColors.textSecondary,
@@ -123,23 +132,15 @@ class _CardImage extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(radius),
-            child: CachedNetworkImage(
-              imageUrl: image ?? '',
-              fit: BoxFit.cover,
-              placeholder: (_, _) => const _ImageBackdrop(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.mainColor,
-                ),
-              ),
-              errorWidget: (_, _, _) => _ImageBackdrop(
-                child: Icon(
-                  Icons.category_rounded,
-                  size: 45.sp,
-                  color: AppColors.mainColor,
-                ),
+          child: CustomNetWorkImage(
+            imageUrl: image ?? '',
+            raduis: radius,
+            fit: BoxFit.cover,
+            errorWidget: _ImageBackdrop(
+              child: Icon(
+                Icons.category_rounded,
+                size: 45.sp,
+                color: AppColors.mainColor,
               ),
             ),
           ),
@@ -201,7 +202,7 @@ class _CountBadge extends StatelessWidget {
               fontWeight: FontWeight.bold,
               // The badge is always white, so the text stays dark in both
               // themes.
-              color: const Color(0xff0F172A),
+              color: AppColors.darkBackgroundColor,
             ),
           ),
         ],

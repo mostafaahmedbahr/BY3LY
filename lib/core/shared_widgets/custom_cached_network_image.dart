@@ -10,12 +10,16 @@ class CustomNetWorkImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit,
+    this.errorWidget,
   });
   final String imageUrl;
   final double raduis;
   final double? height;
   final double? width;
   final BoxFit? fit;
+
+  /// Shown when the image fails to load; defaults to an error icon.
+  final Widget? errorWidget;
   @override
   Widget build(BuildContext context) {
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
@@ -57,7 +61,8 @@ class CustomNetWorkImage extends StatelessWidget {
                 : (targetHeight * pixelRatio).round(),
             placeholder: (context, url) =>
                 SimmerLoading(height: height, width: width, raduis: raduis),
-            errorWidget: (context, url, error) => const Icon(Icons.error),
+            errorWidget: (context, url, error) =>
+                errorWidget ?? const Icon(Icons.error),
           ),
         );
       },

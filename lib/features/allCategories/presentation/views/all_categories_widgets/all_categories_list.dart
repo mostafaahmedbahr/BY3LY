@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
+import 'package:by3ly/features/allSubCategories/presentation/views/all_sub_categories_args.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
@@ -70,12 +71,11 @@ class _CategoryItem extends StatelessWidget {
     if (id == null) return;
     context.pushNamed(
       Routes.allSubCategoriesView,
-      arguments: {
-        'mainCategoryName': category.name ?? '',
-        'mainCategoryId': id,
-        'mainCategoryImage': category.image ?? '',
-        'mainCategoryIsAvailable': true,
-      },
+      arguments: AllSubCategoriesArgs(
+        mainCategoryId: id,
+        mainCategoryName: category.name ?? '',
+        mainCategoryImage: category.image ?? '',
+      ),
     );
   }
 }

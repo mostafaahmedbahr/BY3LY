@@ -1,3 +1,4 @@
+import 'package:by3ly/features/allSubCategories/presentation/views/all_sub_categories_args.dart';
 import 'package:by3ly/features/allSubCategories/presentation/views/all_sub_categories_view.dart';
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
 import 'package:by3ly/features/chooseLocation/presentation/views/choose_location_view.dart';
@@ -87,10 +88,7 @@ class AppRouter {
           ),
         );
       case Routes.allSubCategoriesView:
-        final args = arguments as Map<String, dynamic>;
-        final mainCategoryId = args["mainCategoryId"] as int;
-        final mainCategoryIsAvailable =
-            (args["mainCategoryIsAvailable"] as bool?) ?? true;
+        final args = arguments as AllSubCategoriesArgs;
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) {
@@ -98,16 +96,16 @@ class AppRouter {
                 getIt.get<AllSubCategoriesRepoImpl>(),
               );
               // A locked category shows a placeholder: nothing to load.
-              if (mainCategoryIsAvailable) {
-                cubit.getAllSubCategories(categoryId: mainCategoryId);
+              if (args.mainCategoryIsAvailable) {
+                cubit.getAllSubCategories(categoryId: args.mainCategoryId);
               }
               return cubit;
             },
             child: AllSubCategoriesView(
-              mainCategoryName: args["mainCategoryName"] as String? ?? '',
-              mainCategoryId: mainCategoryId,
-              mainCategoryImage: args["mainCategoryImage"] as String? ?? '',
-              mainCategoryIsAvailable: mainCategoryIsAvailable,
+              mainCategoryName: args.mainCategoryName,
+              mainCategoryId: args.mainCategoryId,
+              mainCategoryImage: args.mainCategoryImage,
+              mainCategoryIsAvailable: args.mainCategoryIsAvailable,
             ),
           ),
         );
