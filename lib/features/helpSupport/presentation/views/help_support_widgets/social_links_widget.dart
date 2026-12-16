@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/features/helpSupport/presentation/view_model/social_links_config.dart';
 import 'package:by3ly/features/helpSupport/presentation/view_model/support_contact_launcher.dart';
@@ -29,9 +29,9 @@ class SocialLinksWidget extends StatelessWidget {
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 1),
+        border: Border.all(color: context.colors.border, width: 1),
       ),
       child: Column(
         children: [
@@ -40,7 +40,7 @@ class SocialLinksWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
           const SizedBox(height: 14),

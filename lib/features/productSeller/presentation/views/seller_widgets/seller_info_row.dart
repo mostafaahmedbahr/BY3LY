@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -37,7 +38,7 @@ class SellerInfoRow extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: 11,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -48,7 +49,7 @@ class SellerInfoRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13.5,
-                  color: AppColors.text,
+                  color: context.colors.text,
                   fontWeight: FontWeight.w700,
                 ),
               ),

@@ -1,6 +1,9 @@
+import 'package:by3ly/core/utils/app_theme/app_theme_extension.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/features/chat/presentation/views/chat_helpers.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../view_model/help_support_chat_cubit.dart';
 import '../../view_model/help_support_chat_states.dart';
@@ -26,19 +29,20 @@ class HelpSupportChatViewBody extends StatelessWidget {
 
   /// Soft tinted chat background — warmer than a flat scaffold, in both
   /// themes.
-  static Color get _background =>
-      AppColors.isDark ? AppColors.darkBackgroundColor : const Color(0xFFF3F7F4);
+  static Color _background(BuildContext context) => context.isDarkMode
+      ? AppColors.darkBackgroundColor
+      : const Color(0xFFF3F7F4);
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HelpSupportChatCubit, HelpSupportChatStates>(
       builder: (context, state) {
-        final cubit = HelpSupportChatCubit.get(context);
+        final cubit = context.read<HelpSupportChatCubit>();
         return ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           child: Container(
             decoration: BoxDecoration(
-              color: _background,
+              color: _background(context),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.18),
@@ -48,7 +52,11 @@ class HelpSupportChatViewBody extends StatelessWidget {
               ],
             ),
             child: CustomPaint(
-              painter: _DotTexturePainter(),
+              painter: _DotTexturePainter(
+                dotColor: context.isDarkMode
+                    ? Colors.white
+                    : AppColors.mainColor,
+              ),
               child: Column(
                 children: [
                   Expanded(child: _content(cubit, state)),
@@ -90,13 +98,16 @@ class HelpSupportChatViewBody extends StatelessWidget {
 
 /// Faint dot texture painted behind the conversation.
 class _DotTexturePainter extends CustomPainter {
+  const _DotTexturePainter({required this.dotColor});
+
   static const _spacing = 30.0;
+
+  /// Base dot color for the active theme (drawn at 5% opacity).
+  final Color dotColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = (AppColors.isDark ? Colors.white : AppColors.mainColor)
-          .withValues(alpha: 0.05);
+    final paint = Paint()..color = dotColor.withValues(alpha: 0.05);
     for (var y = _spacing / 2; y < size.height; y += _spacing) {
       for (var x = _spacing / 2; x < size.width; x += _spacing) {
         canvas.drawCircle(Offset(x, y), 1.4, paint);
@@ -105,7 +116,8 @@ class _DotTexturePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DotTexturePainter oldDelegate) =>
+      oldDelegate.dotColor != dotColor;
 }
 
 class _MessagesList extends StatelessWidget {
@@ -119,7 +131,7 @@ class _MessagesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final messages = HelpSupportChatCubit.get(context).messages;
+    final messages = context.read<HelpSupportChatCubit>().messages;
     return ListView.builder(
       reverse: true,
       controller: scrollController,

@@ -1,7 +1,6 @@
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/features/legalContent/data/models/legal_content_model.dart';
-import 'package:by3ly/features/legalContent/data/repos/legal_content_repo_impl.dart';
 import 'package:by3ly/features/legalContent/presentation/view_model/legal_content_cubit.dart';
 import 'package:by3ly/features/legalContent/presentation/view_model/legal_content_states.dart';
 import 'package:by3ly/features/legalContent/presentation/views/legal_content_view.dart';
@@ -12,8 +11,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:by3ly/features/legalContent/data/repos/legal_content_repo.dart';
 
-class FakeLegalContentRepo implements LegalContentRepoImpl {
+class FakeLegalContentRepo implements LegalContentRepo {
   FakeLegalContentRepo({this.succeed = true});
 
   bool succeed;
@@ -76,8 +76,8 @@ void main() {
   });
 
   tearDown(() async {
-    if (getIt.isRegistered<LegalContentRepoImpl>()) {
-      await getIt.unregister<LegalContentRepoImpl>();
+    if (getIt.isRegistered<LegalContentRepo>()) {
+      await getIt.unregister<LegalContentRepo>();
     }
   });
 
@@ -148,10 +148,10 @@ void main() {
       tester,
     ) async {
       final repo = FakeLegalContentRepo();
-      if (getIt.isRegistered<LegalContentRepoImpl>()) {
-        await getIt.unregister<LegalContentRepoImpl>();
+      if (getIt.isRegistered<LegalContentRepo>()) {
+        await getIt.unregister<LegalContentRepo>();
       }
-      getIt.registerSingleton<LegalContentRepoImpl>(repo);
+      getIt.registerSingleton<LegalContentRepo>(repo);
 
       await tester.pumpWidget(
         _testApp(child: const LegalContentView(type: LegalContentType.privacy)),
@@ -166,10 +166,10 @@ void main() {
 
     testWidgets('error payload retries on tap', (tester) async {
       final repo = FakeLegalContentRepo(succeed: false);
-      if (getIt.isRegistered<LegalContentRepoImpl>()) {
-        await getIt.unregister<LegalContentRepoImpl>();
+      if (getIt.isRegistered<LegalContentRepo>()) {
+        await getIt.unregister<LegalContentRepo>();
       }
-      getIt.registerSingleton<LegalContentRepoImpl>(repo);
+      getIt.registerSingleton<LegalContentRepo>(repo);
 
       await tester.pumpWidget(
         _testApp(child: const LegalContentView(type: LegalContentType.about)),

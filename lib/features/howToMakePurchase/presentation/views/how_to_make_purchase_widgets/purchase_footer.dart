@@ -1,4 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/last_updated_label.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/views/help_support_chat_view.dart';
@@ -23,14 +25,14 @@ class PurchaseFooter extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 18),
-        Divider(height: 1, color: AppColors.border),
+        Divider(height: 1, color: context.colors.border),
         const SizedBox(height: 14),
         if (showUpdated)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: LastUpdatedLabel(
               rawUpdatedAt: trimmed,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
         SizedBox(
@@ -71,6 +73,6 @@ class PurchaseFooter extends StatelessWidget {
         child: const HelpSupportChatView(),
       ),
     );
-    if (context.mounted) SupportUnreadCubit.get(context).refresh();
+    if (context.mounted) context.read<SupportUnreadCubit>().refresh();
   }
 }

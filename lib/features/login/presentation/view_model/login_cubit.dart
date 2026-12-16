@@ -20,9 +20,6 @@ import 'login_states.dart';
 class LoginCubit extends Cubit<LoginStates> {
   LoginCubit(this.loginRepo) : super(LoginInitialState());
 
-  static LoginCubit get(BuildContext context) =>
-      BlocProvider.of<LoginCubit>(context);
-
   final LoginRepo loginRepo;
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();

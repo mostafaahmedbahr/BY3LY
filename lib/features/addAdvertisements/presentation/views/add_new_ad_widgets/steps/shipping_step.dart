@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +16,7 @@ class ShippingStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AddNewAdCubit, AddNewAdStates>(
       builder: (context, _) {
-        final cubit = AddNewAdCubit.get(context);
+        final cubit = context.read<AddNewAdCubit>();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -40,7 +40,7 @@ class ShippingStep extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             const SizedBox(height: 8),

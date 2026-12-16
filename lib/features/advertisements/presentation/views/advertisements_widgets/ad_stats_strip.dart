@@ -1,8 +1,7 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 
 import '../../../data/models/my_ads_data_model.dart';
 
@@ -48,7 +47,7 @@ class AdStatsStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.colors.surfaceVariant,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -82,7 +81,7 @@ class AdStatsStrip extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.text,
+                            color: context.colors.text,
                           ),
                         ),
                         Text(
@@ -91,7 +90,7 @@ class AdStatsStrip extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 9,
-                            color: AppColors.textSecondary,
+                            color: context.colors.textSecondary,
                           ),
                         ),
                       ],
@@ -101,7 +100,7 @@ class AdStatsStrip extends StatelessWidget {
               ),
             ),
             if (i != 2)
-              Container(width: 1, height: 32, color: AppColors.border),
+              Container(width: 1, height: 32, color: context.colors.border),
           ],
         ],
       ),

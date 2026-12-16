@@ -1,6 +1,7 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -26,7 +27,7 @@ class MyAdsListItem extends StatelessWidget {
 
   Future<void> _openDetails(BuildContext context) async {
     if (await AdActions.openDetails(context, ad) && context.mounted) {
-      AdvertisementsCubit.get(context).fetchMyAds();
+      context.read<AdvertisementsCubit>().fetchMyAds();
     }
   }
 
@@ -40,8 +41,8 @@ class MyAdsListItem extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.border),
+          color: context.colors.surface,
+          border: Border.all(color: context.colors.border),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -102,7 +103,10 @@ class _AdCardInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final featured = isFeatured(ad.status);
-    final secondary = TextStyle(fontSize: 11, color: AppColors.textSecondary);
+    final secondary = TextStyle(
+      fontSize: 11,
+      color: context.colors.textSecondary,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -115,7 +119,7 @@ class _AdCardInfo extends StatelessWidget {
             fontSize: 13.5,
             height: 1.4,
             fontWeight: FontWeight.w700,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         if (ad.isUrgent == true || featured) ...[
@@ -156,7 +160,7 @@ class _AdCardInfo extends StatelessWidget {
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         if ((ad.views ?? 0) > 0) ...[

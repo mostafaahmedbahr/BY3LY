@@ -1,20 +1,4 @@
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString().trim());
-}
-
-String? _asString(dynamic value) => value?.toString();
+import 'package:by3ly/core/general_models/json_value.dart';
 
 /// `POST pauseAd` / `POST resumeAd` envelope.
 class PauseResumeAdModel {
@@ -25,8 +9,8 @@ class PauseResumeAdModel {
   PauseResumeAdModel({this.status, this.message, this.data});
 
   PauseResumeAdModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json['status']);
-    message = _asString(json['message']);
+    status = jsonBool(json['status']);
+    message = jsonString(json['message']);
     final raw = json['data'];
     data = raw is Map
         ? PauseResumeAdData.fromJson(Map<String, dynamic>.from(raw))
@@ -53,9 +37,9 @@ class PauseResumeAdData {
   PauseResumeAdData({this.adId, this.isPaused, this.status});
 
   PauseResumeAdData.fromJson(Map<String, dynamic> json) {
-    adId = _asInt(json['ad_id']);
-    isPaused = _asBool(json['is_paused']);
-    status = _asInt(json['status']);
+    adId = jsonInt(json['ad_id']);
+    isPaused = jsonBool(json['is_paused']);
+    status = jsonInt(json['status']);
   }
 
   Map<String, dynamic> toJson() {

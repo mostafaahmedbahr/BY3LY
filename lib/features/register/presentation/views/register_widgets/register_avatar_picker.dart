@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +21,7 @@ class RegisterAvatarPicker extends StatelessWidget {
           width: 120.w,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
+            border: Border.all(color: context.colors.background, width: 3),
           ),
           child: ClipOval(
             child: BlocBuilder<RegisterCubit, RegisterStates>(
@@ -28,7 +29,7 @@ class RegisterAvatarPicker extends StatelessWidget {
                   current is RegisterImageChangedState ||
                   current is RegisterSuccessState,
               builder: (context, state) {
-                final image = RegisterCubit.get(context).profileImage;
+                final image = context.read<RegisterCubit>().profileImage;
                 if (image == null) return const _AvatarPlaceholder();
                 return Image.file(
                   image,
@@ -42,13 +43,14 @@ class RegisterAvatarPicker extends StatelessWidget {
         ),
         Material(
           color: AppColors.yellowColor,
-          shape: const CircleBorder(
-            side: BorderSide(color: Colors.white, width: 2.4),
+          shape: CircleBorder(
+            // Ring in the page color, so the button looks cut into the avatar.
+            side: BorderSide(color: context.colors.background, width: 2.4),
           ),
           elevation: 3,
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: RegisterCubit.get(context).pickProfileImage,
+            onTap: context.read<RegisterCubit>().pickProfileImage,
             child: Padding(
               padding: EdgeInsets.all(8.r),
               child: const Icon(
@@ -71,8 +73,12 @@ class _AvatarPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(24.r),
-      color: AppColors.surfaceVariant,
-      child: Icon(Icons.person_rounded, size: 50.sp, color: AppColors.accent),
+      color: context.colors.surfaceVariant,
+      child: Icon(
+        Icons.person_rounded,
+        size: 50.sp,
+        color: context.colors.accent,
+      ),
     );
   }
 }

@@ -1,5 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:dio/dio.dart';
@@ -16,7 +16,7 @@ Future<void> showReceiptSheet(BuildContext context, String url) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -109,7 +109,7 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
               width: 44,
               height: 5,
               decoration: BoxDecoration(
-                color: AppColors.border,
+                color: context.colors.border,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -119,7 +119,7 @@ class _ReceiptSheetState extends State<ReceiptSheet> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             const SizedBox(height: 12),

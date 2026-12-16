@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -10,14 +10,14 @@ class PaymentsUnavailableView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
             context.tr(LocaleKeys.paymentsUnavailable),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 15, color: context.colors.textSecondary),
           ),
         ),
       ),

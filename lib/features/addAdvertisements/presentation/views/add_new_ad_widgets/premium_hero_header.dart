@@ -1,4 +1,5 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,7 @@ class PremiumHeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = AddNewAdCubit.get(context);
+    final cubit = context.read<AddNewAdCubit>();
     final done = _completedSteps(cubit);
     final pct = done / _totalSteps;
     return Semantics(

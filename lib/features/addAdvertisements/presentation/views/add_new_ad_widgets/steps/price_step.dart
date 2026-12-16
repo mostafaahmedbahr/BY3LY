@@ -18,7 +18,7 @@ class PriceStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AddNewAdCubit, AddNewAdStates>(
       builder: (context, _) {
-        final cubit = AddNewAdCubit.get(context);
+        final cubit = context.read<AddNewAdCubit>();
         final percentage = cubit.discountPercentage;
         return Column(
           children: [

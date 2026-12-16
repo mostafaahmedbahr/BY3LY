@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -74,7 +75,7 @@ class AppConfirmDialog extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.text,
+                color: context.colors.text,
                 fontWeight: FontWeight.bold,
                 fontSize: 17,
               ),
@@ -84,7 +85,7 @@ class AppConfirmDialog extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
               ),
@@ -96,7 +97,7 @@ class AppConfirmDialog extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context, false),
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppColors.border),
+                      side: BorderSide(color: context.colors.border),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -105,7 +106,7 @@ class AppConfirmDialog extends StatelessWidget {
                     child: Text(
                       context.tr(LocaleKeys.cancel),
                       style: TextStyle(
-                        color: AppColors.text,
+                        color: context.colors.text,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

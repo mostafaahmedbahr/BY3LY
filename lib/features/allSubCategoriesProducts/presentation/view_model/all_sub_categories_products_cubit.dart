@@ -1,8 +1,9 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:math' as math;
 
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/features/productsFilter/data/models/products_filter.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/all_sub_categories_products_model.dart';
@@ -14,9 +15,6 @@ class AllSubCategoriesProductsCubit
     extends Cubit<AllSubCategoriesProductsStates> {
   AllSubCategoriesProductsCubit(this._repo, {required this.subCategoryId})
     : super(const AllSubCategoriesProductsInitState());
-
-  static AllSubCategoriesProductsCubit get(BuildContext context) =>
-      BlocProvider.of<AllSubCategoriesProductsCubit>(context);
 
   /// Page size for the API and for the local fallback (when the endpoint
   /// reports no pagination and returns everything at once).
@@ -128,7 +126,7 @@ class AllSubCategoriesProductsCubit
   }
 
   void _fail(String? message, {required bool loadMore}) {
-    final error = message ?? 'Something went wrong';
+    final error = message ?? LocaleKeys.errorUnexpected.tr();
     logWarning('AllSubCategoriesProductsCubit failed: $error');
     emit(
       loadMore

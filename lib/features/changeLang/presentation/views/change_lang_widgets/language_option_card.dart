@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -57,11 +58,11 @@ class LanguageOptionCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(_radius),
               color: highlighted
                   ? accent.withValues(alpha: 0.08)
-                  : AppColors.surface,
+                  : context.colors.surface,
               border: Border.all(
                 color: highlighted
                     ? accent
-                    : AppColors.border.withValues(alpha: 0.6),
+                    : context.colors.border.withValues(alpha: 0.6),
                 width: highlighted ? 1.6 : 1,
               ),
               boxShadow: [
@@ -146,7 +147,7 @@ class _Texts extends StatelessWidget {
             fontSize: 19,
             fontWeight: FontWeight.w800,
             height: 1.15,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         if (subtitle != null) ...[
@@ -158,7 +159,7 @@ class _Texts extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.5,
               height: 1.4,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
         ],
@@ -187,7 +188,7 @@ class _SelectionBadge extends StatelessWidget {
       width: _size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: filled ? AppColors.yellowColor : AppColors.surfaceVariant,
+        color: filled ? AppColors.yellowColor : context.colors.surfaceVariant,
         boxShadow: filled
             ? [
                 BoxShadow(
@@ -210,13 +211,13 @@ class _SelectionBadge extends StatelessWidget {
                 padding: const EdgeInsets.all(9),
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
-                  color: AppColors.accent,
+                  color: context.colors.accent,
                 ),
               )
             : Icon(
                 selected ? Icons.check_rounded : Icons.circle_outlined,
                 key: ValueKey(selected),
-                color: selected ? Colors.white : AppColors.textSecondary,
+                color: selected ? Colors.white : context.colors.textSecondary,
                 size: 20,
               ),
       ),

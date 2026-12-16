@@ -1,5 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -18,14 +19,14 @@ class CompareView extends StatelessWidget {
       message: context.tr(LocaleKeys.clearCompareConfirm),
     );
     if (confirmed && context.mounted) {
-      CompareCubit.get(context).clearBasket();
+      context.read<CompareCubit>().clearBasket();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: CompareAppBar(onClear: () => _confirmClear(context)),
       body: const CompareViewBody(),
     );

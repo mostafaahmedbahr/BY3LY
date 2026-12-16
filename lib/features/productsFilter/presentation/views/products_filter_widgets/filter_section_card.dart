@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -22,9 +23,9 @@ class FilterSectionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -46,7 +47,7 @@ class FilterSectionCard extends StatelessWidget {
                   color: AppColors.mainColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(icon, color: AppColors.accent, size: 16),
+                child: Icon(icon, color: context.colors.accent, size: 16),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -55,7 +56,7 @@ class FilterSectionCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
               ),

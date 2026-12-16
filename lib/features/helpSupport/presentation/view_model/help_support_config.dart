@@ -1,8 +1,5 @@
 /// Help-and-support contact channels — single source of truth for both
 /// the labels shown on the tiles and the launchers behind them.
-///
-/// TODO(product): replace the placeholder email/phone with the real
-/// support channels when they are published.
 class HelpSupportConfig {
   const HelpSupportConfig._();
 

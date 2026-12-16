@@ -1,4 +1,6 @@
-﻿import 'dart:io';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'dart:io';
 
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import 'package:by3ly/core/extensions/log.dart';
@@ -18,9 +20,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
   RegisterCubit(this.registerRepo, {ImagePicker? imagePicker})
     : _imagePicker = imagePicker ?? ImagePicker(),
       super(RegisterInitialState());
-
-  static RegisterCubit get(BuildContext context) =>
-      BlocProvider.of<RegisterCubit>(context);
 
   final RegisterRepo registerRepo;
   final ImagePicker _imagePicker;
@@ -116,7 +115,11 @@ class RegisterCubit extends Cubit<RegisterStates> {
       },
       (model) async {
         if (model.status != true) {
-          emit(RegisterErrorState(model.message ?? 'Something went wrong'));
+          emit(
+            RegisterErrorState(
+              model.message ?? LocaleKeys.errorUnexpected.tr(),
+            ),
+          );
           return;
         }
         final email = _resolveEmail(model, request);

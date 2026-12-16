@@ -1,5 +1,6 @@
 import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/app_services/remote_services/end_points.dart';
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/features/seeAllBestView/data/models/see_all_best_view_model.dart';
@@ -30,7 +31,7 @@ class SeeAllBestViewRepoImpl implements SeeAllBestViewRepo {
       logWarning('SeeAllBestViewRepo error: $e');
       logWarning(s.toString());
       if (e is DioException) return left(ServerFailure.fromDioError(e));
-      return left(ServerFailure(e.toString()));
+      return left(handleError(e));
     }
   }
 }

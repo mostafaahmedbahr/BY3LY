@@ -1,6 +1,12 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/fav_heart_button.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
-import '../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/core/utils/app_images/app_images.dart';
+import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 // ---------------------------------------------------------------------------
 // Modern unified product identity used in EVERY place products appear.
@@ -17,7 +23,8 @@ List<BoxShadow> get _cardShadow => [
   ),
 ];
 
-BorderSide get _cardBorder => BorderSide(color: AppColors.border, width: 1);
+BorderSide _cardBorder(BuildContext context) =>
+    BorderSide(color: context.colors.border, width: 1);
 
 /// Minimal heart: surface circle, hairline frame (red while favourited),
 /// grey outline heart that flips to a solid red heart instantly on toggle.
@@ -51,7 +58,7 @@ class MinimalHeart extends StatelessWidget {
 }
 
 /// Location row is hidden completely when there is no location.
-Widget locationRow(String? location) {
+Widget locationRow(BuildContext context, String? location) {
   if (location?.trim().isNotEmpty != true) {
     return const SizedBox.shrink();
   }
@@ -64,14 +71,14 @@ Widget locationRow(String? location) {
           location!,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 11, color: context.colors.textSecondary),
         ),
       ),
     ],
   );
 }
 
-Widget ratingChip(String rating) {
+Widget ratingChip(BuildContext context, String rating) {
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
@@ -82,7 +89,7 @@ Widget ratingChip(String rating) {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: AppColors.text,
+          color: context.colors.text,
         ),
       ),
     ],
@@ -114,11 +121,11 @@ class _PriceRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
         ),
-        if (_hasRating(rating)) ratingChip(rating!),
+        if (_hasRating(rating)) ratingChip(context, rating!),
         if (trailing != null) ...[const SizedBox(width: 8), trailing!],
       ],
     );
@@ -142,7 +149,10 @@ class _DateViewsRow extends StatelessWidget {
               date!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 10,
+                color: context.colors.textSecondary,
+              ),
             ),
           ),
         if ((views ?? 0) > 0) ProductViewsLabel(views: views),
@@ -205,9 +215,9 @@ class ProductRowCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.fromBorderSide(_cardBorder),
+          border: Border.fromBorderSide(_cardBorder(context)),
           boxShadow: _cardShadow,
         ),
         // The image fills the card's full height (min 96) instead of
@@ -231,7 +241,7 @@ class ProductRowCard extends StatelessWidget {
                         fontSize: 13,
                         height: 1.3,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.text,
+                        color: context.colors.text,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -243,7 +253,7 @@ class ProductRowCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                     ],
-                    locationRow(location),
+                    locationRow(context, location),
                     // Type/model line only takes space when it has text.
                     if (_hasValue(type) || _hasValue(model)) ...[
                       const SizedBox(height: 2),
@@ -253,7 +263,7 @@ class ProductRowCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                         ),
                       ),
                     ],
@@ -353,9 +363,9 @@ class ProductGridCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.fromBorderSide(_cardBorder),
+          border: Border.fromBorderSide(_cardBorder(context)),
           boxShadow: _cardShadow,
         ),
         // Grid cells have a fixed height (mainAxisExtent 235). When the
@@ -428,14 +438,14 @@ class ProductGridCard extends StatelessWidget {
                           fontSize: 12,
                           height: 1.3,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.text,
+                          color: context.colors.text,
                         ),
                       ),
                     ),
                     // Location takes space ONLY when it exists.
                     if (_hasValue(location)) ...[
                       const SizedBox(height: 3),
-                      locationRow(location),
+                      locationRow(context, location),
                     ],
                     const SizedBox(height: 4),
                     if (_hasValue(price) || _hasRating(rating))

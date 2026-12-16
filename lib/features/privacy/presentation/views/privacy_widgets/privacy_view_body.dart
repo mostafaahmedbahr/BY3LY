@@ -30,12 +30,12 @@ class _PrivacyViewBodyState extends State<PrivacyViewBody> {
     // Reload on every open so the page always reflects the saved settings.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || GuestGuard.isGuest) return;
-      PrivacyCubit.get(context).getSettings();
+      context.read<PrivacyCubit>().getSettings();
     });
   }
 
   void _onStateChanged(BuildContext context, PrivacyStates state) {
-    final cubit = PrivacyCubit.get(context);
+    final cubit = context.read<PrivacyCubit>();
     if (state is UpdateSettingsSuccessState) {
       final message = state.message?.trim() ?? '';
       Toast.showSuccessToast(
@@ -59,7 +59,7 @@ class _PrivacyViewBodyState extends State<PrivacyViewBody> {
     return BlocConsumer<PrivacyCubit, PrivacyStates>(
       listener: _onStateChanged,
       builder: (context, state) {
-        final cubit = PrivacyCubit.get(context);
+        final cubit = context.read<PrivacyCubit>();
 
         if (cubit.settings == null) {
           if (state is GetSettingsLoadingState) return const PrivacyLoading();

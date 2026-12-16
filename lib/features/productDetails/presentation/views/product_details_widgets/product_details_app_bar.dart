@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/fav_heart_button.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -109,9 +110,9 @@ class _FavouriteAction extends StatelessWidget {
       width: 36,
       margin: const EdgeInsets.only(left: 6),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.border, width: 1.2),
+        border: Border.all(color: context.colors.border, width: 1.2),
       ),
       child: Center(
         child: FavHeartButton(

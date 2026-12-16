@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -41,11 +42,11 @@ class PaymentOptionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             color: expanded
                 ? AppColors.mainColor.withValues(alpha: 0.05)
-                : AppColors.surface,
+                : context.colors.surface,
             border: Border.all(
               color: expanded
                   ? AppColors.mainColor.withValues(alpha: 0.5)
-                  : AppColors.border.withValues(alpha: 0.7),
+                  : context.colors.border.withValues(alpha: 0.7),
               width: expanded ? 1.6 : 1,
             ),
             boxShadow: [
@@ -67,8 +68,8 @@ class PaymentOptionTile extends StatelessWidget {
                     colors: enabled
                         ? [AppColors.mainColor, AppColors.secondColor]
                         : [
-                            AppColors.textSecondary.withValues(alpha: 0.4),
-                            AppColors.textSecondary.withValues(alpha: 0.2),
+                            context.colors.textSecondary.withValues(alpha: 0.4),
+                            context.colors.textSecondary.withValues(alpha: 0.2),
                           ],
                   ),
                   boxShadow: enabled
@@ -93,7 +94,7 @@ class PaymentOptionTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.text,
+                        color: context.colors.text,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -102,7 +103,7 @@ class PaymentOptionTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                     ),
                   ],

@@ -35,7 +35,7 @@ class _OnBoardingViewBodyState extends State<OnBoardingViewBody> {
   }
 
   void _onNext() {
-    if (OnBoardingCubit.get(context).isLast) {
+    if (context.read<OnBoardingCubit>().isLast) {
       HapticFeedback.mediumImpact();
       _finish();
       return;
@@ -49,7 +49,7 @@ class _OnBoardingViewBodyState extends State<OnBoardingViewBody> {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = OnBoardingCubit.get(context);
+    final cubit = context.read<OnBoardingCubit>();
     return BlocBuilder<OnBoardingCubit, OnBoardingStates>(
       builder: (context, state) {
         final isLast = cubit.isLast;

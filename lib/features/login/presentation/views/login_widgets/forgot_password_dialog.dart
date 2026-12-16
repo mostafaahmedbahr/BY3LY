@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -17,7 +18,7 @@ class ForgotPasswordDialog extends StatefulWidget {
 
   /// Opens the dialog with the screen's [LoginCubit].
   static Future<void> show(BuildContext context) {
-    final cubit = LoginCubit.get(context);
+    final cubit = context.read<LoginCubit>();
     return showDialog(
       context: context,
       builder: (_) =>
@@ -41,7 +42,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      LoginCubit.get(context).resetPassword(email: _emailController.text);
+      context.read<LoginCubit>().resetPassword(email: _emailController.text);
     }
   }
 
@@ -68,7 +69,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       builder: (context, state) {
         final busy = state is ResetPasswordSubmittingState;
         return AlertDialog(
-          backgroundColor: AppColors.surface,
+          backgroundColor: context.colors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
@@ -84,7 +85,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                 Text(
                   context.tr(LocaleKeys.resetPasswordMsg),
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -96,11 +97,11 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                     keyboardType: TextInputType.emailAddress,
                     validator: MyValidators.emailValidator,
                     hintText: context.tr(LocaleKeys.email),
-                    fillColor: AppColors.surfaceVariant,
+                    fillColor: context.colors.surfaceVariant,
                     radius: 14,
                     prefixIcon: Icon(
                       Icons.email_outlined,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                     onFieldSubmitted: (_) => _submit(),
                   ),
@@ -115,7 +116,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
                       context.tr(LocaleKeys.cancel),
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: context.colors.textSecondary),
                     ),
                   ),
                   FilledButton(

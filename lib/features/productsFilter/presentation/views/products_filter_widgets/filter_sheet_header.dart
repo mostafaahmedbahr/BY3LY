@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -26,7 +27,7 @@ class FilterSheetHeader extends StatelessWidget {
             width: 44,
             height: 5,
             decoration: BoxDecoration(
-              color: AppColors.border,
+              color: context.colors.border,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -57,7 +58,7 @@ class FilterSheetHeader extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                   Text(
@@ -66,7 +67,7 @@ class FilterSheetHeader extends StatelessWidget {
                         : '$activeCount $filterLabel',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],
@@ -78,7 +79,7 @@ class FilterSheetHeader extends StatelessWidget {
               label: Text(context.tr(LocaleKeys.clearAll)),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.redColor,
-                disabledForegroundColor: AppColors.textSecondary,
+                disabledForegroundColor: context.colors.textSecondary,
               ),
             ),
           ],

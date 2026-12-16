@@ -22,7 +22,7 @@ class LoginTerms extends StatelessWidget {
         children: [
           Text(
             context.tr(LocaleKeys.loginTermsMsg1),
-            style: AppStyles.textStyle10W400Gray,
+            style: AppStyles.textStyle10W400Gray(context),
           ),
           Gap(4.w),
           InkWell(
@@ -30,7 +30,7 @@ class LoginTerms extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
             child: Text(
               context.tr(LocaleKeys.loginTermsMsg2),
-              style: AppStyles.textStyle10W400Green.copyWith(
+              style: AppStyles.textStyle10W400Green(context).copyWith(
                 decoration: TextDecoration.underline,
                 decorationColor: AppColors.mainColor.withValues(alpha: 0.45),
               ),

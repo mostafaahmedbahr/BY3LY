@@ -21,7 +21,7 @@ class PackagesViewBody extends StatelessWidget {
     }
     return BlocBuilder<PackagesCubit, PackagesStates>(
       builder: (context, state) {
-        final cubit = PackagesCubit.get(context);
+        final cubit = context.read<PackagesCubit>();
         if (state is GetPackagesLoadingState) {
           return const CustomLoading();
         }

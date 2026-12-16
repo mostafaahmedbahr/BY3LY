@@ -79,6 +79,7 @@ class FilterCategoryFields extends StatelessWidget {
       ],
       onChanged: onCategoryChanged,
       decoration: filterFieldDecoration(
+        context,
         context.tr(LocaleKeys.chooseCategory),
         Icons.grid_view_rounded,
       ),
@@ -104,7 +105,11 @@ class FilterCategoryFields extends StatelessWidget {
           ),
       ],
       onChanged: onSubCategoryChanged,
-      decoration: filterFieldDecoration(label, Icons.account_tree_outlined),
+      decoration: filterFieldDecoration(
+        context,
+        label,
+        Icons.account_tree_outlined,
+      ),
     );
   }
 }

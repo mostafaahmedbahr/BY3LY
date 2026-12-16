@@ -11,7 +11,7 @@ class SearchFilterButton extends StatelessWidget {
   const SearchFilterButton({super.key});
 
   Future<void> _openFilterSheet(BuildContext context) async {
-    final cubit = SearchCubit.get(context);
+    final cubit = context.read<SearchCubit>();
     final result = await showProductsFilterSheet(
       context: context,
       initial: cubit.searchFilter,
@@ -25,7 +25,7 @@ class SearchFilterButton extends StatelessWidget {
     return BlocBuilder<SearchCubit, SearchStates>(
       buildWhen: (_, curr) => curr is SearchFilterChangedState,
       builder: (context, _) => ProductsFilterButton(
-        filter: SearchCubit.get(context).searchFilter,
+        filter: context.read<SearchCubit>().searchFilter,
         onPressed: () => _openFilterSheet(context),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
@@ -26,7 +27,7 @@ class AdDetailsHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         if (ad.isUrgent == true || featured || views > 0) ...[
@@ -71,12 +72,18 @@ class AdDetailsHeader extends StatelessWidget {
                 ad.locationText ?? context.tr(LocaleKeys.noLocation),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.colors.textSecondary,
+                ),
               ),
             ),
             Text(
               ad.createdAt ?? '',
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 11,
+                color: context.colors.textSecondary,
+              ),
             ),
           ],
         ),

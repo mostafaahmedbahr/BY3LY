@@ -1,4 +1,6 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/core/utils/app_images/app_images.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Branded hero band used across the auth screens: the green wave image
 /// with the BY3LY logo centered beneath it.

@@ -1,6 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
-
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 
 import 'change_password_button.dart';
 import 'change_password_form.dart';
@@ -20,8 +19,8 @@ class ChangePasswordViewBody extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppColors.surfaceVariant.withValues(alpha: 0.55),
-              AppColors.background,
+              context.colors.surfaceVariant.withValues(alpha: 0.55),
+              context.colors.background,
             ],
           ),
         ),

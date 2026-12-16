@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/external_link_guard.dart';
@@ -32,21 +33,24 @@ class LegalHtmlBody extends StatelessWidget {
         'body': Style(
           fontSize: FontSize(14),
           lineHeight: const LineHeight(1.8),
-          color: AppColors.text,
+          color: context.colors.text,
           margin: Margins.zero,
           padding: HtmlPaddings.zero,
         ),
         'h1': _heading(20, AppColors.mainColor),
         'h2': _heading(18, AppColors.mainColor),
-        'h3': _heading(16, AppColors.text),
+        'h3': _heading(16, context.colors.text),
         'p': _paragraph,
         'li': _paragraph,
-        'strong': Style(fontWeight: FontWeight.bold, color: AppColors.text),
+        'strong': Style(
+          fontWeight: FontWeight.bold,
+          color: context.colors.text,
+        ),
         'a': Style(
           color: AppColors.mainColor,
           textDecoration: TextDecoration.underline,
         ),
-        'hr': Style(color: AppColors.border),
+        'hr': Style(color: context.colors.border),
       },
     );
   }

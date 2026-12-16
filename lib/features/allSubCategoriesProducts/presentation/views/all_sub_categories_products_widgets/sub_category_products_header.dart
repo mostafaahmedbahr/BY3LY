@@ -13,7 +13,7 @@ class SubCategoryProductsHeader extends StatelessWidget {
   const SubCategoryProductsHeader({super.key});
 
   Future<void> _openFilterSheet(BuildContext context) async {
-    final cubit = AllSubCategoriesProductsCubit.get(context);
+    final cubit = context.read<AllSubCategoriesProductsCubit>();
     final result = await showProductsFilterSheet(
       context: context,
       initial: cubit.filter,
@@ -37,7 +37,7 @@ class SubCategoryProductsHeader extends StatelessWidget {
         >(
           buildWhen: (_, curr) => curr is GetAllSubCategoriesProductsLoading,
           builder: (context, _) => ProductsFilterButton(
-            filter: AllSubCategoriesProductsCubit.get(context).filter,
+            filter: context.read<AllSubCategoriesProductsCubit>().filter,
             onPressed: () => _openFilterSheet(context),
           ),
         ),

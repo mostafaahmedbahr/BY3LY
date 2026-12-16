@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 
 import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/app_services/remote_services/end_points.dart';
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo.dart';
 import 'package:by3ly/features/updateProfile/data/models/update_profile_data_model.dart';
@@ -30,7 +31,7 @@ class UpdateProfileDataRepoImpl implements UpdateProfileDataRepos {
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       } else {
-        return left(ServerFailure(e.toString()));
+        return left(handleError(e));
       }
     }
   }

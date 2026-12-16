@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../lang/locale_keys.dart';
@@ -16,9 +15,6 @@ import 'wallet_states.dart';
 /// in top-up mode). The balance itself lives on the profile.
 class WalletCubit extends Cubit<WalletStates> {
   WalletCubit(this.walletRepo) : super(WalletInitialState());
-
-  static WalletCubit get(BuildContext context) =>
-      BlocProvider.of<WalletCubit>(context);
 
   final WalletRepo walletRepo;
 

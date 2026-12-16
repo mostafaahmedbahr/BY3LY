@@ -76,8 +76,8 @@ class EditProfileButton extends StatelessWidget {
                             !formKey.currentState!.validate()) {
                           return;
                         }
-                        final updateProfileDataCubit =
-                            UpdateProfileDataCubit.get(context);
+                        final updateProfileDataCubit = context
+                            .read<UpdateProfileDataCubit>();
                         updateProfileDataCubit.updateProfileData(
                           image: updateProfileDataCubit.profileImage,
                           email: updateProfileDataCubit.emailCon.text.isNotEmpty

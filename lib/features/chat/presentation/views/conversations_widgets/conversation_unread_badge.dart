@@ -1,4 +1,5 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
 
 /// Pill with the number of unread messages, capped at `99+`.
 class ConversationUnreadBadge extends StatelessWidget {
@@ -13,7 +14,7 @@ class ConversationUnreadBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       constraints: const BoxConstraints(minWidth: 22),
       decoration: BoxDecoration(
-        color: AppColors.accent,
+        color: context.colors.accent,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(

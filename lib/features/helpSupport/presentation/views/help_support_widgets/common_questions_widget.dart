@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -23,7 +24,7 @@ class CommonQuestionsWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               letterSpacing: 0.4,
             ),
           ),
@@ -48,9 +49,9 @@ class _FaqTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Theme(
@@ -60,7 +61,7 @@ class _FaqTile extends StatelessWidget {
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
           expandedAlignment: Alignment.topLeft,
           iconColor: AppColors.mainColor,
-          collapsedIconColor: AppColors.textSecondary,
+          collapsedIconColor: context.colors.textSecondary,
           shape: const Border(),
           collapsedShape: const Border(),
           title: Text(
@@ -69,18 +70,18 @@ class _FaqTile extends StatelessWidget {
               fontSize: 13,
               height: 1.4,
               fontWeight: FontWeight.w600,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
           children: [
-            Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: context.colors.border),
             const SizedBox(height: 10),
             Text(
               answer,
               style: TextStyle(
                 fontSize: 12,
                 height: 1.65,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
           ],

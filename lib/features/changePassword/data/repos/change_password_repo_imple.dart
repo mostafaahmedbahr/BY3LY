@@ -1,7 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../main_importants.dart';
+import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/core/app_services/local_services/cache_token.dart';
+import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
+import 'package:by3ly/core/app_services/remote_services/end_points.dart';
+import 'package:by3ly/core/app_services/remote_services/api_service.dart';
+import 'package:by3ly/core/errors/error_handler.dart';
 import '../models/change_password_model.dart';
 import 'change_password_repo.dart';
 

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -17,7 +18,7 @@ class PaymentSheetHeader extends StatelessWidget {
           width: 44,
           height: 5,
           decoration: BoxDecoration(
-            color: AppColors.border,
+            color: context.colors.border,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -58,7 +59,7 @@ class PaymentSheetHeader extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -67,7 +68,7 @@ class PaymentSheetHeader extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11.5,
                       height: 1.45,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],
@@ -79,16 +80,16 @@ class PaymentSheetHeader extends StatelessWidget {
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
+                  color: context.colors.surfaceVariant,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.border.withValues(alpha: 0.7),
+                    color: context.colors.border.withValues(alpha: 0.7),
                   ),
                 ),
                 child: Icon(
                   Icons.close_rounded,
                   size: 18,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ),
             ),

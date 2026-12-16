@@ -16,10 +16,10 @@ class ReportReasonsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final flow = ReportFormCubit.get(context).flow;
+    final flow = context.read<ReportFormCubit>().flow;
     return BlocBuilder<ReportProductCubit, ReportProductStates>(
       builder: (context, state) {
-        final cubit = ReportProductCubit.get(context);
+        final cubit = context.read<ReportProductCubit>();
         final reasons = cubit.reasonsFor(flow);
 
         if (reasons.isEmpty && cubit.isLoading(flow)) {
@@ -38,7 +38,7 @@ class ReportReasonsSection extends StatelessWidget {
         // Only the selection rebuilds when a reason is tapped.
         return BlocBuilder<ReportFormCubit, ReportFormStates>(
           builder: (context, _) {
-            final form = ReportFormCubit.get(context);
+            final form = context.read<ReportFormCubit>();
             return Column(
               children: [
                 for (final reason in reasons)

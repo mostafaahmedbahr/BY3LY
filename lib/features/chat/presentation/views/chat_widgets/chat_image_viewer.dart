@@ -1,4 +1,5 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 /// Opens a chat image full screen with pinch-to-zoom; a tap closes it.

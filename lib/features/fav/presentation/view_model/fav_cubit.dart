@@ -1,6 +1,9 @@
-﻿import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/core/errors/failure.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/core/general_models/general_model.dart';
+import 'package:by3ly/core/shared_cubits/session_scoped.dart';
 import 'package:by3ly/features/fav/data/models/fav_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,10 +11,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/repos/fav_repos.dart';
 import 'fav_states.dart';
 
-class FavCubit extends Cubit<FavStates> {
-  FavCubit(this._repo) : super(FavInitState());
+class FavCubit extends Cubit<FavStates> with SessionScoped<FavStates> {
+  FavCubit(this._repo) : super(FavInitState()) {
+    listenForLogout();
+  }
 
-  static const String _fallbackError = 'Something went wrong';
+  static String get _fallbackError => LocaleKeys.errorUnexpected.tr();
 
   final FavRepos _repo;
 
@@ -26,9 +31,10 @@ class FavCubit extends Cubit<FavStates> {
       productId != null && favouriteIds.contains(productId);
 
   Future<void> getFavData() async {
+    final epoch = sessionEpoch;
     emit(GetFavDataLoading());
     final result = await _repo.getFavData();
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     result.fold(
       (failure) {
         logWarning('FavCubit getFavData failed: ${failure.errMessage}');
@@ -52,9 +58,10 @@ class FavCubit extends Cubit<FavStates> {
   }
 
   Future<void> addProductToFav({required int productId}) async {
+    final epoch = sessionEpoch;
     emit(AddProductToFavLoading());
     final result = await _repo.addProductToFav(productId: productId);
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     result.fold(
       (failure) {
         logWarning('FavCubit addProductToFav failed: ${failure.errMessage}');
@@ -73,9 +80,10 @@ class FavCubit extends Cubit<FavStates> {
   }
 
   Future<void> removeProductFromFav({required int productId}) async {
+    final epoch = sessionEpoch;
     emit(RemoveProductFromFavLoading());
     final result = await _repo.removeProductFromFav(productId: productId);
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     result.fold(
       (failure) {
         logWarning(
@@ -100,6 +108,7 @@ class FavCubit extends Cubit<FavStates> {
   /// Emits an optimistic state first so hearts update instantly,
   /// reverts on failure.
   Future<void> toggleFavourite({required int productId}) async {
+    final epoch = sessionEpoch;
     final wasFav = favouriteIds.contains(productId);
     _setFavourite(productId, !wasFav);
     emit(FavToggleOptimistic(productId, !wasFav));
@@ -107,7 +116,7 @@ class FavCubit extends Cubit<FavStates> {
     final Either<Failure, GeneralModel> result = wasFav
         ? await _repo.removeProductFromFav(productId: productId)
         : await _repo.addProductToFav(productId: productId);
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
 
     result.fold(
       (failure) {
@@ -126,6 +135,13 @@ class FavCubit extends Cubit<FavStates> {
         getFavData();
       },
     );
+  }
+
+  @override
+  void onLoggedOut() {
+    favDataModel = null;
+    favouriteIds.clear();
+    emit(FavInitState());
   }
 
   void _setFavourite(int productId, bool isFav) =>

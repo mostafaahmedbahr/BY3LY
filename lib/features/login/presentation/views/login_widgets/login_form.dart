@@ -1,5 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/app_validator/app_validator.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -19,7 +19,7 @@ class LoginForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = LoginCubit.get(context);
+    final cubit = context.read<LoginCubit>();
     return Column(
       children: [
         CustomTextFormField(
@@ -28,7 +28,7 @@ class LoginForm extends StatelessWidget {
           keyboardType: TextInputType.number,
           validator: MyValidators.phoneValidator,
           hintText: context.tr(LocaleKeys.writeYourPhoneNumberHere),
-          fillColor: AppColors.surfaceVariant,
+          fillColor: context.colors.surfaceVariant,
           radius: 14,
           prefixIcon: Padding(
             padding: EdgeInsets.all(10.r),
@@ -51,11 +51,11 @@ class _PasswordField extends StatelessWidget {
       buildWhen: (previous, current) =>
           current is LoginPasswordVisibilityChangedState,
       builder: (context, state) {
-        final cubit = LoginCubit.get(context);
+        final cubit = context.read<LoginCubit>();
         return CustomTextFormField(
           controller: cubit.passwordController,
           keyboardType: TextInputType.visiblePassword,
-          fillColor: AppColors.surfaceVariant,
+          fillColor: context.colors.surfaceVariant,
           radius: 14,
           hintText: context.tr(LocaleKeys.password),
           obscureText: cubit.obscurePassword,
@@ -65,7 +65,7 @@ class _PasswordField extends StatelessWidget {
             child: SvgPicture.asset(AppImages.lock),
           ),
           suffixIcon: IconButton(
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
             onPressed: cubit.togglePasswordVisibility,
             icon: Icon(
               cubit.obscurePassword

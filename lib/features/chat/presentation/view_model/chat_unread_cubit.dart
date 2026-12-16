@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/shared_cubits/session_scoped.dart';
 import '../../data/repos/chat_repository.dart';
 import '../../../../core/extensions/log.dart';
 import 'chat_states.dart';
@@ -13,17 +14,20 @@ import '../../../../core/utils/guest_guard.dart';
 /// The value is refreshed on app start, when the app returns to the foreground
 /// and after any chat action that changes the number of unread messages.
 class ChatUnreadCubit extends Cubit<ChatUnreadStates>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SessionScoped<ChatUnreadStates> {
   ChatUnreadCubit(this._repository) : super(ChatUnreadInitState()) {
     WidgetsBinding.instance.addObserver(this);
+    listenForLogout();
   }
+
+  /// The badge of the previous user must not survive the logout.
+  @override
+  void onLoggedOut() => setCount(0);
 
   final ChatRepository _repository;
 
   int count = 0;
   bool _isFetching = false;
-
-  static ChatUnreadCubit get(dynamic context) => BlocProvider.of(context);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -54,8 +58,9 @@ class ChatUnreadCubit extends Cubit<ChatUnreadStates>
         return;
       }
 
+      final epoch = sessionEpoch;
       final result = await _repository.getUnreadCount();
-      if (isClosed) return;
+      if (isClosed || sessionEndedSince(epoch)) return;
       result.fold(
         (failure) {
           logError('ChatUnreadCubit refresh failed: ${failure.errMessage}');

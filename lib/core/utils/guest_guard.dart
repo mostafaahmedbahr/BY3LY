@@ -1,8 +1,10 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../app_services/local_services/cache_helper.dart';
+import '../app_services/local_services/session_manager.dart';
 import '../extensions/navigate.dart';
 import '../routing/routes.dart';
 import '../shared_cubits/auth_cubit/auth_cubit.dart';
@@ -10,7 +12,6 @@ import '../shared_widgets/app_confirm_dialog.dart';
 import '../shared_widgets/custom_button.dart';
 import 'app_colors/app_colors.dart';
 import 'app_consts/storage_keys.dart';
-import '../../features/layout/presentation/view_model/layout_cubit.dart';
 import '../../lang/locale_keys.dart';
 
 /// Guest-mode helpers: users without an account can browse the app,
@@ -29,10 +30,9 @@ class GuestGuard {
   }
 
   /// Leave guest mode and go back to the login screen.
-  static void exitToLogin(BuildContext context) {
-    context.read<AuthCubit>().logout();
-    LayoutCubit.pageIndex = 0;
-    context.pushNamedAndRemoveAll(Routes.loginView);
+  static Future<void> exitToLogin(BuildContext context) async {
+    await SessionManager.logout();
+    if (context.mounted) context.pushNamedAndRemoveAll(Routes.loginView);
   }
 
   /// Returns true when the action may continue.
@@ -47,7 +47,7 @@ class GuestGuard {
       icon: Icons.person_outline_rounded,
       accentColor: AppColors.mainColor,
     );
-    if (goLogin && context.mounted) exitToLogin(context);
+    if (goLogin && context.mounted) await exitToLogin(context);
     return false;
   }
 }
@@ -85,7 +85,7 @@ class GuestPlaceholder extends StatelessWidget {
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             const SizedBox(height: 8),
@@ -95,7 +95,7 @@ class GuestPlaceholder extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 height: 1.6,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
             const SizedBox(height: 24),

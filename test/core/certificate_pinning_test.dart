@@ -62,8 +62,14 @@ void main() {
     });
 
     test('rejects malformed DER', () {
-      expect(() => spkiSha256Base64(const [0x30, 0x00]), throwsA(isA<FormatException>()));
-      expect(() => spkiSha256Base64(const [0x01, 0x01, 0x00]), throwsA(isA<FormatException>()));
+      expect(
+        () => spkiSha256Base64(const [0x30, 0x00]),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => spkiSha256Base64(const [0x01, 0x01, 0x00]),
+        throwsA(isA<FormatException>()),
+      );
     });
   });
 
@@ -76,17 +82,14 @@ void main() {
     );
 
     test('parses a valid manifest', () {
-      final json = manifestWith(version: 2, anchors: [
-        newAnchor,
-        PinnedCertificateAnchors.primary,
-      ]).toJson();
+      final json = manifestWith(
+        version: 2,
+        anchors: [newAnchor, PinnedCertificateAnchors.primary],
+      ).toJson();
       final parsed = PinManifest.parse(jsonEncode(json));
       expect(parsed.version, 2);
       expect(parsed.anchors, hasLength(2));
-      expect(
-        canApplyPinManifest(parsed, currentVersion: 1, now: now),
-        isTrue,
-      );
+      expect(canApplyPinManifest(parsed, currentVersion: 1, now: now), isTrue);
     });
 
     test('rejects rollback, wrong host, expiry and missing bootstrap', () {
@@ -135,19 +138,28 @@ void main() {
     });
 
     test('rejects malformed payloads', () {
-      expect(() => PinManifest.parse('not json'), throwsA(isA<FormatException>()));
+      expect(
+        () => PinManifest.parse('not json'),
+        throwsA(isA<FormatException>()),
+      );
       expect(
         () => PinManifest.parse(jsonEncode({'version': 1})),
         throwsA(isA<FormatException>()),
       );
       expect(
-        () => PinManifest.parse(jsonEncode({
-              'version': 1,
-              'host': CertificatePins.host,
-              'anchors': [
-                {'id': 'x', 'derBase64': '!!!', 'notAfter': '2030-01-01T00:00:00Z'},
-              ],
-            })),
+        () => PinManifest.parse(
+          jsonEncode({
+            'version': 1,
+            'host': CertificatePins.host,
+            'anchors': [
+              {
+                'id': 'x',
+                'derBase64': '!!!',
+                'notAfter': '2030-01-01T00:00:00Z',
+              },
+            ],
+          }),
+        ),
         throwsA(isA<FormatException>()),
       );
     });
@@ -168,7 +180,10 @@ void main() {
         now: now,
       );
       expect(effective, isNotEmpty);
-      expect(effective.map((a) => a.id), contains(PinnedCertificateAnchors.backup.id));
+      expect(
+        effective.map((a) => a.id),
+        contains(PinnedCertificateAnchors.backup.id),
+      );
       expect(effective.map((a) => a.id), isNot(contains('expired')));
       expect(
         effectivePinAnchors(null, now: now).map((a) => a.id),
@@ -180,17 +195,23 @@ void main() {
   group('rotation manager', () {
     test('loads cached manifest and exposes rotated anchors', () async {
       final store = InMemoryPinStore();
-      final manifest = manifestWith(version: 4, anchors: [
-        PinnedCertificateAnchors.primary,
-        PinnedCertificateAnchors.backup,
-      ]);
+      final manifest = manifestWith(
+        version: 4,
+        anchors: [
+          PinnedCertificateAnchors.primary,
+          PinnedCertificateAnchors.backup,
+        ],
+      );
       await store.write(jsonEncode(manifest.toJson()));
 
       final manager = PinRotationManager(store: store);
       await manager.load();
 
       expect(manager.activeManifest?.version, 4);
-      expect(manager.anchors.map((a) => a.id), contains(PinnedCertificateAnchors.primary.id));
+      expect(
+        manager.anchors.map((a) => a.id),
+        contains(PinnedCertificateAnchors.primary.id),
+      );
     });
 
     test('ignores corrupt cache', () async {
@@ -204,20 +225,26 @@ void main() {
   });
 
   group('Dio adapter', () {
-    test('installs a pinned HttpClient factory and fails closed with no anchors', () {
-      final dio = Dio();
-      configureCertificatePinning(dio, () => PinnedCertificateAnchors.bundled);
-      final adapter = dio.httpClientAdapter;
-      expect(adapter, isA<IOHttpClientAdapter>());
-      expect((adapter as IOHttpClientAdapter).createHttpClient, isNotNull);
+    test(
+      'installs a pinned HttpClient factory and fails closed with no anchors',
+      () {
+        final dio = Dio();
+        configureCertificatePinning(
+          dio,
+          () => PinnedCertificateAnchors.bundled,
+        );
+        final adapter = dio.httpClientAdapter;
+        expect(adapter, isA<IOHttpClientAdapter>());
+        expect((adapter as IOHttpClientAdapter).createHttpClient, isNotNull);
 
-      final client = adapter.createHttpClient!();
-      expect(client, isA<HttpClient>());
-      client.close();
+        final client = adapter.createHttpClient!();
+        expect(client, isA<HttpClient>());
+        client.close();
 
-      final failing = IOHttpClientAdapter()
-        ..createHttpClient = () => buildPinnedHttpClient(const []);
-      expect(() => failing.createHttpClient!(), throwsA(isA<StateError>()));
-    });
+        final failing = IOHttpClientAdapter()
+          ..createHttpClient = () => buildPinnedHttpClient(const []);
+        expect(() => failing.createHttpClient!(), throwsA(isA<StateError>()));
+      },
+    );
   });
 }

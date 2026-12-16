@@ -1,5 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/shimmer_loading.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -116,10 +116,13 @@ class _HeaderSkeleton extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(context.tr(titleKey), style: AppStyles.textStyle16W600Black),
+        Text(
+          context.tr(titleKey),
+          style: AppStyles.textStyle16W600Black(context),
+        ),
         Text(
           context.tr(LocaleKeys.seeAll),
-          style: TextStyle(color: AppColors.accent),
+          style: TextStyle(color: context.colors.accent),
         ),
       ],
     );
@@ -134,9 +137,9 @@ class _ProductCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,

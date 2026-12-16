@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -42,7 +42,7 @@ class HomeAppBarTitle extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: AppColors.accent,
+                  color: context.colors.accent,
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
@@ -65,7 +65,7 @@ class _Logo extends StatelessWidget {
       width: 34.w,
       height: 34.h,
       decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.1),
+        color: context.colors.accent.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10.r),
       ),
       alignment: Alignment.center,

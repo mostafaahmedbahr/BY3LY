@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import '../../../../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
 import '../force_update_watcher.dart';
 
 /// Wraps the whole app (MaterialApp.builder). While

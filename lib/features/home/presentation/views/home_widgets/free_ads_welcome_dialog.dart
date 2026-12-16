@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -98,7 +99,7 @@ class _FreeAdsWelcomeDialogState extends State<FreeAdsWelcomeDialog>
           child: Container(
             constraints: const BoxConstraints(maxWidth: 380),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
@@ -125,7 +126,7 @@ class _FreeAdsWelcomeDialogState extends State<FreeAdsWelcomeDialog>
                         context.tr(LocaleKeys.freeAdsWelcomeTitle),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AppColors.text,
+                          color: context.colors.text,
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
                         ),
@@ -135,7 +136,7 @@ class _FreeAdsWelcomeDialogState extends State<FreeAdsWelcomeDialog>
                         context.tr(LocaleKeys.freeAdsWelcomeSubtitle),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                           fontSize: 13,
                           height: 1.5,
                         ),
@@ -145,7 +146,7 @@ class _FreeAdsWelcomeDialogState extends State<FreeAdsWelcomeDialog>
                         context.tr(LocaleKeys.freeAdsWelcomeMessage),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                           fontSize: 13,
                           height: 1.5,
                         ),
@@ -165,7 +166,7 @@ class _FreeAdsWelcomeDialogState extends State<FreeAdsWelcomeDialog>
                         child: Text(
                           context.tr(LocaleKeys.later),
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: context.colors.textSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

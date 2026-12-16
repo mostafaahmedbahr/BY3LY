@@ -1,12 +1,13 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
-import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo_imple.dart';
 import 'package:by3ly/features/updateProfile/presentation/view_model/update_profile_data_cubit.dart';
 import 'package:by3ly/features/updateProfile/presentation/views/widgets/update_profile_data_view_body.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo.dart';
 
 /// Premium update-profile screen — brand gradient AppBar with an edit icon.
 class UpdateProfileDataView extends StatelessWidget {
@@ -18,7 +19,7 @@ class UpdateProfileDataView extends StatelessWidget {
     // loading state never leak into the next visit or the next account.
     return BlocProvider(
       create: (_) =>
-          UpdateProfileDataCubit(getIt.get<UpdateProfileDataRepoImpl>()),
+          UpdateProfileDataCubit(getIt.get<UpdateProfileDataRepos>()),
       child: const UpdateProfileDataScreen(),
     );
   }
@@ -31,7 +32,7 @@ class UpdateProfileDataScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

@@ -1,8 +1,6 @@
 import 'package:by3ly/core/routing/routes.dart';
-import 'package:by3ly/core/shared_cubits/auth_cubit/auth_cubit.dart';
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/features/layout/presentation/view_model/layout_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -35,11 +33,9 @@ class DeleteAccountButton extends StatelessWidget {
   void _onState(BuildContext context, DeleteAccountStates state) {
     switch (state) {
       case DeleteAccountSuccess(:final deleteAccountModel):
-        // The cubit already cleared the stored session; drop the
-        // in-memory user and auth state too.
+        // The cubit already ended the session (SessionManager.logout);
+        // drop the loaded profile too.
         context.read<ProfileCubit?>()?.clearProfile();
-        context.read<AuthCubit?>()?.logout();
-        LayoutCubit.pageIndex = 0;
         Toast.showSuccessToast(
           context: context,
           msg:

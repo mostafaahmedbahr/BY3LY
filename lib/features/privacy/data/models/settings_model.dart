@@ -1,30 +1,8 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 // Safe parsing helpers: the API sends flags as bool, int or String
 // depending on the endpoint, so every scalar is normalised before it
 // reaches a typed field.
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-String? _asString(dynamic value) => value?.toString();
-
-Map<String, dynamic>? _asMap(dynamic value) =>
-    value is Map ? Map<String, dynamic>.from(value) : null;
-
-/// Every map entry of [raw] parsed with [fromJson]; anything else is skipped.
-List<T>? _asList<T>(dynamic raw, T Function(Map<String, dynamic>) fromJson) {
-  if (raw is! List) return null;
-  return raw
-      .whereType<Map>()
-      .map((item) => fromJson(Map<String, dynamic>.from(item)))
-      .toList();
-}
-
 /// `GET` / `PATCH settings` envelope. The settings sit at `data.settings`.
 class SettingsModel {
   bool? status;
@@ -34,9 +12,9 @@ class SettingsModel {
   SettingsModel({this.status, this.message, this.data});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json['status']);
-    message = _asString(json['message']);
-    final raw = _asMap(json['data']);
+    status = jsonBool(json['status']);
+    message = jsonString(json['message']);
+    final raw = jsonMap(json['data']);
     data = raw == null ? null : SettingsData.fromJson(raw);
   }
 
@@ -57,7 +35,7 @@ class SettingsData {
   SettingsData({this.settings});
 
   SettingsData.fromJson(Map<String, dynamic> json) {
-    final raw = _asMap(json['settings']);
+    final raw = jsonMap(json['settings']);
     settings = raw == null ? null : Settings.fromJson(raw);
   }
 
@@ -97,14 +75,14 @@ class Settings {
   });
 
   Settings.fromJson(Map<String, dynamic> json) {
-    contactMethod = _asString(json['contact_method']);
-    contactMethods = _asList(json['contact_methods'], ContactMethod.fromJson);
-    canChat = _asBool(json['can_chat']);
-    canCall = _asBool(json['can_call']);
-    contactPhone = _asString(json['contact_phone']);
-    storeName = _asString(json['store_name']);
-    storeAddress = _asString(json['store_address']);
-    notifyNewProducts = _asBool(json['notify_new_products']);
+    contactMethod = jsonString(json['contact_method']);
+    contactMethods = jsonList(json['contact_methods'], ContactMethod.fromJson);
+    canChat = jsonBool(json['can_chat']);
+    canCall = jsonBool(json['can_call']);
+    contactPhone = jsonString(json['contact_phone']);
+    storeName = jsonString(json['store_name']);
+    storeAddress = jsonString(json['store_address']);
+    notifyNewProducts = jsonBool(json['notify_new_products']);
   }
 
   Map<String, dynamic> toJson() {
@@ -147,8 +125,8 @@ class ContactMethod {
   ContactMethod({this.value, this.label});
 
   ContactMethod.fromJson(Map<String, dynamic> json) {
-    value = _asString(json['value']);
-    label = _asString(json['label']);
+    value = jsonString(json['value']);
+    label = jsonString(json['label']);
   }
 
   Map<String, dynamic> toJson() {

@@ -46,6 +46,22 @@ class CustomNetWorkImage extends StatelessWidget {
           constraints.maxHeight,
         );
 
+        // Bound only ONE axis: passing both memCacheWidth and memCacheHeight
+        // decodes the bitmap to exactly that box, ignoring the image's own
+        // aspect ratio, which stretches any image whose ratio differs from
+        // the box. With one axis the other is derived from the image itself.
+        // The box's longer side is used so a roughly square or same-shaped
+        // image still has enough pixels for BoxFit.cover.
+        final boundWidth =
+            targetWidth != null &&
+            (targetHeight == null || targetWidth >= targetHeight);
+        final memCacheWidth = boundWidth
+            ? (targetWidth * pixelRatio).round()
+            : null;
+        final memCacheHeight = !boundWidth && targetHeight != null
+            ? (targetHeight * pixelRatio).round()
+            : null;
+
         return ClipRRect(
           borderRadius: BorderRadius.circular(raduis),
           child: CachedNetworkImage(
@@ -53,12 +69,8 @@ class CustomNetWorkImage extends StatelessWidget {
             height: height ?? double.infinity,
             width: width ?? double.infinity,
             fit: fit ?? BoxFit.contain,
-            memCacheWidth: targetWidth == null
-                ? null
-                : (targetWidth * pixelRatio).round(),
-            memCacheHeight: targetHeight == null
-                ? null
-                : (targetHeight * pixelRatio).round(),
+            memCacheWidth: memCacheWidth,
+            memCacheHeight: memCacheHeight,
             placeholder: (context, url) =>
                 SimmerLoading(height: height, width: width, raduis: raduis),
             errorWidget: (context, url, error) =>

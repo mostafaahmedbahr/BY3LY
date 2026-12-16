@@ -1,27 +1,4 @@
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toInt();
-  if (value is bool) return value ? 1 : 0;
-  return int.tryParse(value.toString().trim());
-}
-
-double? _asDouble(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toDouble();
-  return double.tryParse(value.toString().trim());
-}
-
-String? _asString(dynamic value) => value?.toString();
+import 'package:by3ly/core/general_models/json_value.dart';
 
 /// Features arrive as a list of strings, a list of `{title|name|...}` maps,
 /// or one bullet-separated string. Blank entries are dropped.
@@ -64,8 +41,8 @@ class SubscribePackageModel {
 
   factory SubscribePackageModel.fromJson(Map<String, dynamic> json) {
     return SubscribePackageModel(
-      status: _asBool(json['status']),
-      message: _asString(json['message']),
+      status: jsonBool(json['status']),
+      message: jsonString(json['message']),
       data: json['data'] is Map
           ? SubscribeData.fromJson(Map<String, dynamic>.from(json['data']))
           : null,
@@ -91,8 +68,8 @@ class SubscribeData {
               Map<String, dynamic>.from(json['subscription']),
             )
           : null,
-      paymentUrl: _asString(json['payment_url']),
-      isPaid: _asBool(json['is_paid']),
+      paymentUrl: jsonString(json['payment_url']),
+      isPaid: jsonBool(json['is_paid']),
     );
   }
 
@@ -141,19 +118,19 @@ class Subscription {
 
   factory Subscription.fromJson(Map<String, dynamic> json) {
     return Subscription(
-      id: _asInt(json['id']),
-      status: _asString(json['status']),
-      price: _asDouble(json['price']),
-      currency: _asString(json['currency']),
-      paymentMethod: _asString(json['payment_method']),
-      transferReference: _asString(json['transfer_reference']),
-      receiptUrl: _asString(json['receipt_url']),
-      startsAt: _asString(json['starts_at']),
-      endsAt: _asString(json['ends_at']),
-      usedAds: _asInt(json['used_ads']),
-      remainingAds: _asInt(json['remaining_ads']),
-      adsLimit: _asInt(json['ads_limit']),
-      isExpired: _asBool(json['is_expired']),
+      id: jsonInt(json['id']),
+      status: jsonString(json['status']),
+      price: jsonDouble(json['price']),
+      currency: jsonString(json['currency']),
+      paymentMethod: jsonString(json['payment_method']),
+      transferReference: jsonString(json['transfer_reference']),
+      receiptUrl: jsonString(json['receipt_url']),
+      startsAt: jsonString(json['starts_at']),
+      endsAt: jsonString(json['ends_at']),
+      usedAds: jsonInt(json['used_ads']),
+      remainingAds: jsonInt(json['remaining_ads']),
+      adsLimit: jsonInt(json['ads_limit']),
+      isExpired: jsonBool(json['is_expired']),
       package: json['package'] is Map
           ? SubscriptionPackage.fromJson(
               Map<String, dynamic>.from(json['package']),
@@ -204,12 +181,12 @@ class SubscriptionPackage {
 
   factory SubscriptionPackage.fromJson(Map<String, dynamic> json) {
     return SubscriptionPackage(
-      id: _asInt(json['id']),
-      code: _asString(json['code']),
-      name: _asString(json['name']),
-      description: _asString(json['description']),
-      durationDays: _asInt(json['duration_days']),
-      adsLimit: _asInt(json['ads_limit']),
+      id: jsonInt(json['id']),
+      code: jsonString(json['code']),
+      name: jsonString(json['name']),
+      description: jsonString(json['description']),
+      durationDays: jsonInt(json['duration_days']),
+      adsLimit: jsonInt(json['ads_limit']),
       features: _asFeatureList(json['features']),
     );
   }

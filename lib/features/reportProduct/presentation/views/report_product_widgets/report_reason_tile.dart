@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -26,10 +27,10 @@ class ReportReasonTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? AppColors.mainColor.withValues(alpha: 0.07)
-              : AppColors.surface,
+              : context.colors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppColors.mainColor : AppColors.border,
+            color: selected ? AppColors.mainColor : context.colors.border,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -41,7 +42,7 @@ class ReportReasonTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                  color: selected ? AppColors.mainColor : AppColors.text,
+                  color: selected ? AppColors.mainColor : context.colors.text,
                 ),
               ),
             ),
@@ -67,7 +68,7 @@ class _CheckCircle extends StatelessWidget {
         shape: BoxShape.circle,
         color: selected ? AppColors.mainColor : Colors.transparent,
         border: Border.all(
-          color: selected ? AppColors.mainColor : AppColors.border,
+          color: selected ? AppColors.mainColor : context.colors.border,
           width: 1.5,
         ),
       ),

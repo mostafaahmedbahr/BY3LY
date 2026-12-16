@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -23,7 +24,7 @@ class AdsTabs extends StatelessWidget {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w700,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         const SizedBox(height: 10),
@@ -31,7 +32,7 @@ class AdsTabs extends StatelessWidget {
           height: 38,
           child: BlocBuilder<AdvertisementsCubit, AdvertisementsStates>(
             builder: (context, _) {
-              final cubit = AdvertisementsCubit.get(context);
+              final cubit = context.read<AdvertisementsCubit>();
               return ListView.separated(
                 itemCount: AdsTab.values.length,
                 scrollDirection: Axis.horizontal,
@@ -78,9 +79,9 @@ class _TabPill extends StatelessWidget {
         height: 38,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          color: selected ? AppColors.mainColor : AppColors.surface,
+          color: selected ? AppColors.mainColor : context.colors.surface,
           border: Border.all(
-            color: selected ? AppColors.mainColor : AppColors.border,
+            color: selected ? AppColors.mainColor : context.colors.border,
           ),
           boxShadow: selected
               ? [
@@ -100,7 +101,7 @@ class _TabPill extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
-                color: selected ? Colors.white : AppColors.textSecondary,
+                color: selected ? Colors.white : context.colors.textSecondary,
               ),
             ),
             const SizedBox(width: 6),
@@ -109,7 +110,7 @@ class _TabPill extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selected
                     ? Colors.white.withValues(alpha: 0.25)
-                    : AppColors.surfaceVariant,
+                    : context.colors.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(

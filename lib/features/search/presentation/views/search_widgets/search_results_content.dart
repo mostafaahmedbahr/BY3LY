@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/features/productsFilter/presentation/views/products_filter_widgets/active_filter_chips.dart';
 import 'package:flutter/material.dart';
 
@@ -22,7 +23,7 @@ class SearchResultsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = SearchCubit.get(context);
+    final cubit = context.read<SearchCubit>();
     final filter = cubit.searchFilter;
     final showEmpty = products.isEmpty && !cubit.isLoadingMore;
 

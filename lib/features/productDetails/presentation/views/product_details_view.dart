@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -45,7 +46,7 @@ class ProductDetailsView extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final cubit = ProductDetailsCubit.get(context);
+        final cubit = context.read<ProductDetailsCubit>();
         final product = cubit.product;
 
         if (product == null) {
@@ -54,7 +55,7 @@ class ProductDetailsView extends StatelessWidget {
             return const ProductDetailsLoading();
           }
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: context.colors.background,
             body: CustomErrorWidget(
               error: state is GetProductDetailsDataErrorState
                   ? state.error
@@ -71,7 +72,7 @@ class ProductDetailsView extends StatelessWidget {
         final isPaused = product.isPaused == true;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.colors.background,
           appBar: ProductDetailsAppBar(
             productId: productId,
             title: product.name ?? '',
@@ -95,7 +96,7 @@ class ProductDetailsView extends StatelessWidget {
 
   int? _currentUserId(BuildContext context) {
     try {
-      return ProfileCubit.get(context).user?.id;
+      return context.read<ProfileCubit>().user?.id;
     } catch (_) {
       return null;
     }
@@ -132,7 +133,7 @@ class ProductDetailsView extends StatelessWidget {
     );
     if (!confirmed || !context.mounted) return;
 
-    final cubit = ProductDetailsCubit.get(context);
+    final cubit = context.read<ProductDetailsCubit>();
     if (isPaused) {
       cubit.resumeAd(adId: productId);
     } else {

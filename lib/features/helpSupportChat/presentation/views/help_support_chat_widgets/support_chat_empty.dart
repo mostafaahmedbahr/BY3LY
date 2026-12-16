@@ -1,4 +1,7 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 /// Hero empty state: gradient orb + glow + decorative rings.
@@ -22,7 +25,7 @@ class SupportChatEmpty extends StatelessWidget {
                 fontSize: 16.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.1,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             const SizedBox(height: 8),
@@ -32,7 +35,7 @@ class SupportChatEmpty extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.6,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
           ],
@@ -90,7 +93,7 @@ class _EmptyHero extends StatelessWidget {
               width: 34,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.surface,
+                color: context.colors.surface,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.12),
@@ -102,7 +105,7 @@ class _EmptyHero extends StatelessWidget {
               child: Icon(
                 Icons.chat_bubble_rounded,
                 size: 16,
-                color: AppColors.accent,
+                color: context.colors.accent,
               ),
             ),
           ),
@@ -125,7 +128,9 @@ class _Ring extends StatelessWidget {
       width: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.accent.withValues(alpha: alpha)),
+        border: Border.all(
+          color: context.colors.accent.withValues(alpha: alpha),
+        ),
       ),
     );
   }

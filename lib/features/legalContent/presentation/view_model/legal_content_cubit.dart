@@ -1,5 +1,6 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:by3ly/core/extensions/log.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/legal_content_model.dart';
@@ -9,9 +10,6 @@ import 'legal_content_states.dart';
 class LegalContentCubit extends Cubit<LegalContentStates> {
   LegalContentCubit(this._repo, {required this.type})
     : super(LegalContentInitial());
-
-  static LegalContentCubit get(BuildContext context) =>
-      BlocProvider.of<LegalContentCubit>(context);
 
   final LegalContentRepo _repo;
 
@@ -32,7 +30,9 @@ class LegalContentCubit extends Cubit<LegalContentStates> {
       },
       (model) {
         if (model.status != true) {
-          emit(LegalContentError(model.message ?? 'Something went wrong'));
+          emit(
+            LegalContentError(model.message ?? LocaleKeys.errorUnexpected.tr()),
+          );
           return;
         }
         page = model.data;

@@ -13,7 +13,12 @@ import 'package:by3ly/features/profile/presentation/view_model/profile_states.da
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:page_transition/page_transition.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import '../view_model/layout_cubit.dart';
 import '../view_model/layout_states.dart';
 import '../view_model/layout_tab.dart';
@@ -67,8 +72,8 @@ class LayoutViewState extends State<LayoutView> {
 
     context.read<NotificationsCubit>().loadIfNeeded();
 
-    ChatUnreadCubit.get(context).refresh();
-    SupportUnreadCubit.get(context).refresh();
+    context.read<ChatUnreadCubit>().refresh();
+    context.read<SupportUnreadCubit>().refresh();
 
     // Profile may already be loaded (fetched right after OTP).
     _maybeShowFreeAdsWelcome();
@@ -135,7 +140,7 @@ class LayoutViewState extends State<LayoutView> {
       GuestGuard.requireLogin(context);
       return;
     }
-    LayoutCubit.get(context).changeBottomNav(index);
+    context.read<LayoutCubit>().changeBottomNav(index);
   }
 
   /// First back press shows a hint; a second one within [_exitWindow]

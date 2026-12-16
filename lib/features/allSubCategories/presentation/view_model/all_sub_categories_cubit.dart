@@ -4,7 +4,6 @@ import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/failure.dart';
@@ -19,9 +18,6 @@ import 'all_sub_categories_states.dart';
 /// category does not call the API again.
 class AllSubCategoriesCubit extends Cubit<AllSubCategoriesStates> {
   AllSubCategoriesCubit(this._repo) : super(AllSubCategoriesInitState());
-
-  static AllSubCategoriesCubit get(BuildContext context) =>
-      BlocProvider.of<AllSubCategoriesCubit>(context);
 
   final AllSubCategoriesRepo _repo;
 

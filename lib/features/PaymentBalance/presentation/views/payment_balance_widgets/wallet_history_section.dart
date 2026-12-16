@@ -1,5 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ class WalletHistorySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = WalletCubit.get(context);
+    final cubit = context.read<WalletCubit>();
     final state = this.state;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,7 +28,7 @@ class WalletHistorySection extends StatelessWidget {
             fontSize: 16,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.1,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         const SizedBox(height: 10),

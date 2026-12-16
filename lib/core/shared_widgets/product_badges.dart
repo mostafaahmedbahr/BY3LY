@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -181,7 +182,7 @@ class ProductViewsLabel extends StatelessWidget {
     if (count == null || (!showZero && count <= 0)) {
       return const SizedBox.shrink();
     }
-    final tint = color ?? AppColors.textSecondary;
+    final tint = color ?? context.colors.textSecondary;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

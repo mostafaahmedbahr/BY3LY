@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/packages_model.dart';
@@ -20,9 +20,9 @@ class PackageCard extends StatelessWidget {
     final features = package.features ?? const <String>[];
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -41,7 +41,7 @@ class PackageCard extends StatelessWidget {
             PackagePriceRow(package: package),
             if (features.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Divider(height: 1, color: AppColors.border),
+              Divider(height: 1, color: context.colors.border),
               const SizedBox(height: 12),
               PackageFeaturesList(features: features),
             ],

@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
@@ -18,7 +18,7 @@ class InstructionHtmlBody extends StatelessWidget {
         'body': Style(
           fontSize: FontSize(14),
           lineHeight: const LineHeight(1.7),
-          color: AppColors.text,
+          color: context.colors.text,
           margin: Margins.zero,
           padding: HtmlPaddings.zero,
         ),
@@ -26,9 +26,9 @@ class InstructionHtmlBody extends StatelessWidget {
           margin: Margins.only(bottom: 10),
           padding: HtmlPaddings.zero,
         ),
-        'h1': _heading(18, AppColors.accent, 8),
-        'h2': _heading(16, AppColors.accent, 8),
-        'h3': _heading(15, AppColors.text, 6),
+        'h1': _heading(18, context.colors.accent, 8),
+        'h2': _heading(16, context.colors.accent, 8),
+        'h3': _heading(15, context.colors.text, 6),
         'ul': Style(
           margin: Margins.only(bottom: 4),
           padding: HtmlPaddings.only(inlineStart: 20),
@@ -42,14 +42,17 @@ class InstructionHtmlBody extends StatelessWidget {
           lineHeight: const LineHeight(1.7),
           margin: Margins.only(bottom: 5),
         ),
-        'strong': Style(fontWeight: FontWeight.bold, color: AppColors.text),
-        'b': Style(fontWeight: FontWeight.bold, color: AppColors.text),
+        'strong': Style(
+          fontWeight: FontWeight.bold,
+          color: context.colors.text,
+        ),
+        'b': Style(fontWeight: FontWeight.bold, color: context.colors.text),
         'a': Style(
-          color: AppColors.accent,
+          color: context.colors.accent,
           textDecoration: TextDecoration.underline,
         ),
         'hr': Style(
-          color: AppColors.border,
+          color: context.colors.border,
           margin: Margins.symmetric(vertical: 10),
         ),
       },

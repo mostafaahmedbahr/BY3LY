@@ -1,8 +1,10 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/features/chat/presentation/views/chat_helpers.dart';
 import 'package:by3ly/features/helpSupportChat/data/models/support_models.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import 'support_image.dart';
 
@@ -24,72 +26,66 @@ class SupportMessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMine = message.sentByMe;
-    final textColor = isMine ? Colors.white : AppColors.text;
+    final textColor = isMine ? Colors.white : context.colors.text;
 
-    return Align(
-          alignment: isMine
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
-          child: Container(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.78,
-            ),
-            margin: const EdgeInsets.symmetric(vertical: 3.5),
-            padding: EdgeInsets.all(message.isImage && !_isDeleted ? 5 : 12),
-            decoration: isMine ? _mineDecoration : _supportDecoration,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!isMine && !_isDeleted) const _SupportTeamTag(),
-                if (_isDeleted)
-                  const _DeletedLabel()
-                else ...[
-                  if (message.isImage)
-                    GestureDetector(
-                      onTap: onImageTap,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
-                          width: 220,
-                          height: 180,
-                          child: SupportNetworkImage(rawUrl: message.image),
-                        ),
-                      ),
-                    ),
-                  if (message.hasBody)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
-                      ),
-                      child: Text(
-                        message.body!,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          height: 1.45,
-                          color: textColor,
-                        ),
-                      ),
-                    ),
-                ],
-                _MessageMeta(
-                  message: message,
-                  textColor: textColor,
-                  showReadReceipt: isMine && !_isDeleted,
-                ),
-              ],
-            ),
+    return _FadeSlideIn(
+      child: Align(
+        alignment: isMine
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: Container(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.78,
           ),
-        )
-        .animate()
-        .fadeIn(duration: 280.ms, curve: Curves.easeOut)
-        .slideY(
-          begin: 0.1,
-          end: 0,
-          duration: 280.ms,
-          curve: Curves.easeOutCubic,
-        );
+          margin: const EdgeInsets.symmetric(vertical: 3.5),
+          padding: EdgeInsets.all(message.isImage && !_isDeleted ? 5 : 12),
+          decoration: isMine ? _mineDecoration : _supportDecoration(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!isMine && !_isDeleted) const _SupportTeamTag(),
+              if (_isDeleted)
+                const _DeletedLabel()
+              else ...[
+                if (message.isImage)
+                  GestureDetector(
+                    onTap: onImageTap,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        width: 220,
+                        height: 180,
+                        child: SupportNetworkImage(rawUrl: message.image),
+                      ),
+                    ),
+                  ),
+                if (message.hasBody)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      message.body!,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        height: 1.45,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+              ],
+              _MessageMeta(
+                message: message,
+                textColor: textColor,
+                showReadReceipt: isMine && !_isDeleted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   static BoxDecoration get _mineDecoration => BoxDecoration(
@@ -113,24 +109,25 @@ class SupportMessageBubble extends StatelessWidget {
     ],
   );
 
-  // A getter, not a const: AppColors.surface/border follow the theme.
-  static BoxDecoration get _supportDecoration => BoxDecoration(
-    color: AppColors.surface,
-    borderRadius: const BorderRadiusDirectional.only(
-      topStart: _corner,
-      topEnd: _corner,
-      bottomStart: _tail,
-      bottomEnd: _corner,
-    ),
-    border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.045),
-        blurRadius: 10,
-        offset: const Offset(0, 3),
-      ),
-    ],
-  );
+  // A method, not a const: the surface/border colors follow the theme.
+  static BoxDecoration _supportDecoration(BuildContext context) =>
+      BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: const BorderRadiusDirectional.only(
+          topStart: _corner,
+          topEnd: _corner,
+          bottomStart: _tail,
+          bottomEnd: _corner,
+        ),
+        border: Border.all(color: context.colors.border.withValues(alpha: 0.6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.045),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      );
 }
 
 /// "Support team" pill shown on staff replies.
@@ -144,7 +141,7 @@ class _SupportTeamTag extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
         decoration: BoxDecoration(
-          color: AppColors.accent.withValues(alpha: 0.1),
+          color: context.colors.accent.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -239,6 +236,30 @@ class _MessageMeta extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Fades the bubble in while sliding it up by 10% of its height, once on mount.
+class _FadeSlideIn extends StatelessWidget {
+  const _FadeSlideIn({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: FractionalTranslation(
+          translation: Offset(0, 0.1 * (1 - t)),
+          child: child,
+        ),
       ),
     );
   }

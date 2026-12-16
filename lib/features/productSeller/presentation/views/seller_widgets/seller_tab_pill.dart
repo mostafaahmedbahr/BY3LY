@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -28,9 +29,9 @@ class SellerTabPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
           borderRadius: radius,
-          color: isActive ? AppColors.mainColor : AppColors.surface,
+          color: isActive ? AppColors.mainColor : context.colors.surface,
           border: Border.all(
-            color: isActive ? AppColors.mainColor : AppColors.border,
+            color: isActive ? AppColors.mainColor : context.colors.border,
             width: 1.1,
           ),
           boxShadow: isActive
@@ -48,7 +49,7 @@ class SellerTabPill extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: isActive ? Colors.white : AppColors.text,
+            color: isActive ? Colors.white : context.colors.text,
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
           ),

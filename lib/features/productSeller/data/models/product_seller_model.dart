@@ -1,45 +1,9 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 // Safe parsing helpers: the API sends ids, counts and flags as int, String
 // or bool depending on the endpoint, so every scalar is normalised before it
 // reaches a typed field. One malformed entry must never take the whole
 // response down.
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  final text = value.toString().trim();
-  return int.tryParse(text) ?? double.tryParse(text)?.toInt();
-}
-
-double? _asDouble(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toDouble();
-  return double.tryParse(value.toString().trim());
-}
-
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-String? _asString(dynamic value) => value?.toString();
-
-Map<String, dynamic>? _asMap(dynamic value) =>
-    value is Map ? Map<String, dynamic>.from(value) : null;
-
-/// Every map entry of [raw] parsed with [fromJson]; anything else is skipped.
-List<T>? _asList<T>(dynamic raw, T Function(Map<String, dynamic>) fromJson) {
-  if (raw is! List) return null;
-  return raw
-      .whereType<Map>()
-      .map((item) => fromJson(Map<String, dynamic>.from(item)))
-      .toList();
-}
-
 /// `GET sellerProduct` envelope. The seller and one page of their products
 /// sit at `data`.
 class ProductSellerModel {
@@ -50,9 +14,9 @@ class ProductSellerModel {
   ProductSellerModel({this.status, this.message, this.data});
 
   ProductSellerModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json['status']);
-    message = _asString(json['message']);
-    final raw = _asMap(json['data']);
+    status = jsonBool(json['status']);
+    message = jsonString(json['message']);
+    final raw = jsonMap(json['data']);
     data = raw == null ? null : ProductSellerData.fromJson(raw);
   }
 
@@ -76,10 +40,10 @@ class ProductSellerData {
   ProductSellerData({this.seller, this.products, this.pagination});
 
   ProductSellerData.fromJson(Map<String, dynamic> json) {
-    final rawSeller = _asMap(json['seller']);
+    final rawSeller = jsonMap(json['seller']);
     seller = rawSeller == null ? null : Seller.fromJson(rawSeller);
-    products = _asList(json['products'], SellerProduct.fromJson);
-    final rawPagination = _asMap(json['pagination']);
+    products = jsonList(json['products'], SellerProduct.fromJson);
+    final rawPagination = jsonMap(json['pagination']);
     pagination = rawPagination == null
         ? null
         : SellerPagination.fromJson(rawPagination);
@@ -116,10 +80,10 @@ class SellerPagination {
   });
 
   SellerPagination.fromJson(Map<String, dynamic> json) {
-    total = _asInt(json['total']);
-    perPage = _asInt(json['per_page']);
-    currentPage = _asInt(json['current_page']);
-    totalPages = _asInt(json['total_pages']);
+    total = jsonInt(json['total']);
+    perPage = jsonInt(json['per_page']);
+    currentPage = jsonInt(json['current_page']);
+    totalPages = jsonInt(json['total_pages']);
   }
 
   Map<String, dynamic> toJson() {
@@ -238,55 +202,55 @@ class SellerProduct {
   });
 
   SellerProduct.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json['id']);
-    name = _asString(json['name']);
-    desc = _asString(json['desc']);
-    description = _asString(json['description']);
-    discount = _asInt(json['discount']);
-    finalPrice = _asInt(json['final_price']);
-    isNegotiable = _asBool(json['is_negotiable']);
-    isUrgent = _asBool(json['is_urgent']);
-    isPaused = _asBool(json['is_paused']);
-    status = _asInt(json['status']);
+    id = jsonInt(json['id']);
+    name = jsonString(json['name']);
+    desc = jsonString(json['desc']);
+    description = jsonString(json['description']);
+    discount = jsonInt(json['discount']);
+    finalPrice = jsonInt(json['final_price']);
+    isNegotiable = jsonBool(json['is_negotiable']);
+    isUrgent = jsonBool(json['is_urgent']);
+    isPaused = jsonBool(json['is_paused']);
+    status = jsonInt(json['status']);
     paymentMethod = json['payment_method'];
     paymentStatus = json['payment_status'];
     publicationFee = json['publication_fee'];
     transferReference = json['transfer_reference'];
     receiptUrl = json['receipt_url'];
-    price = _asString(json['price']);
+    price = jsonString(json['price']);
     oldPrice = json['old_price'];
-    currency = _asString(json['currency']);
+    currency = jsonString(json['currency']);
     shippingType = json['shipping_type'];
     shippingTypeLabel = json['shipping_type_label'];
     condition = json['condition'];
     conditionLabel = json['condition_label'];
-    listingType = _asString(json['listing_type']);
-    listingTypeLabel = _asString(json['listing_type_label']);
+    listingType = jsonString(json['listing_type']);
+    listingTypeLabel = jsonString(json['listing_type_label']);
     furnishing = json['furnishing'];
     furnishingLabel = json['furnishing_label'];
-    final rawSeller = _asMap(json['seller']);
+    final rawSeller = jsonMap(json['seller']);
     seller = rawSeller == null ? null : SellerProductOwner.fromJson(rawSeller);
-    image = _asString(json['image']);
-    location = _asString(json['location']);
-    cityId = _asInt(json['city_id']);
-    centerId = _asInt(json['center_id']);
-    categoryId = _asInt(json['category_id']);
-    categoryType = _asString(json['category_type']);
-    subCategoryId = _asInt(json['sub_category_id']);
-    subCategory = _asString(json['sub_category']);
-    date = _asString(json['date']);
-    images = _asList(json['images'], SellerProductImage.fromJson);
-    rate = _asString(json['rate']);
-    countCommenets = _asInt(json['countCommenets']);
+    image = jsonString(json['image']);
+    location = jsonString(json['location']);
+    cityId = jsonInt(json['city_id']);
+    centerId = jsonInt(json['center_id']);
+    categoryId = jsonInt(json['category_id']);
+    categoryType = jsonString(json['category_type']);
+    subCategoryId = jsonInt(json['sub_category_id']);
+    subCategory = jsonString(json['sub_category']);
+    date = jsonString(json['date']);
+    images = jsonList(json['images'], SellerProductImage.fromJson);
+    rate = jsonString(json['rate']);
+    countCommenets = jsonInt(json['countCommenets']);
     commenets = _asRawList(json['commenets']);
     reviews = _asRawList(json['reviews']);
-    reviewsCount = _asInt(json['reviews_count']);
-    isFavourite = _asBool(json['isFavourite']);
-    model = _asString(json['model']);
-    marka = _asString(json['marka']);
-    type = _asString(json['type']);
-    createdAt = _asString(json['created_at']);
-    views = _asInt(json['views']);
+    reviewsCount = jsonInt(json['reviews_count']);
+    isFavourite = jsonBool(json['isFavourite']);
+    model = jsonString(json['model']);
+    marka = jsonString(json['marka']);
+    type = jsonString(json['type']);
+    createdAt = jsonString(json['created_at']);
+    views = jsonInt(json['views']);
   }
 
   /// The list as sent, or empty when the key is missing or not a list.
@@ -362,8 +326,8 @@ class SellerProductImage {
   SellerProductImage({this.id, this.image});
 
   SellerProductImage.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json['id']);
-    image = _asString(json['image']);
+    id = jsonInt(json['id']);
+    image = jsonString(json['image']);
   }
 
   Map<String, dynamic> toJson() {
@@ -402,16 +366,16 @@ class SellerProductOwner {
   });
 
   SellerProductOwner.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json['id']);
-    name = _asString(json['name']);
-    image = _asString(json['image']);
-    phone = _asString(json['phone']);
-    contactMethod = _asString(json['contact_method']);
-    canChat = _asBool(json['can_chat']);
-    canCall = _asBool(json['can_call']);
-    storeName = _asString(json['store_name']);
-    rating = _asDouble(json['rating']);
-    reviewsCount = _asInt(json['reviews_count']);
+    id = jsonInt(json['id']);
+    name = jsonString(json['name']);
+    image = jsonString(json['image']);
+    phone = jsonString(json['phone']);
+    contactMethod = jsonString(json['contact_method']);
+    canChat = jsonBool(json['can_chat']);
+    canCall = jsonBool(json['can_call']);
+    storeName = jsonString(json['store_name']);
+    rating = jsonDouble(json['rating']);
+    reviewsCount = jsonInt(json['reviews_count']);
   }
 
   Map<String, dynamic> toJson() {
@@ -459,17 +423,17 @@ class Seller {
   });
 
   Seller.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json['id']);
-    name = _asString(json['name']);
-    phone = _asString(json['phone']);
-    contactMethod = _asString(json['contact_method']);
-    canChat = _asBool(json['can_chat']);
-    canCall = _asBool(json['can_call']);
-    storeName = _asString(json['store_name']);
-    image = _asString(json['image']);
-    rating = _asDouble(json['rating']);
-    reviewsCount = _asInt(json['reviews_count']);
-    productsCount = _asInt(json['products_count']);
+    id = jsonInt(json['id']);
+    name = jsonString(json['name']);
+    phone = jsonString(json['phone']);
+    contactMethod = jsonString(json['contact_method']);
+    canChat = jsonBool(json['can_chat']);
+    canCall = jsonBool(json['can_call']);
+    storeName = jsonString(json['store_name']);
+    image = jsonString(json['image']);
+    rating = jsonDouble(json['rating']);
+    reviewsCount = jsonInt(json['reviews_count']);
+    productsCount = jsonInt(json['products_count']);
   }
 
   Map<String, dynamic> toJson() {

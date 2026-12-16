@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:flutter/material.dart';
@@ -53,14 +54,14 @@ class CompactSettingsTile extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: settingsTitleStyle,
+                    style: settingsTitleStyle(context),
                   ),
                 ),
                 trailing ??
                     Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 14,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
               ],
             ),
@@ -71,11 +72,11 @@ class CompactSettingsTile extends StatelessWidget {
   }
 }
 
-/// A getter, not a cached `final`: the color must follow the current theme.
-TextStyle get settingsTitleStyle => AppStyles.textStyle14W500Black.copyWith(
-  fontSize: 13.5,
-  fontWeight: FontWeight.w600,
-);
+/// Takes the context: the color must follow the current theme.
+TextStyle settingsTitleStyle(BuildContext context) =>
+    AppStyles.textStyle14W500Black(
+      context,
+    ).copyWith(fontSize: 13.5, fontWeight: FontWeight.w600);
 
 /// 36×36 tinted square holding a settings icon; white in dark mode.
 class SettingsIconBox extends StatelessWidget {
@@ -136,7 +137,7 @@ class SettingsDivider extends StatelessWidget {
       thickness: 0.7,
       indent: 60,
       endIndent: 12,
-      color: AppColors.border,
+      color: context.colors.border,
     );
   }
 }

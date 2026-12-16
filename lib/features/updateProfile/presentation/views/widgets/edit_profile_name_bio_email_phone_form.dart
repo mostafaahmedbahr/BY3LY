@@ -1,5 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/app_validator/app_validator.dart';
 import 'package:by3ly/features/updateProfile/presentation/view_model/update_profile_data_cubit.dart';
@@ -36,7 +36,7 @@ class _EditProfileNameBioEmailPhoneFormState
   Widget build(BuildContext context) {
     return BlocBuilder<UpdateProfileDataCubit, UpdateProfileDataStates>(
       builder: (context, state) {
-        final updateProfileDataCubit = UpdateProfileDataCubit.get(context);
+        final updateProfileDataCubit = context.read<UpdateProfileDataCubit>();
         return Column(
           children: [
             CustomTextFormField(
@@ -71,7 +71,7 @@ class _EditProfileNameBioEmailPhoneFormState
                 child: SvgPicture.asset(
                   AppImages.phone,
                   colorFilter: ColorFilter.mode(
-                    AppColors.textSecondary,
+                    context.colors.textSecondary,
                     BlendMode.srcIn,
                   ),
                 ),

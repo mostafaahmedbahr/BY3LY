@@ -1,9 +1,10 @@
-﻿import 'dart:async';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'dart:async';
 
 import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/features/productsFilter/data/models/products_filter.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/all_products_search_model.dart';
@@ -21,9 +22,6 @@ class SearchCubit extends Cubit<SearchStates> {
       if (hasLoaded) getAllProductsForSearch();
     });
   }
-
-  static SearchCubit get(BuildContext context) =>
-      BlocProvider.of<SearchCubit>(context);
 
   final SearchRepos searchRepos;
   late final StreamSubscription<void> _adsChangesSub;
@@ -123,7 +121,7 @@ class SearchCubit extends Cubit<SearchStates> {
   }
 
   void _fail(String? message, {required bool loadMore}) {
-    final error = message ?? 'Something went wrong';
+    final error = message ?? LocaleKeys.errorUnexpected.tr();
     logWarning('SearchCubit failed: $error');
     emit(
       loadMore ? SearchPaginationErrorState(error) : SearchErrorState(error),

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +17,8 @@ class ImagesPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AddNewAdCubit, AddNewAdStates>(
       builder: (context, state) {
-        final cubit = AddNewAdCubit.get(context);
+        final cubit = context.read<AddNewAdCubit>();
+        final decodeBox = _decodeBox(context);
         return SizedBox(
           height: 108,
           child: ListView.separated(
@@ -31,15 +33,15 @@ class ImagesPicker extends StatelessWidget {
                   index: index,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: Image.network(
-                      url,
+                    child: Image(
+                      image: _resized(NetworkImage(url), decodeBox),
                       width: 104,
                       height: 104,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
                         width: 104,
                         height: 104,
-                        color: AppColors.surfaceVariant,
+                        color: context.colors.surfaceVariant,
                         child: const Icon(Icons.broken_image_outlined),
                       ),
                     ),
@@ -54,8 +56,8 @@ class ImagesPicker extends StatelessWidget {
                   index: index,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: Image.file(
-                      file,
+                    child: Image(
+                      image: _resized(FileImage(file), decodeBox),
                       width: 104,
                       height: 104,
                       fit: BoxFit.cover,
@@ -76,6 +78,24 @@ class ImagesPicker extends StatelessWidget {
       },
     );
   }
+
+  /// Side of the square box images are decoded into. Tiles are 104
+  /// logical px drawn with [BoxFit.cover], so the image's shorter side
+  /// must reach 104 * dpr; fitting into a box twice that size keeps it
+  /// sharp for aspect ratios up to 2:1 while a 12MP photo decodes to
+  /// well under a megapixel instead of ~48MB.
+  static int _decodeBox(BuildContext context) =>
+      (104 * MediaQuery.devicePixelRatioOf(context) * 2).round();
+
+  /// Decodes [provider] downscaled to fit inside a [box] x [box] square,
+  /// keeping the aspect ratio and never upscaling small images.
+  static ImageProvider _resized(ImageProvider provider, int box) => ResizeImage(
+    provider,
+    width: box,
+    height: box,
+    policy: ResizeImagePolicy.fit,
+    allowUpscaling: false,
+  );
 }
 
 /// One picked image with a remove badge and order number.
@@ -126,7 +146,7 @@ class _ImageTile extends StatelessWidget {
                   border: Border.all(color: Colors.white, width: 1.6),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.red.withValues(alpha: 0.45),
+                      color: AppColors.redColor.withValues(alpha: 0.45),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),

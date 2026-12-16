@@ -1,8 +1,8 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
 import 'package:by3ly/features/packages/presentation/view_model/packages_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -19,18 +19,19 @@ import 'payment_option_tile.dart';
 import 'payment_settings_error.dart';
 import 'payment_sheet_header.dart';
 import 'transfer_form.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo.dart';
 
 /// Payment step for a new ad once the package / free ads ran out: the
 /// publishing fee, then the wallet (when the balance covers it) or a
 /// transfer with its receipt. Does nothing while payments are off.
 Future<void> showAdPaymentSheet(BuildContext context) {
   if (!context.read<ProfileCubit>().paymentsEnabled) return Future.value();
-  final adCubit = AddNewAdCubit.get(context);
+  final adCubit = context.read<AddNewAdCubit>();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -39,7 +40,7 @@ Future<void> showAdPaymentSheet(BuildContext context) {
         BlocProvider.value(value: adCubit),
         BlocProvider(
           create: (_) =>
-              PackagesCubit(getIt.get<PackagesRepoImpl>())..getPaymentMethods(),
+              PackagesCubit(getIt.get<PackagesRepo>())..getPaymentMethods(),
         ),
       ],
       child: const AdPaymentSheetBody(),
@@ -235,7 +236,7 @@ class _AdPaymentSheetBodyState extends State<AdPaymentSheetBody> {
                     : Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 16,
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                 onTap: submitting
                     ? null

@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +21,10 @@ class WalletHistoryList extends StatelessWidget {
         child: Center(
           child: Text(
             context.tr(LocaleKeys.noPreviousTransactions),
-            style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
+            style: TextStyle(
+              fontSize: 13.5,
+              color: context.colors.textSecondary,
+            ),
           ),
         ),
       );

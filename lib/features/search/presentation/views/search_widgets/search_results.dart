@@ -16,7 +16,7 @@ class SearchResults extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<SearchCubit, SearchStates>(
       builder: (context, state) {
-        final cubit = SearchCubit.get(context);
+        final cubit = context.read<SearchCubit>();
         final nothingShown = cubit.products.isEmpty;
 
         if (state is SearchLoadingState && nothingShown) {
@@ -31,9 +31,10 @@ class SearchResults extends StatelessWidget {
         // Re-filters only when the debounced query changes.
         return BlocBuilder<SearchQueryCubit, String>(
           builder: (context, _) => SearchResultsContent(
-            products: SearchQueryCubit.get(
-              context,
-            ).visibleProducts(cubit.products, cubit.searchFilter),
+            products: context.read<SearchQueryCubit>().visibleProducts(
+              cubit.products,
+              cubit.searchFilter,
+            ),
             paginationState: state,
           ),
         );

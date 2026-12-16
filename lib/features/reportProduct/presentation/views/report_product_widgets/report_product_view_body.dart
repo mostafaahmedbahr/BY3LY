@@ -22,7 +22,7 @@ class ReportProductViewBody extends StatelessWidget {
     return BlocProvider(
       lazy: false,
       create: (context) {
-        final reasons = ReportProductCubit.get(context);
+        final reasons = context.read<ReportProductCubit>();
         final form = ReportFormCubit(
           reasons.reportProductsRepos,
           sellerId: sellerId,

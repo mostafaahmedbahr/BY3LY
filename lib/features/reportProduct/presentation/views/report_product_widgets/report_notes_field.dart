@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -18,14 +19,14 @@ class ReportNotesField extends StatelessWidget {
       children: [
         Text(
           context.tr(LocaleKeys.notes),
-          style: AppStyles.textStyle16W600Black,
+          style: AppStyles.textStyle16W600Black(context),
         ),
         const CustomSizedBox(height: 12),
         CustomTextFormField(
           keyboardType: TextInputType.multiline,
           maxLines: 5,
           hintText: context.tr(LocaleKeys.writeReasonForReport),
-          controller: ReportFormCubit.get(context).notesController,
+          controller: context.read<ReportFormCubit>().notesController,
         ),
       ],
     );

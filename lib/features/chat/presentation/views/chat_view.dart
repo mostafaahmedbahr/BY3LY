@@ -1,6 +1,10 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/shared_widgets/image_source_sheet.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -52,7 +56,7 @@ class _ChatViewState extends State<ChatView> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    final cubit = ChatCubit.get(context);
+    final cubit = context.read<ChatCubit>();
     cubit.init();
   }
 
@@ -78,7 +82,7 @@ class _ChatViewState extends State<ChatView> {
     // The list is reversed: the top (older messages) is maxScrollExtent.
     if (position.pixels < 20) return;
     if (position.pixels >= maxScrollExtent - 180) {
-      ChatCubit.get(context).loadOlderMessages();
+      context.read<ChatCubit>().loadOlderMessages();
     }
   }
 
@@ -100,7 +104,7 @@ class _ChatViewState extends State<ChatView> {
   }
 
   Future<void> _sendText() async {
-    final cubit = ChatCubit.get(context);
+    final cubit = context.read<ChatCubit>();
     final text = _controller.text;
     final sent = await cubit.sendText(text);
     // Only clear what was actually sent; text typed while the request was in
@@ -121,7 +125,7 @@ class _ChatViewState extends State<ChatView> {
     );
     if (picked == null || !mounted) return;
 
-    await ChatCubit.get(context).sendImage(picked.path);
+    await context.read<ChatCubit>().sendImage(picked.path);
   }
 
   Future<void> _deleteMessage(ChatMessageModel message) async {
@@ -132,7 +136,7 @@ class _ChatViewState extends State<ChatView> {
       confirmText: context.tr(LocaleKeys.delete),
     );
     if (!confirmed || !mounted) return;
-    ChatCubit.get(context).deleteMessage(message);
+    context.read<ChatCubit>().deleteMessage(message);
   }
 
   /// Shows a bottom sheet with actions for the long-pressed message.
@@ -161,7 +165,7 @@ class _ChatViewState extends State<ChatView> {
       confirmText: context.tr(LocaleKeys.delete),
     );
     if (!confirmed || !mounted) return;
-    ChatCubit.get(context).deleteConversation();
+    context.read<ChatCubit>().deleteConversation();
   }
 
   void _onStateChanged(BuildContext context, ChatStates state) {
@@ -201,11 +205,10 @@ class _ChatViewState extends State<ChatView> {
       buildWhen: ChatView.shouldRebuild,
       listener: _onStateChanged,
       builder: (context, state) {
-        final cubit = ChatCubit.get(context);
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.colors.background,
           appBar: ChatAppBar(
-            conversation: cubit.conversation,
+            conversation: state.data.conversation,
             isDeletingConversation: state is ChatConversationDeleting,
             onDeleteConversation: _deleteConversation,
           ),
@@ -221,8 +224,8 @@ class _ChatViewState extends State<ChatView> {
                 controller: _controller,
                 onSend: _sendText,
                 onAttach: _pickAndSendImage,
-                isSending: cubit.isSending,
-                isSendingImage: cubit.isSendingImage,
+                isSending: state.data.isSending,
+                isSendingImage: state.data.isSendingImage,
               ),
             ],
           ),

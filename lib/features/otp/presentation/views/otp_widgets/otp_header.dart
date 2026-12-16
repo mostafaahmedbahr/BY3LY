@@ -1,4 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +28,7 @@ class OtpHeader extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
                 height: 1.2,
-              ).copyWith(color: AppColors.text),
+              ).copyWith(color: context.colors.text),
             ),
           ],
         ),
@@ -36,11 +38,11 @@ class OtpHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             height: 1.5,
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
           ),
         ),
         const SizedBox(height: 10),
-        _EmailChip(email: OtpCubit.get(context).email),
+        _EmailChip(email: context.read<OtpCubit>().email),
       ],
     );
   }

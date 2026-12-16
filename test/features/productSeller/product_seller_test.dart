@@ -30,6 +30,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:by3ly/features/chat/data/repos/chat_repository.dart';
 
 final Map<String, dynamic> _sellerJson = {
   'status': true,
@@ -244,16 +245,16 @@ void main() {
   // The foreign-profile hero CTA builds a StartChatButton whose cubit
   // resolves the chat repository straight from the service locator.
   setUp(() {
-    if (!getIt.isRegistered<ChatRepositoryImpl>()) {
-      getIt.registerSingleton<ChatRepositoryImpl>(
+    if (!getIt.isRegistered<ChatRepository>()) {
+      getIt.registerSingleton<ChatRepository>(
         ChatRepositoryImpl(ApiService(Dio())),
       );
     }
   });
 
   tearDown(() async {
-    if (getIt.isRegistered<ChatRepositoryImpl>()) {
-      await getIt.unregister<ChatRepositoryImpl>();
+    if (getIt.isRegistered<ChatRepository>()) {
+      await getIt.unregister<ChatRepository>();
     }
   });
 

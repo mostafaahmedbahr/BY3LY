@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,7 @@ class DetailsStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = AddNewAdCubit.get(context);
+    final cubit = context.read<AddNewAdCubit>();
     return Column(
       children: [
         CustomTextFormField(

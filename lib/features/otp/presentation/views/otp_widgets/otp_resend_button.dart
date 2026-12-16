@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -14,7 +15,7 @@ class OtpResendButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = OtpCubit.get(context);
+    final cubit = context.read<OtpCubit>();
     return Center(
       child: BlocBuilder<OtpCubit, OtpStates>(
         buildWhen: (previous, current) =>
@@ -66,7 +67,7 @@ class _Countdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.textSecondary.withValues(alpha: 0.85);
+    final color = context.colors.textSecondary.withValues(alpha: 0.85);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

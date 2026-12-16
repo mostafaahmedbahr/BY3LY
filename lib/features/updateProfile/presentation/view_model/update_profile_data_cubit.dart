@@ -1,3 +1,4 @@
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'dart:io';
 
@@ -14,9 +15,6 @@ import 'package:by3ly/features/updateProfile/presentation/view_model/update_prof
 class UpdateProfileDataCubit extends Cubit<UpdateProfileDataStates> {
   UpdateProfileDataCubit(this.updateProfileDataRepos)
     : super(UpdateProfileDataInitState());
-
-  static UpdateProfileDataCubit get(BuildContext context) =>
-      BlocProvider.of<UpdateProfileDataCubit>(context);
 
   final UpdateProfileDataRepos updateProfileDataRepos;
 
@@ -63,7 +61,7 @@ class UpdateProfileDataCubit extends Cubit<UpdateProfileDataStates> {
       // the state would stay Loading and the Save button stay disabled.
       logWarning("Error reading picked image: $e");
       profileImage = null;
-      emit(UpdateProfileDataErrorState(e.toString()));
+      emit(UpdateProfileDataErrorState(handleError(e).errMessage));
       return;
     }
 

@@ -20,7 +20,7 @@ class ReportSendButton extends StatelessWidget {
           (previous is ReportFormSubmittingState) !=
           (current is ReportFormSubmittingState),
       builder: (context, state) {
-        final cubit = ReportFormCubit.get(context);
+        final cubit = context.read<ReportFormCubit>();
         final submitting = cubit.isSubmitting;
         return SizedBox(
           width: double.infinity,

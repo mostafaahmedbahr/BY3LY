@@ -1,6 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -31,18 +31,18 @@ class LegalInfoTile extends StatelessWidget {
           context.tr(LocaleKeys.legalInfo),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: settingsTitleStyle,
+          style: settingsTitleStyle(context),
         ),
         subtitle: Text(
           context.tr(LocaleKeys.legalInfoMsg),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppStyles.textStyle10W400Gray.copyWith(fontSize: 9.5),
+          style: AppStyles.textStyle10W400Gray(context).copyWith(fontSize: 9.5),
         ),
         trailing: Icon(
           Icons.expand_more_rounded,
           size: 20,
-          color: AppColors.textSecondary,
+          color: context.colors.textSecondary,
         ),
         children: [
           CompactSettingsTile(

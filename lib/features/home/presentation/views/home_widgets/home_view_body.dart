@@ -1,6 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/container_search_widget.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/seeAllBestView/presentation/views/see_all_best_view.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -24,16 +24,22 @@ class HomeViewBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HomeCubit, HomeStates>(
+    return BlocBuilder<HomeCubit, HomeState>(
+      buildWhen: (prev, curr) =>
+          prev.homeModel != curr.homeModel ||
+          prev.homeStatus != curr.homeStatus,
       builder: (context, state) {
         final cubit = context.read<HomeCubit>();
         // Decide on the data, not on a single loading state: getHome() and
         // getBanners() run in parallel and the last emitted state wins, so
         // checking one state would let an empty page flash with no shimmer.
-        final data = cubit.data;
+        final data = state.data;
         if (data == null) {
-          return state is GetHomeDataError
-              ? CustomErrorWidget(error: state.message, onTap: cubit.loadAll)
+          return state.homeStatus == HomeStatus.failure
+              ? CustomErrorWidget(
+                  error: state.homeError ?? "",
+                  onTap: cubit.loadAll,
+                )
               : const HomeLoadingWidget();
         }
         final categories = data.categories ?? [];
@@ -41,8 +47,8 @@ class HomeViewBody extends StatelessWidget {
         final latest = data.latest ?? [];
         final ads = data.ads ?? [];
         return RefreshIndicator(
-          color: AppColors.accent,
-          backgroundColor: AppColors.surface,
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
           onRefresh: cubit.loadAll,
           child: CustomScrollView(
             // Always allow the drag, even when the content fits on screen.

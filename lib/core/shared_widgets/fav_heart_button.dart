@@ -1,7 +1,12 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_cubit.dart';
 import 'package:by3ly/features/fav/presentation/view_model/fav_states.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 /// Shared favourite (heart) button used on every product card in the app.
@@ -137,7 +142,7 @@ class _FavHeartButtonState extends State<FavHeartButton> {
       child: Icon(
         key: ValueKey(isFav),
         isFav ? Icons.favorite : Icons.favorite_border,
-        color: isFav ? widget.favIconColor : AppColors.textSecondary,
+        color: isFav ? widget.favIconColor : context.colors.textSecondary,
         size: widget.iconSize,
       ),
     );
@@ -150,11 +155,11 @@ class _FavHeartButtonState extends State<FavHeartButton> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: widget.bordered
-              ? AppColors.surface
+              ? context.colors.surface
               : Colors.grey.withValues(alpha: 0.5),
           border: widget.bordered
               ? Border.all(
-                  color: isFav ? AppColors.redColor : AppColors.border,
+                  color: isFav ? AppColors.redColor : context.colors.border,
                   width: 1.2,
                 )
               : null,

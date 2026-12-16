@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -17,9 +18,9 @@ class PremiumStepIndicator extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+        border: Border.all(color: context.colors.border.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -91,11 +92,11 @@ class _StepDot extends StatelessWidget {
                     colors: [AppColors.mainColor, AppColors.secondColor],
                   )
                 : null,
-            color: highlighted ? null : AppColors.surfaceVariant,
+            color: highlighted ? null : context.colors.surfaceVariant,
             border: Border.all(
               color: highlighted
                   ? Colors.transparent
-                  : AppColors.border.withValues(alpha: 0.8),
+                  : context.colors.border.withValues(alpha: 0.8),
             ),
             boxShadow: current
                 ? [
@@ -111,7 +112,7 @@ class _StepDot extends StatelessWidget {
           child: Icon(
             done ? Icons.check_rounded : icon,
             size: 17,
-            color: highlighted ? Colors.white : AppColors.textSecondary,
+            color: highlighted ? Colors.white : context.colors.textSecondary,
           ),
         ),
         const SizedBox(height: 5),
@@ -126,7 +127,9 @@ class _StepDot extends StatelessWidget {
               fontSize: 8.5,
               height: 1.1,
               fontWeight: current ? FontWeight.w800 : FontWeight.w500,
-              color: current ? AppColors.accent : AppColors.textSecondary,
+              color: current
+                  ? context.colors.accent
+                  : context.colors.textSecondary,
             ),
           ),
         ),
@@ -153,7 +156,7 @@ class _Connector extends StatelessWidget {
           height: 3,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(2),
-            color: filled ? AppColors.mainColor : AppColors.surfaceVariant,
+            color: filled ? AppColors.mainColor : context.colors.surfaceVariant,
           ),
         ),
       ),

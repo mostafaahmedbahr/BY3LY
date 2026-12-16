@@ -30,13 +30,10 @@ class ScreenshotFeedbackController {
     void Function(Uint8List png) onScreenshot,
   ) {
     if (!isSupported) return null;
-    return _channel.receiveBroadcastStream().listen(
-      (_) async {
-        final png = await capture();
-        if (png != null) onScreenshot(png);
-      },
-      onError: (Object e) => logError('ScreenshotFeedback: $e'),
-    );
+    return _channel.receiveBroadcastStream().listen((_) async {
+      final png = await capture();
+      if (png != null) onScreenshot(png);
+    }, onError: (Object e) => logError('ScreenshotFeedback: $e'));
   }
 
   /// Renders the current app frame to PNG, or null if it isn't painted.

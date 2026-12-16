@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +15,7 @@ class ProfileView extends StatelessWidget {
     return Scaffold(
       // Light grey page so the white section cards stand out.
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? AppColors.background
+          ? context.colors.background
           : AppColors.grey2Color,
       appBar: const ProfileAppBar(),
       body: GuestGuard.isGuest

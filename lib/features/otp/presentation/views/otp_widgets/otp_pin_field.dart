@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,7 +15,7 @@ class OtpPinField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = OtpCubit.get(context);
+    final cubit = context.read<OtpCubit>();
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Padding(
@@ -39,10 +40,10 @@ class OtpPinField extends StatelessWidget {
               activeColor: AppColors.mainColor,
               selectedColor: AppColors.mainColor,
               selectedFillColor: AppColors.mainColor.withValues(alpha: 0.12),
-              activeFillColor: AppColors.surface,
-              inactiveFillColor: AppColors.surface,
-              inactiveColor: AppColors.border,
-              disabledColor: AppColors.border,
+              activeFillColor: context.colors.surface,
+              inactiveFillColor: context.colors.surface,
+              inactiveColor: context.colors.border,
+              disabledColor: context.colors.border,
               errorBorderColor: AppColors.redColor,
             ),
             controller: cubit.pinController,

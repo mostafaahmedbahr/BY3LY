@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/views/edit_ad_view.dart';
@@ -56,7 +57,7 @@ abstract final class AdActions {
       icon: Icons.delete_outline_rounded,
     );
     if (confirmed && context.mounted) {
-      await AdvertisementsCubit.get(context).deleteAd(adId: adId);
+      await context.read<AdvertisementsCubit>().deleteAd(adId: adId);
     }
   }
 
@@ -78,7 +79,7 @@ abstract final class AdActions {
       accentColor: pause ? AppColors.mainColor : AdPalette.resume,
     );
     if (!confirmed || !context.mounted) return;
-    final cubit = AdvertisementsCubit.get(context);
+    final cubit = context.read<AdvertisementsCubit>();
     await (pause ? cubit.pauseAd(adId: adId) : cubit.resumeAd(adId: adId));
   }
 

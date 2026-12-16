@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../app_colors/app_colors.dart';
+import '../app_theme/app_palette.dart';
 
 class AppStyles {
   const AppStyles._();
 
-  // Getters, not finals: theme-aware colors must be read on every build.
-  static TextStyle get textStyle20BoldGreen => TextStyle(
-    color: AppColors.accent,
+  // Theme-aware styles take the context to read the active palette.
+  static TextStyle textStyle20BoldGreen(BuildContext context) => TextStyle(
+    color: context.colors.accent,
     fontWeight: FontWeight.bold,
     fontSize: 20.sp,
   );
@@ -16,45 +16,45 @@ class AppStyles {
     fontSize: 14,
     color: Colors.white,
   );
-  static TextStyle get textStyle14W500Gray => TextStyle(
+  static TextStyle textStyle14W500Gray(BuildContext context) => TextStyle(
     fontWeight: FontWeight.w500,
     fontSize: 14,
-    color: AppColors.textSecondary,
+    color: context.colors.textSecondary,
   );
 
-  static TextStyle get textStyle10W400Gray => TextStyle(
+  static TextStyle textStyle10W400Gray(BuildContext context) => TextStyle(
     fontWeight: FontWeight.w400,
     fontSize: 10,
-    color: AppColors.textSecondary,
+    color: context.colors.textSecondary,
   );
 
-  static TextStyle get textStyle10W400Green => TextStyle(
+  static TextStyle textStyle10W400Green(BuildContext context) => TextStyle(
     fontWeight: FontWeight.w400,
     fontSize: 10,
-    color: AppColors.accent,
+    color: context.colors.accent,
   );
 
-  static TextStyle get textStyle14W500Black => TextStyle(
+  static TextStyle textStyle14W500Black(BuildContext context) => TextStyle(
     fontWeight: FontWeight.w500,
     fontSize: 14,
-    color: AppColors.text,
+    color: context.colors.text,
   );
 
-  static TextStyle get textStyle16W500Black => TextStyle(
+  static TextStyle textStyle16W500Black(BuildContext context) => TextStyle(
     fontWeight: FontWeight.w500,
     fontSize: 16,
-    color: AppColors.text,
+    color: context.colors.text,
   );
 
-  static TextStyle get textStyle12W600Gary => TextStyle(
+  static TextStyle textStyle12W600Gary(BuildContext context) => TextStyle(
     fontWeight: FontWeight.w600,
     fontSize: 12,
-    color: AppColors.textSecondary,
+    color: context.colors.textSecondary,
   );
 
-  static TextStyle get textStyle16W600Black => TextStyle(
+  static TextStyle textStyle16W600Black(BuildContext context) => TextStyle(
     fontWeight: FontWeight.w600,
     fontSize: 16,
-    color: AppColors.text,
+    color: context.colors.text,
   );
 }

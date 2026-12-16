@@ -1,6 +1,4 @@
-import 'lenient_json.dart';
-
-typedef _J = LenientJson;
+import 'package:by3ly/core/general_models/json_value.dart';
 
 class BannersModel {
   bool? status;
@@ -10,8 +8,8 @@ class BannersModel {
   BannersModel({this.status, this.message, this.banners});
 
   BannersModel.fromJson(Map<String, dynamic> json) {
-    status = _J.boolean(json["status"]);
-    message = _J.string(json["message"]);
+    status = jsonBool(json["status"]);
+    message = jsonString(json["message"]);
     // `data` is either the list itself or a map wrapping it.
     final rawData = json["data"];
     final rawList = rawData is Map
@@ -42,13 +40,13 @@ class BannerItem {
     if (json is String) {
       return BannerItem(image: json.trim().isEmpty ? null : json);
     }
-    final map = _J.map(json);
+    final map = jsonMap(json);
     if (map == null) return BannerItem();
     String? firstOf(List<String> keys) => keys
-        .map((k) => _J.string(map[k]))
+        .map((k) => jsonString(map[k]))
         .firstWhere((v) => v != null, orElse: () => null);
     return BannerItem(
-      id: _J.integer(map["id"]),
+      id: jsonInt(map["id"]),
       image: firstOf(["image", "image_url", "banner", "photo", "url"]),
       title: firstOf(["title", "name"]),
       description: firstOf(["description", "desc"]),

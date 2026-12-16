@@ -1,4 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/notifications_model.dart';
@@ -27,7 +29,7 @@ class NotificationsListItem extends StatelessWidget {
     return InkWell(
       onTap: () {
         if (unread) {
-          NotificationsCubit.get(context).markAsRead(notification.id);
+          context.read<NotificationsCubit>().markAsRead(notification.id);
         }
       },
       borderRadius: BorderRadius.circular(14),
@@ -36,12 +38,12 @@ class NotificationsListItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: unread
               ? AppColors.mainColor.withValues(alpha: 0.07)
-              : AppColors.surface,
+              : context.colors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: unread
                 ? AppColors.mainColor.withValues(alpha: 0.30)
-                : AppColors.border,
+                : context.colors.border,
             width: 1.2,
           ),
         ),
@@ -84,7 +86,7 @@ class NotificationsListItem extends StatelessWidget {
                             fontWeight: unread
                                 ? FontWeight.w800
                                 : FontWeight.w600,
-                            color: AppColors.text,
+                            color: context.colors.text,
                           ),
                         ),
                       ),
@@ -97,7 +99,7 @@ class NotificationsListItem extends StatelessWidget {
                             color: AppColors.redColor,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: AppColors.surface,
+                              color: context.colors.surface,
                               width: 1.5,
                             ),
                           ),
@@ -110,7 +112,7 @@ class NotificationsListItem extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.45,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -120,7 +122,9 @@ class NotificationsListItem extends StatelessWidget {
                     _formatDate(notification.createdAt),
                     style: TextStyle(
                       fontSize: 10.5,
-                      color: AppColors.textSecondary.withValues(alpha: 0.85),
+                      color: context.colors.textSecondary.withValues(
+                        alpha: 0.85,
+                      ),
                       fontWeight: FontWeight.w500,
                     ),
                   ),

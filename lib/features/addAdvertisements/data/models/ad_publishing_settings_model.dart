@@ -1,3 +1,5 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 /// GET /api/ad-publishing-settings: the fixed publishing fee and the
 /// transfer accounts it can be paid to (same shape the website reads).
 class AdPublishingSettingsModel {
@@ -12,7 +14,7 @@ class AdPublishingSettingsModel {
     final raw = data is Map<String, dynamic> ? data : json;
     final methods = raw['payment_methods'];
     return AdPublishingSettingsModel(
-      price: _asDouble(raw['price']),
+      price: jsonDouble(raw['price']),
       currency: raw['currency']?.toString(),
       paymentMethods: methods is List
           ? methods
@@ -59,10 +61,4 @@ String formatAmount(num? value) {
   if (value == null) return '...';
   if (value == value.roundToDouble()) return value.toInt().toString();
   return value.toString();
-}
-
-double? _asDouble(dynamic value) {
-  if (value is num) return value.toDouble();
-  if (value is String) return double.tryParse(value);
-  return null;
 }

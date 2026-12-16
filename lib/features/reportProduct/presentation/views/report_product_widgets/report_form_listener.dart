@@ -26,7 +26,7 @@ class ReportFormListener extends StatelessWidget {
               msg: text.isNotEmpty ? text : context.tr(LocaleKeys.reportSent),
               context: context,
             );
-            if (ReportFormCubit.get(context).flow == ReportFlow.ad) {
+            if (context.read<ReportFormCubit>().flow == ReportFlow.ad) {
               Navigator.maybePop(context, true);
             }
           case ReportFormMissingReasonState():

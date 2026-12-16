@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -16,7 +17,7 @@ class PrivacyPhoneField extends StatelessWidget {
       controller: controller,
       keyboardType: TextInputType.phone,
       hintText: context.tr(LocaleKeys.enterNewPhoneNumber),
-      fillColor: AppColors.surface,
+      fillColor: context.colors.surface,
       radius: 14,
       prefixIcon: const Icon(
         Icons.phone_rounded,

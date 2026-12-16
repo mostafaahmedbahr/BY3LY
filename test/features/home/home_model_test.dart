@@ -233,18 +233,18 @@ void main() {
   });
 
   group('HomeCubit', () {
-    test('getHome success emits GetHomeDataSuccess and stores model', () async {
+    test('getHome success stores the model in the state', () async {
       final cubit = HomeCubit(FakeHomeRepo());
       await cubit.getHome();
-      expect(cubit.state, isA<GetHomeDataSuccess>());
-      expect(cubit.homeModel?.data?.bestView, isNotEmpty);
+      expect(cubit.state.homeStatus, HomeStatus.success);
+      expect(cubit.state.data?.bestView, isNotEmpty);
     });
 
-    test('getHome failure emits GetHomeDataError', () async {
+    test('getHome failure puts the error in the state', () async {
       final cubit = HomeCubit(FakeHomeRepo(homeFails: true));
       await cubit.getHome();
-      expect(cubit.state, isA<GetHomeDataError>());
-      expect((cubit.state as GetHomeDataError).message, 'offline');
+      expect(cubit.state.homeStatus, HomeStatus.failure);
+      expect(cubit.state.homeError, 'offline');
     });
 
     test('getBanners fills banners and drops empty-image items', () async {
@@ -263,14 +263,14 @@ void main() {
         ),
       );
       await cubit.getBanners();
-      expect(cubit.banners.length, 1);
-      expect(cubit.banners.single.image, 'b1.jpg');
+      expect(cubit.state.banners.length, 1);
+      expect(cubit.state.banners.single.image, 'b1.jpg');
     });
 
     test('getBanners failure with no cached banners emits error', () async {
       final cubit = HomeCubit(FakeHomeRepo(bannersFails: true));
       await cubit.getBanners();
-      expect(cubit.state, isA<GetBannersError>());
+      expect(cubit.state.bannersStatus, HomeStatus.failure);
     });
   });
 }

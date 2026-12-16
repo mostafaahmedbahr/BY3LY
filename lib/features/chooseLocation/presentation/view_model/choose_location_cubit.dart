@@ -1,6 +1,5 @@
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/cities_centers_model.dart';
@@ -12,9 +11,6 @@ import 'choose_location_states.dart';
 /// the add-ad and products-filter dropdowns.
 class ChooseLocationCubit extends Cubit<ChooseLocationStates> {
   ChooseLocationCubit(this._repo) : super(ChooseLocationInitial());
-
-  static ChooseLocationCubit get(BuildContext context) =>
-      BlocProvider.of<ChooseLocationCubit>(context);
 
   final ChooseLocationRepos _repo;
 

@@ -1,4 +1,7 @@
-import '../../../../../main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:by3ly/core/utils/app_theme/app_theme_extension.dart';
 
 /// Backend `update_message`, shown under the default text in a soft card.
 class ForceUpdateApiMessage extends StatelessWidget {
@@ -12,7 +15,7 @@ class ForceUpdateApiMessage extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.colors.surfaceVariant,
         borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: context.appBorder.withValues(alpha: 0.5)),
       ),

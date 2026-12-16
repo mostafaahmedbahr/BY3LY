@@ -1,8 +1,8 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/allSubCategories/presentation/views/all_sub_categories_args.dart';
 import 'package:flutter/material.dart';
 
@@ -54,9 +54,9 @@ class CategoriesListItem extends StatelessWidget {
                   height: 54,
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.colors.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border, width: 1),
+                    border: Border.all(color: context.colors.border, width: 1),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.04),
@@ -83,7 +83,7 @@ class CategoriesListItem extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.text,
+                color: context.colors.text,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
               ),

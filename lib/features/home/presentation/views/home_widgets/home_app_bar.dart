@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -18,7 +18,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       toolbarHeight: 70.h,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -28,9 +28,11 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       // Chic & clean — soft bottom divider.
       flexibleSpace: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           border: Border(
-            bottom: BorderSide(color: AppColors.border.withValues(alpha: 0.35)),
+            bottom: BorderSide(
+              color: context.colors.border.withValues(alpha: 0.35),
+            ),
           ),
         ),
       ),

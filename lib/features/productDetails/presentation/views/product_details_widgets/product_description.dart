@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -16,14 +17,14 @@ class ProductDescription extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Divider(height: 1, color: AppColors.border),
+        Divider(height: 1, color: context.colors.border),
         const CustomSizedBox(height: 12),
         Text(
           context.tr(LocaleKeys.desAboutProduct),
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         const CustomSizedBox(height: 6),
@@ -34,7 +35,11 @@ class ProductDescription extends StatelessWidget {
           trimMode: TrimMode.Line,
           trimCollapsedText: context.tr(LocaleKeys.seeMore),
           trimExpandedText: context.tr(LocaleKeys.seeLess),
-          style: TextStyle(fontSize: 13.5, height: 1.6, color: AppColors.text),
+          style: TextStyle(
+            fontSize: 13.5,
+            height: 1.6,
+            color: context.colors.text,
+          ),
           moreStyle: const TextStyle(
             fontSize: 13.5,
             height: 1.6,

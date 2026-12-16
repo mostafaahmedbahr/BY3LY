@@ -1,6 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
-
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 
 /// Small tinted hint used when a section is not applicable yet
 /// (e.g. sub-category before picking a category).
@@ -15,12 +14,12 @@ class FilterDisabledHint extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.colors.surfaceVariant,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
         text,
-        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+        style: TextStyle(fontSize: 12.5, color: context.colors.textSecondary),
       ),
     );
   }

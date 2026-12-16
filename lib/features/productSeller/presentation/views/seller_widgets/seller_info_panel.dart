@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/features/productSeller/data/models/product_seller_model.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -15,13 +15,13 @@ class SellerInfoPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final storeName = seller.displayStoreName;
-    final divider = Divider(height: 20, color: AppColors.border);
+    final divider = Divider(height: 20, color: context.colors.border);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         children: [

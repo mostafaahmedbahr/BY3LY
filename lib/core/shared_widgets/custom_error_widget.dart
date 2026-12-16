@@ -1,9 +1,9 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../lang/locale_keys.dart';
-import '../utils/app_colors/app_colors.dart';
 import '../utils/app_images/app_images.dart';
 
 /// Full-area error state: illustration plus a tappable message that retries.
@@ -42,7 +42,7 @@ class CustomErrorWidget extends StatelessWidget {
                     child: Text(
                       message,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.accent),
+                      style: TextStyle(color: context.colors.accent),
                     ),
                   ),
                 ),

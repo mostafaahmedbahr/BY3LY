@@ -1,4 +1,3 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_theme/app_theme.dart';
 import 'package:by3ly/lang/codegen_loader.g.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -19,7 +18,7 @@ String describeVariant(Locale locale, bool dark) =>
     '${locale.languageCode}/${dark ? 'dark' : 'light'}';
 
 /// Pumps [child] inside the app's real localization, theme and ScreenUtil
-/// setup, and keeps [AppColors.isDark] in step the way MyApp does.
+/// setup, like MyApp does.
 Future<void> pumpCoreWidget(
   WidgetTester tester,
   Widget child, {
@@ -28,8 +27,6 @@ Future<void> pumpCoreWidget(
   List<Widget Function(Widget child)> wrappers = const [],
 }) async {
   final theme = dark ? AppThemes.dark : AppThemes.light;
-  AppThemes.sync(theme);
-  addTearDown(() => AppColors.isDark = false);
 
   Widget body = Scaffold(body: child);
   for (final wrap in wrappers) {

@@ -1,3 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_theme_extension.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -23,7 +25,7 @@ class CompareToggleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CompareCubit, CompareStates>(
       builder: (context, _) {
-        final compareCubit = CompareCubit.get(context);
+        final compareCubit = context.read<CompareCubit>();
         final inBasket = compareCubit.isInBasket(productId);
         return InkWell(
           onTap: () => _toggle(context, compareCubit),
@@ -31,15 +33,17 @@ class CompareToggleButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
               // Theme surface, not plain white: the label uses
-              // AppColors.text, which is white in dark mode.
+              // context.colors.text, which is white in dark mode.
               color: inBasket
                   ? AppColors.mainColor
-                  : AppColors.surface.withValues(alpha: 0.92),
+                  : context.colors.surface.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(24),
               border: inBasket
                   ? null
                   : Border.all(
-                      color: AppColors.isDark ? AppColors.border : Colors.white,
+                      color: context.isDarkMode
+                          ? context.colors.border
+                          : Colors.white,
                       width: 1.2,
                     ),
               boxShadow: [
@@ -58,15 +62,15 @@ class CompareToggleButton extends StatelessWidget {
                   width: 20,
                   height: 20,
                   colorFilter: ColorFilter.mode(
-                    inBasket ? Colors.white : AppColors.accent,
+                    inBasket ? Colors.white : context.colors.accent,
                     BlendMode.srcIn,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   LocaleKeys.compration.tr(),
-                  style: AppStyles.textStyle12W600Gary.copyWith(
-                    color: inBasket ? Colors.white : AppColors.text,
+                  style: AppStyles.textStyle12W600Gary(context).copyWith(
+                    color: inBasket ? Colors.white : context.colors.text,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

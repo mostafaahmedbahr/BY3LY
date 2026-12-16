@@ -1,6 +1,5 @@
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -20,9 +19,6 @@ class PackagesCubit extends Cubit<PackagesStates> {
   PackagesCubit(this.packagesRepo, {ImagePicker? imagePicker})
     : _picker = imagePicker ?? ImagePicker(),
       super(PackagesInitialState());
-
-  static PackagesCubit get(BuildContext context) =>
-      BlocProvider.of<PackagesCubit>(context);
 
   /// The duration tabs, in months. [DurationTabs] labels them by index.
   static const List<int> durationMonths = [1, 3, 6, 12];

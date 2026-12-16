@@ -1,5 +1,7 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/shimmer_loading.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class ConversationsLoadingShimmer extends StatelessWidget {
@@ -18,8 +20,8 @@ class ConversationsLoadingShimmer extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.border),
+          color: context.colors.surface,
+          border: Border.all(color: context.colors.border),
         ),
         child: const Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,13 +62,13 @@ class ConversationsEmpty extends StatelessWidget {
               height: 96,
               width: 96,
               decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.1),
+                color: context.colors.accent.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.forum_outlined,
                 size: 46,
-                color: AppColors.accent,
+                color: context.colors.accent,
               ),
             ),
             const SizedBox(height: 20),
@@ -76,7 +78,7 @@ class ConversationsEmpty extends StatelessWidget {
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             const SizedBox(height: 8),
@@ -86,7 +88,7 @@ class ConversationsEmpty extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 height: 1.6,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
           ],

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -49,10 +50,10 @@ class _FilterIconBox extends StatelessWidget {
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: active ? AppColors.mainColor : AppColors.surface,
+        color: active ? AppColors.mainColor : context.colors.surface,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: active ? AppColors.mainColor : AppColors.border,
+          color: active ? AppColors.mainColor : context.colors.border,
         ),
         boxShadow: [
           BoxShadow(
@@ -66,7 +67,7 @@ class _FilterIconBox extends StatelessWidget {
       ),
       child: Icon(
         Icons.tune,
-        color: active ? AppColors.whiteColor : AppColors.accent,
+        color: active ? AppColors.whiteColor : context.colors.accent,
       ),
     );
   }

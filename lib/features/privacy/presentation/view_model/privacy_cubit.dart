@@ -15,9 +15,6 @@ import 'privacy_states.dart';
 class PrivacyCubit extends Cubit<PrivacyStates> {
   PrivacyCubit(this.privacyRepo) : super(PrivacyInitialState());
 
-  static PrivacyCubit get(BuildContext context) =>
-      BlocProvider.of<PrivacyCubit>(context);
-
   final PrivacyRepo privacyRepo;
 
   /// The contact methods shown before the first `GET settings` response.

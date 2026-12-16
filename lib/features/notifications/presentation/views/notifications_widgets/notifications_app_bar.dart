@@ -86,7 +86,7 @@ class _MarkAllReadAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<NotificationsCubit, NotificationsStates>(
       builder: (context, _) {
-        final cubit = NotificationsCubit.get(context);
+        final cubit = context.read<NotificationsCubit>();
         if (cubit.unreadCount <= 0) return const SizedBox.shrink();
         return IconButton(
           tooltip: context.tr(LocaleKeys.markAllAsRead),
@@ -102,7 +102,7 @@ class _ClearAllAction extends StatelessWidget {
   const _ClearAllAction();
 
   Future<void> _confirmClearAll(BuildContext context) async {
-    final cubit = NotificationsCubit.get(context);
+    final cubit = context.read<NotificationsCubit>();
     if (cubit.notifications.isEmpty) return;
     final confirmed = await AppConfirmDialog.show(
       context,

@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../packages/presentation/views/packages_widgets/packages_formatters.dart';
@@ -20,15 +20,15 @@ class WalletHistoryItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = item.accentColor;
     final method = paymentMethodName(context, item.paymentMethod);
-    final secondary = AppColors.textSecondary;
+    final secondary = context.colors.textSecondary;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -56,7 +56,7 @@ class WalletHistoryItemCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.text,
+                          color: context.colors.text,
                         ),
                       ),
                     ),
@@ -113,7 +113,7 @@ class WalletHistoryItemCard extends StatelessWidget {
                 ],
                 if (item.hasReceipt) ...[
                   const SizedBox(height: 8),
-                  Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: context.colors.border),
                   const SizedBox(height: 8),
                   WalletViewReceiptButton(
                     onTap: () => showReceiptSheet(context, item.receiptUrl!),

@@ -10,7 +10,6 @@ import '../../../chooseLocation/presentation/view_model/choose_location_cubit.da
 import '../../../fav/presentation/view_model/fav_cubit.dart';
 import '../../../home/presentation/view_model/home_cubit.dart';
 import '../../../notifications/presentation/view_model/notifications_cubit.dart';
-import '../../../privacy/presentation/view_model/privacy_cubit.dart';
 import '../../../profile/presentation/view_model/profile_cubit.dart';
 import '../../../reportProduct/presentation/view_model/report_product_cubit.dart';
 import '../../../search/presentation/view_model/search_cubit.dart';
@@ -38,8 +37,6 @@ void refreshLanguageScopedData(BuildContext context) {
     if (!GuestGuard.isGuest) ...{
       'ProfileCubit.getProfile': () =>
           context.read<ProfileCubit>().getProfile(),
-      'PrivacyCubit.getSettings': () =>
-          context.read<PrivacyCubit>().getSettings(),
       'FavCubit.getFavData': () => context.read<FavCubit>().getFavData(),
       'NotificationsCubit.refresh': () =>
           context.read<NotificationsCubit>().refresh(),

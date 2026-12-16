@@ -1,6 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/shared_widgets/last_updated_label.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -18,7 +18,7 @@ class LegalContentViewBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<LegalContentCubit, LegalContentStates>(
       builder: (context, state) {
-        final cubit = LegalContentCubit.get(context);
+        final cubit = context.read<LegalContentCubit>();
         final page = cubit.page;
 
         // A loaded page stays on screen while a refresh runs or fails.
@@ -43,8 +43,8 @@ class LegalContentViewBody extends StatelessWidget {
               ? TextDirection.rtl
               : TextDirection.ltr,
           child: RefreshIndicator(
-            color: AppColors.accent,
-            backgroundColor: AppColors.surface,
+            color: context.colors.accent,
+            backgroundColor: context.colors.surface,
             onRefresh: cubit.getContent,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -55,7 +55,7 @@ class LegalContentViewBody extends StatelessWidget {
                   const SizedBox(height: 16),
                   LastUpdatedLabel(
                     rawUpdatedAt: updatedAt,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ],
               ],

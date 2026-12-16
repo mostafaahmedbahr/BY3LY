@@ -1,10 +1,13 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
 
 import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
-import 'package:by3ly/core/app_services/local_services/local_session.dart';
+import 'package:by3ly/core/app_services/local_services/session_manager.dart';
 import 'package:by3ly/core/app_services/remote_services/force_update_service.dart';
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/extensions/log.dart';
-import 'package:flutter/material.dart';
+import 'package:by3ly/core/shared_cubits/session_scoped.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/profile_data_model.dart';
@@ -12,17 +15,16 @@ import '../../data/repos/profile_repos.dart';
 import 'profile_states.dart';
 
 /// App-wide signed-in user: the profile and the logout.
-class ProfileCubit extends Cubit<ProfileStates> {
+class ProfileCubit extends Cubit<ProfileStates>
+    with SessionScoped<ProfileStates> {
   ProfileCubit(this.profileRepos) : super(ProfileInitialState()) {
+    listenForLogout();
     // Publishing / deleting / pausing an ad changes `ads_limit` on the
     // server, so refresh quietly to keep the remaining-ads count current.
     _adsChangesSub = AdsChanges.stream.listen((_) {
       if (profileModel != null) refreshProfileSilently();
     });
   }
-
-  static ProfileCubit get(BuildContext context) =>
-      BlocProvider.of<ProfileCubit>(context);
 
   final ProfileRepos profileRepos;
   late final StreamSubscription<void> _adsChangesSub;
@@ -83,7 +85,11 @@ class ProfileCubit extends Cubit<ProfileStates> {
         if (model.status == false) {
           logWarning('ProfileCubit getProfile rejected: ${model.message}');
           if (!silent) {
-            emit(ProfileErrorState(model.message ?? 'Something went wrong'));
+            emit(
+              ProfileErrorState(
+                model.message ?? LocaleKeys.errorUnexpected.tr(),
+              ),
+            );
           }
           return;
         }
@@ -117,16 +123,24 @@ class ProfileCubit extends Cubit<ProfileStates> {
     } catch (e) {
       // The repo folds errors into `Left`, but an unexpected throw must
       // never keep the user signed in.
-      serverError = e.toString();
+      serverError = handleError(e).errMessage;
     }
     if (serverError != null) {
       logWarning('ProfileCubit logout server error: $serverError');
     }
 
-    _forgetProfile();
-    await LocalSession.clear();
+    // [onLoggedOut] drops the profile as soon as the session ends.
+    await SessionManager.logout();
     if (isClosed) return;
     emit(ProfileLoggedOutState(message: message, serverError: serverError));
+  }
+
+  /// Every logout path (button, 401, delete account...) ends here. During
+  /// [logout] the state stays [ProfileLoggingOutState] until it finishes.
+  @override
+  void onLoggedOut() {
+    _forgetProfile();
+    if (state is! ProfileLoggingOutState) emit(ProfileInitialState());
   }
 
   void _forgetProfile() {

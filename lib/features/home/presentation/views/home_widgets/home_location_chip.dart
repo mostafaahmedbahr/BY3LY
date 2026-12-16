@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/shared_widgets/profile_info_shimmer.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -55,7 +56,7 @@ class HomeLocationChip extends StatelessWidget {
           }
           final cityName = context.read<ProfileCubit>().user?.cityName ?? '';
           return Material(
-            color: AppColors.surfaceVariant,
+            color: context.colors.surfaceVariant,
             borderRadius: BorderRadius.circular(18.r),
             child: InkWell(
               borderRadius: BorderRadius.circular(18.r),
@@ -77,7 +78,7 @@ class HomeLocationChip extends StatelessWidget {
                       Icon(
                         Icons.keyboard_arrow_down_rounded,
                         size: 16.sp,
-                        color: AppColors.accent,
+                        color: context.colors.accent,
                       ),
                     ],
                   ),
@@ -100,9 +101,11 @@ class _PinBadge extends StatelessWidget {
       width: 30.w,
       height: 30.h,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.25)),
+        border: Border.all(
+          color: context.colors.border.withValues(alpha: 0.25),
+        ),
       ),
       alignment: Alignment.center,
       child: SvgPicture.asset(
@@ -135,7 +138,7 @@ class _CityLabel extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
             fontSize: 9.sp,
             fontWeight: FontWeight.w600,
             height: 1.0,
@@ -146,7 +149,7 @@ class _CityLabel extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: AppColors.accent,
+            color: context.colors.accent,
             fontSize: 11.5.sp,
             fontWeight: FontWeight.w800,
             height: 1.1,

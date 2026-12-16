@@ -1,25 +1,8 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 // Safe parsing helpers: the API sends the same field as int, String, bool
 // or null depending on the endpoint, so every scalar is normalised before
 // it reaches a typed field.
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toInt();
-  if (value is bool) return value ? 1 : 0;
-  return int.tryParse(value.toString().trim());
-}
-
-String? _asString(dynamic value) => value?.toString();
-
 /// A string that is missing, blank or the literal `"null"` counts as absent.
 String? _nonBlank(String? value) {
   final text = value?.trim();
@@ -36,8 +19,8 @@ class OtpModel {
   OtpModel({this.status, this.message, this.data});
 
   OtpModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]);
-    message = _asString(json["message"]);
+    status = jsonBool(json["status"]);
+    message = jsonString(json["message"]);
     final raw = json["data"];
     data = raw is Map ? OtpData.fromJson(Map<String, dynamic>.from(raw)) : null;
   }
@@ -80,13 +63,13 @@ class OtpData {
     user = rawUser is Map
         ? User.fromJson(Map<String, dynamic>.from(rawUser))
         : null;
-    isActive = _asBool(json["isActive"]) ?? _asBool(json["is_active"]);
-    code = _asString(json["code"] ?? json["otp"]);
-    email = _asString(json["email"]);
-    token = _asString(json["token"]) ?? _asString(json["access_token"]);
-    requiresOtp = _asBool(json["requires_otp"]);
-    otp = _asString(json["otp"]);
-    nextStep = _asString(json["next_step"]);
+    isActive = jsonBool(json["isActive"]) ?? jsonBool(json["is_active"]);
+    code = jsonString(json["code"] ?? json["otp"]);
+    email = jsonString(json["email"]);
+    token = jsonString(json["token"]) ?? jsonString(json["access_token"]);
+    requiresOtp = jsonBool(json["requires_otp"]);
+    otp = jsonString(json["otp"]);
+    nextStep = jsonString(json["next_step"]);
   }
 
   /// The token whichever shape the backend used; null when there is none.
@@ -139,18 +122,18 @@ class User {
   });
 
   User.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    name = _asString(json["name"]);
-    email = _asString(json["email"]);
-    phone = _asString(json["phone"]);
-    image = _asString(json["image"]);
-    token = _asString(json["token"]) ?? _asString(json["access_token"]);
-    centerId = _asInt(json["center_id"]);
-    cityId = _asInt(json["city_id"]);
-    cityName = _asString(json["cityName"]) ?? _asString(json["city_name"]);
+    id = jsonInt(json["id"]);
+    name = jsonString(json["name"]);
+    email = jsonString(json["email"]);
+    phone = jsonString(json["phone"]);
+    image = jsonString(json["image"]);
+    token = jsonString(json["token"]) ?? jsonString(json["access_token"]);
+    centerId = jsonInt(json["center_id"]);
+    cityId = jsonInt(json["city_id"]);
+    cityName = jsonString(json["cityName"]) ?? jsonString(json["city_name"]);
     centerName =
-        _asString(json["centerName"]) ?? _asString(json["center_name"]);
-    createdAt = _asString(json["created_at"]);
+        jsonString(json["centerName"]) ?? jsonString(json["center_name"]);
+    createdAt = jsonString(json["created_at"]);
   }
 
   Map<String, dynamic> toJson() {

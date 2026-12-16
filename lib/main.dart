@@ -5,24 +5,33 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'core/notifications/app_notifications.dart';
+import 'core/routing/session_watcher.dart';
 import 'core/utils/app_initializer.dart';
 import 'features/forceUpdate/presentation/views/force_update_watcher.dart';
 import 'lang/codegen_loader.g.dart';
-import 'main_importants.dart';
+import 'package:flutter/material.dart';
 import 'my_app.dart';
 
 void main() async {
+  // An uncaught error before runApp leaves the user stuck on the native splash,
+  // which is a real crash. After startup, uncaught errors are logged but the
+  // app keeps running, so they are reported as non-fatal.
+  var startupComplete = false;
+
   runZonedGuarded(
     () async {
       await AppInitializer.init();
+      // Reacts to logouts and revoked tokens (tab reset, toast, login).
+      SessionWatcher.start();
 
-      // 🔹 Firebase Crashlytics: capture Flutter framework errors.
-      FlutterError.onError =
-          FirebaseCrashlytics.instance.recordFlutterFatalError;
+      // 🔹 Firebase Crashlytics: Flutter framework errors (build/layout/paint)
+      // show an error widget but do not terminate the app → non-fatal.
+      FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
 
-      // 🔹 Firebase Crashlytics: capture errors outside the Flutter framework.
+      // 🔹 Firebase Crashlytics: uncaught async errors outside the framework
+      // are swallowed (return true) and the app keeps running → non-fatal.
       PlatformDispatcher.instance.onError = (error, stack) {
-        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        FirebaseCrashlytics.instance.recordError(error, stack);
         return true;
       };
 
@@ -51,9 +60,15 @@ void main() async {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         AppNotifications.handleInitialMessage();
       });
+
+      startupComplete = true;
     },
     (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        fatal: !startupComplete,
+      );
     },
   );
 }

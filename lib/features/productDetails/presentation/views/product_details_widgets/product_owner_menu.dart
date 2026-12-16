@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -18,7 +19,7 @@ class ProductOwnerMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       tooltip: '',
-      color: AppColors.surface,
+      color: context.colors.surface,
       icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
       onSelected: (_) => onSelected(),
       itemBuilder: (context) => [
@@ -34,7 +35,7 @@ class ProductOwnerMenu extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 (isPaused ? LocaleKeys.resumeAd : LocaleKeys.pauseAd).tr(),
-                style: TextStyle(color: AppColors.text),
+                style: TextStyle(color: context.colors.text),
               ),
             ],
           ),

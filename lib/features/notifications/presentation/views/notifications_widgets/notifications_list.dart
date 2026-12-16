@@ -23,7 +23,7 @@ class NotificationsList extends StatelessWidget {
 
   bool _onScroll(BuildContext context, ScrollNotification notification) {
     if (notification.metrics.extentAfter <= _loadMoreThreshold) {
-      NotificationsCubit.get(context).loadMore();
+      context.read<NotificationsCubit>().loadMore();
     }
     return false;
   }
@@ -32,7 +32,7 @@ class NotificationsList extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<NotificationsCubit, NotificationsStates>(
       builder: (context, state) {
-        final cubit = NotificationsCubit.get(context);
+        final cubit = context.read<NotificationsCubit>();
         final items = cubit.filteredNotifications;
         final showFooter =
             cubit.isLoadingMore || state is NotificationsLoadMoreError;
@@ -83,7 +83,7 @@ class _DismissibleNotification extends StatelessWidget {
       message: context.tr(LocaleKeys.deleteNotificationConfirm),
     );
     if (confirmed && context.mounted) {
-      NotificationsCubit.get(context).deleteNotification(id);
+      context.read<NotificationsCubit>().deleteNotification(id);
     }
     // The cubit removes the item itself; letting Dismissible remove it too
     // would break the rollback when the delete fails.

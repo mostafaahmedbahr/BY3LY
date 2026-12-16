@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -48,7 +49,7 @@ class PaymentFeeCard extends StatelessWidget {
             icon: Icons.account_balance_wallet_outlined,
             label: context.tr(LocaleKeys.walletBalance),
             value: balanceLabel,
-            valueColor: AppColors.text,
+            valueColor: context.colors.text,
             boldValue: false,
           ),
         ],
@@ -93,7 +94,7 @@ class _FeeRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
         ),

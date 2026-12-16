@@ -36,8 +36,8 @@ class ExternalLinkGuard {
       // Bare host or protocol-relative URL: normalize before parsing so
       // `//evil.com` is still checked against the allowlist.
       candidate = candidate.startsWith('//')
-        ? '$allowedScheme:$candidate'
-        : '$allowedScheme://$candidate';
+          ? '$allowedScheme:$candidate'
+          : '$allowedScheme://$candidate';
     }
 
     final uri = Uri.tryParse(candidate);

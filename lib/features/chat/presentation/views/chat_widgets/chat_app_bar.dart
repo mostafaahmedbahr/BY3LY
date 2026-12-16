@@ -1,4 +1,8 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../data/models/chat_models.dart';
@@ -30,7 +34,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     final productName = conversation.product?.name;
 
     return AppBar(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       surfaceTintColor: AppColors.mainColor,
       shadowColor: AppColors.mainColor,
       bottom: isDeletingConversation
@@ -38,8 +42,8 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
               preferredSize: const Size.fromHeight(_progressHeight),
               child: LinearProgressIndicator(
                 minHeight: _progressHeight,
-                color: AppColors.accent,
-                backgroundColor: AppColors.border,
+                color: context.colors.accent,
+                backgroundColor: context.colors.border,
               ),
             )
           : null,
@@ -51,8 +55,8 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
             width: 38,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surfaceVariant,
-              border: Border.all(color: AppColors.border),
+              color: context.colors.surfaceVariant,
+              border: Border.all(color: context.colors.border),
             ),
             child: CustomNetWorkImage(
               imageUrl: otherUser?.image ?? '',
@@ -73,7 +77,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 if (productName != null)
@@ -83,7 +87,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 10.5,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
               ],
@@ -94,8 +98,8 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         PopupMenuButton<String>(
           enabled: !isDeletingConversation,
-          color: AppColors.surface,
-          icon: Icon(Icons.more_vert_rounded, color: AppColors.text),
+          color: context.colors.surface,
+          icon: Icon(Icons.more_vert_rounded, color: context.colors.text),
           onSelected: (_) => onDeleteConversation(),
           itemBuilder: (context) => [
             PopupMenuItem<String>(
@@ -110,7 +114,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                   const SizedBox(width: 10),
                   Text(
                     context.tr(LocaleKeys.deleteConversation),
-                    style: TextStyle(color: AppColors.text),
+                    style: TextStyle(color: context.colors.text),
                   ),
                 ],
               ),

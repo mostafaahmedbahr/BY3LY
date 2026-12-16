@@ -54,7 +54,7 @@ class LocationSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: Text(title, style: AppStyles.textStyle16W500Black),
+      child: Text(title, style: AppStyles.textStyle16W500Black(context)),
     );
   }
 }

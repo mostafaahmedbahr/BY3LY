@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -35,9 +36,9 @@ class ProductSellerInfo extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
         ),
         child: Row(
           children: [
@@ -46,9 +47,9 @@ class ProductSellerInfo extends StatelessWidget {
               height: 48,
               width: 48,
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
+                color: context.colors.surfaceVariant,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border, width: 1.2),
+                border: Border.all(color: context.colors.border, width: 1.2),
               ),
               child: ClipOval(
                 child: CustomNetWorkImage(
@@ -72,7 +73,7 @@ class ProductSellerInfo extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -80,7 +81,7 @@ class ProductSellerInfo extends StatelessWidget {
                     context.tr(LocaleKeys.viewStore),
                     style: TextStyle(
                       fontSize: 10.5,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],

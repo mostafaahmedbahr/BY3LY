@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -45,7 +46,7 @@ class ProductImagesList extends StatelessWidget {
                     : Colors.transparent,
                 border: Border.all(
                   width: selected ? 2 : 1.2,
-                  color: selected ? AppColors.mainColor : AppColors.border,
+                  color: selected ? AppColors.mainColor : context.colors.border,
                 ),
                 boxShadow: selected
                     ? [

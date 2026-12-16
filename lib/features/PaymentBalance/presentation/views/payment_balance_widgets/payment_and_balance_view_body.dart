@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:page_transition/page_transition.dart';
 
-import '../../../../packages/data/repos/packages_repo_impl.dart';
 import '../../../../packages/presentation/view_model/packages_cubit.dart';
 import '../../../../packages/presentation/views/transfer_view.dart';
 import '../../../../profile/presentation/view_model/profile_cubit.dart';
@@ -15,6 +14,7 @@ import 'wallet_balance_card.dart';
 import 'wallet_current_package_card.dart';
 import 'wallet_history_section.dart';
 import 'wallet_shimmer.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo.dart';
 
 class PaymentAndBalanceViewBody extends StatefulWidget {
   const PaymentAndBalanceViewBody({super.key});
@@ -55,9 +55,9 @@ class _PaymentAndBalanceViewBodyState extends State<PaymentAndBalanceViewBody> {
         type: PageTransitionType.rightToLeft,
         child: MultiBlocProvider(
           providers: [
-            BlocProvider.value(value: WalletCubit.get(context)),
+            BlocProvider.value(value: context.read<WalletCubit>()),
             BlocProvider(
-              create: (_) => PackagesCubit(getIt.get<PackagesRepoImpl>()),
+              create: (_) => PackagesCubit(getIt.get<PackagesRepo>()),
             ),
           ],
           child: const TransferView(topUpMode: true),

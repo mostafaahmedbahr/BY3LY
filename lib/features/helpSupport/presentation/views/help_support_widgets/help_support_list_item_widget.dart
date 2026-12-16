@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -28,7 +29,7 @@ class HelpSupportListItemWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Material(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
@@ -37,7 +38,7 @@ class HelpSupportListItemWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border, width: 1),
+              border: Border.all(color: context.colors.border, width: 1),
             ),
             child: Row(
               children: [
@@ -60,7 +61,7 @@ class HelpSupportListItemWidget extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.text,
+                          color: context.colors.text,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -70,7 +71,7 @@ class HelpSupportListItemWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                         ),
                       ),
                     ],
@@ -84,7 +85,7 @@ class HelpSupportListItemWidget extends StatelessWidget {
                 Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 15,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ],
             ),

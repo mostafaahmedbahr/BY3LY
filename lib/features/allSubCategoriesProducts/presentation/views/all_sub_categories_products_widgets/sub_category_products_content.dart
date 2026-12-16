@@ -1,4 +1,5 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/features/productsFilter/presentation/views/products_filter_widgets/active_filter_chips.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -24,7 +25,7 @@ class SubCategoryProductsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = AllSubCategoriesProductsCubit.get(context);
+    final cubit = context.read<AllSubCategoriesProductsCubit>();
     final filter = cubit.filter;
     final showEmpty = products.isEmpty && !cubit.isLoadingMore;
 
@@ -39,7 +40,7 @@ class SubCategoryProductsContent extends StatelessWidget {
           child: Text(
             '${context.tr(LocaleKeys.productsShow)} (${products.length})',
             style: AppStyles.textStyle14W500White.copyWith(
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
         ),

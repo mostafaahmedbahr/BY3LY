@@ -1,31 +1,8 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 // Safe parsing helpers: the API sends the same field as int, String, bool
 // or null depending on the endpoint, so every scalar is normalised before
 // it reaches a typed field.
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toInt();
-  if (value is bool) return value ? 1 : 0;
-  return int.tryParse(value.toString().trim());
-}
-
-double? _asDouble(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toDouble();
-  return double.tryParse(value.toString().trim());
-}
-
-String? _asString(dynamic value) => value?.toString();
-
 /// The first non-null value among [keys]: the history endpoint has used
 /// both snake_case and camelCase (and a few synonyms) over time.
 dynamic _pick(Map<String, dynamic> json, List<String> keys) {
@@ -51,8 +28,8 @@ class WalletHistoryModel {
   WalletHistoryModel({this.status, this.message, this.history});
 
   WalletHistoryModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json['status']);
-    message = _asString(json['message']);
+    status = jsonBool(json['status']);
+    message = jsonString(json['message']);
     final raw = json['data'];
     if (raw is List) {
       history = _asItems(raw);
@@ -108,21 +85,23 @@ class WalletHistoryItem {
   });
 
   WalletHistoryItem.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json['id']);
-    amount = _asDouble(_pick(json, const ['amount', 'balance']));
-    type = _asString(json['type']);
-    typeLabel = _asString(
+    id = jsonInt(json['id']);
+    amount = jsonDouble(_pick(json, const ['amount', 'balance']));
+    type = jsonString(json['type']);
+    typeLabel = jsonString(
       _pick(json, const ['type_label', 'typeLabel', 'title']),
     );
-    status = _asString(json['status']);
-    statusLabel = _asString(_pick(json, const ['status_label', 'statusLabel']));
-    paymentMethod = _asString(
+    status = jsonString(json['status']);
+    statusLabel = jsonString(
+      _pick(json, const ['status_label', 'statusLabel']),
+    );
+    paymentMethod = jsonString(
       _pick(json, const ['payment_method', 'paymentMethod']),
     );
-    receiptUrl = _asString(
+    receiptUrl = jsonString(
       _pick(json, const ['receipt_url', 'receiptUrl', 'receipt']),
     );
-    createdAt = _asString(
+    createdAt = jsonString(
       _pick(json, const ['created_at', 'createdAt', 'date', 'created']),
     );
   }

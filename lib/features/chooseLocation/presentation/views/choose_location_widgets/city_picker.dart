@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -18,7 +19,7 @@ class CityPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, state) {
-        final cubit = ChooseLocationCubit.get(context);
+        final cubit = context.read<ChooseLocationCubit>();
         if (cubit.cities.isEmpty) {
           return switch (state) {
             CitiesLoadFailed(:final message) => _CitiesLoadError(
@@ -66,7 +67,7 @@ class _CitiesLoadError extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 13, color: context.colors.textSecondary),
           ),
           const SizedBox(height: 8),
           TextButton.icon(

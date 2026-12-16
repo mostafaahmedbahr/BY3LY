@@ -1,8 +1,9 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:collection';
 
 import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 import 'package:by3ly/core/extensions/log.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/my_ads_data_model.dart';
@@ -15,12 +16,9 @@ import 'advertisements_states.dart';
 class AdvertisementsCubit extends Cubit<AdvertisementsStates> {
   AdvertisementsCubit(this._repo) : super(AdvertisementsInitState());
 
-  static AdvertisementsCubit get(BuildContext context) =>
-      BlocProvider.of<AdvertisementsCubit>(context);
-
   final AdvertisementsRepo _repo;
 
-  static const String _fallbackError = 'Something went wrong';
+  static String get _fallbackError => LocaleKeys.errorUnexpected.tr();
 
   // ------------------------------------------------------------- list ---
 

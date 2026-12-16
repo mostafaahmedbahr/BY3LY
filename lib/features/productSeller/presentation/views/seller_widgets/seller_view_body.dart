@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/features/productSeller/data/repos/product_seller_repo.dart';
@@ -29,11 +30,11 @@ class ProductSellerViewBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
-          ProductSellerCubit(repo ?? getIt<ProductSellerRepoImpl>())
+          ProductSellerCubit(repo ?? getIt<ProductSellerRepo>())
             ..getProductSellerData(sellerId: sellerId),
       child: BlocBuilder<ProductSellerCubit, ProductSellerStates>(
         builder: (context, state) {
-          final cubit = ProductSellerCubit.get(context);
+          final cubit = context.read<ProductSellerCubit>();
           final seller = cubit.seller;
 
           if (seller == null) {
@@ -87,7 +88,7 @@ class ProductSellerViewBody extends StatelessWidget {
                           state.error,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Colors.red,
+                            color: AppColors.redColor,
                             fontSize: 12,
                           ),
                         ),

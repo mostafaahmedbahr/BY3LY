@@ -1,7 +1,6 @@
 import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../lang/locale_keys.dart';
@@ -15,9 +14,6 @@ import 'product_details_states.dart';
 class ProductDetailsCubit extends Cubit<ProductDetailsStates> {
   ProductDetailsCubit(this.productDetailsRepo)
     : super(ProductDetailsInitialState());
-
-  static ProductDetailsCubit get(BuildContext context) =>
-      BlocProvider.of<ProductDetailsCubit>(context);
 
   final ProductDetailsRepo productDetailsRepo;
 

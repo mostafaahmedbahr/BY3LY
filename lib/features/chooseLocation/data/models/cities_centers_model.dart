@@ -32,7 +32,11 @@ class AllCitiesAndCentersModel {
 
 /// A governorate.
 class CityModel {
-  const CityModel({required this.id, required this.name, this.centers = const []});
+  const CityModel({
+    required this.id,
+    required this.name,
+    this.centers = const [],
+  });
 
   factory CityModel.fromJson(Map<String, dynamic> json) => CityModel(
     id: readInt(json['id']) ?? 0,

@@ -1,8 +1,12 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../../../../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../view_model/all_sub_categories_cubit.dart';
 import '../../view_model/all_sub_categories_states.dart';
 import 'main_category_info.dart';
@@ -110,7 +114,7 @@ class _EmptySubCategories extends StatelessWidget {
         child: Text(
           context.tr(LocaleKeys.noSubCategoriesYet),
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
       ),
     );

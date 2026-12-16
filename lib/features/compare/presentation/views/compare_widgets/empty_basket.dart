@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -23,7 +24,7 @@ class EmptyBasket extends StatelessWidget {
               width: 112,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.surfaceVariant,
+                color: context.colors.surfaceVariant,
               ),
               child: Icon(
                 Icons.compare_arrows_rounded,
@@ -36,7 +37,7 @@ class EmptyBasket extends StatelessWidget {
               context.tr(LocaleKeys.pickSecondProduct),
               textAlign: TextAlign.center,
               style: AppStyles.textStyle14W500White.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 height: 1.5,
               ),
             ),
@@ -48,7 +49,7 @@ class EmptyBasket extends StatelessWidget {
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
                 label: Text(context.tr(LocaleKeys.back)),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.accent,
+                  foregroundColor: context.colors.accent,
                   side: const BorderSide(color: AppColors.mainColor),
                   padding: const EdgeInsets.symmetric(horizontal: 22),
                   shape: RoundedRectangleBorder(

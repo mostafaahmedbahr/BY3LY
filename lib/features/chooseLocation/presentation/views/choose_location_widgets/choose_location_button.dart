@@ -19,7 +19,7 @@ class ChooseLocationButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, state) {
-        final cubit = ChooseLocationCubit.get(context);
+        final cubit = context.read<ChooseLocationCubit>();
         final enabled = cubit.canSubmit;
         final saving = cubit.isSaving;
 

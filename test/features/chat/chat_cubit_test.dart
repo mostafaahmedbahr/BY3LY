@@ -94,10 +94,10 @@ void main() {
       );
 
       expect(await cubit.sendText('  hi  '), isTrue);
-      expect(cubit.messages.single.id, 10);
-      expect(cubit.conversation.lastMessage?.id, 10);
+      expect(cubit.state.data.messages.single.id, 10);
+      expect(cubit.state.data.conversation.lastMessage?.id, 10);
       expect(cubit.state, isA<ChatMessageSent>());
-      expect(cubit.isSending, isFalse);
+      expect(cubit.state.data.isSending, isFalse);
       await cubit.close();
     });
 
@@ -117,7 +117,7 @@ void main() {
       expect(await cubit.sendText('hi'), isFalse);
       final state = cubit.state as ChatMessageSendError;
       expect(state.message, 'blocked');
-      expect(cubit.messages, isEmpty);
+      expect(cubit.state.data.messages, isEmpty);
       await cubit.close();
     });
 
@@ -140,16 +140,20 @@ void main() {
         type: 'text',
         body: 'secret',
       );
-      cubit.messages.add(original);
-      cubit.conversation = cubit.conversation.copyWith(lastMessage: original);
+      cubit.seedMessages(
+        [original],
+        conversation: cubit.state.data.conversation.copyWith(
+          lastMessage: original,
+        ),
+      );
       repo.deleteMessageResult = right(DeletedMessageResponse(status: true));
 
       await cubit.deleteMessage(original);
 
-      final local = cubit.messages.single;
+      final local = cubit.state.data.messages.single;
       expect(local.isDeleted, isTrue);
       expect(local.body, isNull);
-      expect(cubit.conversation.lastMessage?.isDeleted, isTrue);
+      expect(cubit.state.data.conversation.lastMessage?.isDeleted, isTrue);
       expect(cubit.state, isA<ChatMessageDeleted>());
       await cubit.close();
     });
@@ -157,12 +161,12 @@ void main() {
     test('a failure keeps the message', () async {
       final cubit = buildChat();
       final original = ChatMessageModel(id: 5, isMine: true, body: 'x');
-      cubit.messages.add(original);
+      cubit.seedMessages([original]);
       repo.deleteMessageResult = left(ServerFailure('nope'));
 
       await cubit.deleteMessage(original);
 
-      expect(cubit.messages.single.body, 'x');
+      expect(cubit.state.data.messages.single.body, 'x');
       expect(cubit.state, isA<ChatMessageDeleteError>());
       await cubit.close();
     });

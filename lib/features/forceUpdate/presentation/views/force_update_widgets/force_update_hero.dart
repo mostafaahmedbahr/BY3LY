@@ -1,4 +1,6 @@
-import '../../../../../main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/core/utils/app_images/app_images.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'force_update_badge.dart';
 
 /// Top part of the screen: brand logo fading in and the pulsing update badge

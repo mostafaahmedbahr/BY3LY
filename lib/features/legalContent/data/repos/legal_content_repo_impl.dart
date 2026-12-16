@@ -1,9 +1,9 @@
 import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/app_services/remote_services/end_points.dart';
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
 
 import '../models/legal_content_model.dart';
 import 'legal_content_repo.dart';
@@ -29,11 +29,7 @@ class LegalContentRepoImpl implements LegalContentRepo {
       return right(LegalContentModel.fromJson(response.data));
     } catch (e, s) {
       logWarning('LegalContentRepoImpl($endPoint) error: $e\n$s');
-      return left(
-        e is DioException
-            ? ServerFailure.fromDioError(e)
-            : ServerFailure(e.toString()),
-      );
+      return left(handleError(e));
     }
   }
 }

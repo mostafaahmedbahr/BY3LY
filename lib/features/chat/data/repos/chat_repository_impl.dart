@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
+import '../../../../core/errors/error_handler.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/extensions/log.dart';
 import '../models/chat_models.dart';
@@ -29,7 +30,7 @@ class ChatRepositoryImpl implements ChatRepository {
         }
         return left(ServerFailure.fromDioError(e));
       }
-      return left(ServerFailure(e.toString()));
+      return left(handleError(e));
     }
   }
 

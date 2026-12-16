@@ -1,5 +1,9 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:by3ly/core/shared_widgets/custom_loading.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../data/models/chat_models.dart';
@@ -22,12 +26,22 @@ class ChatMessagesList extends StatelessWidget {
   /// for showing an action sheet (copy / delete / cancel).
   final ValueChanged<ChatMessageModel> onMessageLongPress;
 
+  /// The list only depends on the messages, the older-page loader and the
+  /// loading/error screens; send and delete progress do not touch it.
+  static bool _shouldRebuild(ChatStates previous, ChatStates current) =>
+      !identical(previous.data.messages, current.data.messages) ||
+      previous.data.isLoadingOlder != current.data.isLoadingOlder ||
+      previous is ChatMessagesLoading ||
+      previous is ChatMessagesError ||
+      current is ChatMessagesLoading ||
+      current is ChatMessagesError;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ChatCubit, ChatStates>(
+      buildWhen: _shouldRebuild,
       builder: (context, state) {
-        final cubit = ChatCubit.get(context);
-        final messages = cubit.messages;
+        final messages = state.data.messages;
 
         if (state is ChatMessagesLoading && messages.isEmpty) {
           return const CustomLoading();
@@ -36,7 +50,7 @@ class ChatMessagesList extends StatelessWidget {
         if (state is ChatMessagesError && messages.isEmpty) {
           return CustomErrorWidget(
             error: chatErrorText(state.message),
-            onTap: cubit.loadMessages,
+            onTap: context.read<ChatCubit>().loadMessages,
           );
         }
 
@@ -44,7 +58,7 @@ class ChatMessagesList extends StatelessWidget {
           return _ChatEmpty();
         }
 
-        final showOlderLoader = cubit.isLoadingOlder;
+        final showOlderLoader = state.data.isLoadingOlder;
         return ListView.builder(
           reverse: true,
           controller: scrollController,
@@ -94,13 +108,13 @@ class _ChatEmpty extends StatelessWidget {
               height: 84,
               width: 84,
               decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.1),
+                color: context.colors.accent.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.chat_bubble_outline_rounded,
                 size: 40,
-                color: AppColors.accent,
+                color: context.colors.accent,
               ),
             ),
             const SizedBox(height: 16),
@@ -110,7 +124,7 @@ class _ChatEmpty extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             const SizedBox(height: 6),
@@ -120,7 +134,7 @@ class _ChatEmpty extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.5,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
           ],

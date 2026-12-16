@@ -1,6 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 
-import '../../../../../main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
+import 'package:by3ly/core/utils/app_theme/app_theme_extension.dart';
 import 'force_update_api_message.dart';
 import 'force_update_reveal.dart';
 import 'force_update_store_button.dart';

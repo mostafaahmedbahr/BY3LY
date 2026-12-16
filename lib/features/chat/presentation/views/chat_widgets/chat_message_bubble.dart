@@ -1,4 +1,6 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../data/models/chat_models.dart';
@@ -22,8 +24,10 @@ class ChatMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bubbleColor = _isMine ? AppColors.accent : AppColors.surfaceVariant;
-    final textColor = _isMine ? Colors.white : AppColors.text;
+    final bubbleColor = _isMine
+        ? context.colors.accent
+        : context.colors.surfaceVariant;
+    final textColor = _isMine ? Colors.white : context.colors.text;
 
     return Align(
       alignment: _isMine
@@ -47,8 +51,8 @@ class ChatMessageBubble extends StatelessWidget {
             ),
             border: Border.all(
               color: _isMine
-                  ? AppColors.accent
-                  : AppColors.border.withValues(alpha: 0.7),
+                  ? context.colors.accent
+                  : context.colors.border.withValues(alpha: 0.7),
             ),
           ),
           child: Column(

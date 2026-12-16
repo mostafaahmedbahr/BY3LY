@@ -30,12 +30,13 @@ class _SubCategoryDropdownState extends State<SubCategoryDropdown> {
   Widget build(BuildContext context) {
     return BlocBuilder<AddNewAdCubit, AddNewAdStates>(
       builder: (context, adState) {
-        final adCubit = AddNewAdCubit.get(context);
+        final adCubit = context.read<AddNewAdCubit>();
         if (adCubit.categoryId == null) {
           return DropdownButtonFormField<int>(
             items: const [],
             onChanged: null,
             decoration: dropdownDecoration(
+              context,
               context.tr(LocaleKeys.subCategory),
               prefix: const Icon(
                 Icons.account_tree_outlined,
@@ -50,7 +51,7 @@ class _SubCategoryDropdownState extends State<SubCategoryDropdown> {
             if (state is GetAllSubCategoriesLoading) {
               return const DropdownSpinner();
             }
-            final subs = AllSubCategoriesCubit.get(context).subCategories;
+            final subs = context.read<AllSubCategoriesCubit>().subCategories;
             // Guard: a stale subCategoryId (e.g. category just changed
             // and the new list hasn't arrived) crashes the dropdown.
             final availableIds = subs
@@ -86,6 +87,7 @@ class _SubCategoryDropdownState extends State<SubCategoryDropdown> {
                 adCubit.selectSubCategory(value);
               },
               decoration: dropdownDecoration(
+                context,
                 context.tr(LocaleKeys.subCategory),
                 prefix: const Icon(
                   Icons.account_tree_outlined,

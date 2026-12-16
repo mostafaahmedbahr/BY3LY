@@ -1,12 +1,20 @@
 import 'dart:async';
 
-import '../../../main_importants.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/core/app_services/local_services/cache_token.dart';
+import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
+import '../../app_services/local_services/session_manager.dart';
 import '../../utils/app_consts/storage_keys.dart';
 import 'auth_states.dart';
 
 /// App-wide session state: guest, logged in or logged out.
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit() : super(const AuthInitial());
+  AuthCubit() : super(const AuthInitial()) {
+    // Logout is done by [SessionManager.logout]; this cubit only follows it.
+    _loggedOutSub = SessionManager.loggedOut.listen((_) => _onLoggedOut());
+  }
+
+  late final StreamSubscription<void> _loggedOutSub;
 
   bool isGuest = false;
   String? userToken;
@@ -43,11 +51,15 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthLoggedInState());
   }
 
-  void logout() {
+  void _onLoggedOut() {
     isGuest = false;
     userToken = null;
-    unawaited(CacheTokenManger.clearUserToken());
-    unawaited(CacheHelper.removeData(key: StorageKeys.isGuest));
-    emit(const AuthLoggedOutState());
+    if (!isClosed) emit(const AuthLoggedOutState());
+  }
+
+  @override
+  Future<void> close() async {
+    await _loggedOutSub.cancel();
+    return super.close();
   }
 }

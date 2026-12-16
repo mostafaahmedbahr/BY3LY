@@ -31,10 +31,9 @@ class ProfileSettingsSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Text(
             context.tr(LocaleKeys.settings),
-            style: AppStyles.textStyle16W500Black.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppStyles.textStyle16W500Black(
+              context,
+            ).copyWith(fontSize: 14, fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(height: 8),

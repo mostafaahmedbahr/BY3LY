@@ -1,3 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_theme_extension.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -24,7 +26,10 @@ class InstructionCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_tint(AppColors.mainColor), AppColors.surface],
+            colors: [
+              _tint(context, AppColors.mainColor),
+              context.colors.surface,
+            ],
           ),
           border: Border.all(
             color: AppColors.mainColor.withValues(alpha: 0.22),
@@ -47,20 +52,22 @@ class InstructionCard extends StatelessWidget {
           fontSize: 19,
           fontWeight: FontWeight.w800,
           height: 1.35,
-          color: AppColors.accent,
+          color: context.colors.accent,
         ),
         bodyGap: 12,
       ),
       InstructionBlockType.step => _CardFrame(
         block: block,
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+          border: Border.all(
+            color: context.colors.border.withValues(alpha: 0.7),
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(
-                alpha: AppColors.isDark ? 0.2 : 0.04,
+                alpha: context.isDarkMode ? 0.2 : 0.04,
               ),
               blurRadius: 14,
               offset: const Offset(0, 5),
@@ -88,7 +95,7 @@ class InstructionCard extends StatelessWidget {
           fontSize: 16,
           fontWeight: FontWeight.w800,
           height: 1.4,
-          color: AppColors.text,
+          color: context.colors.text,
         ),
         bodyGap: 12,
       ),
@@ -96,7 +103,7 @@ class InstructionCard extends StatelessWidget {
         block: block,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: _tint(_amber, light: 0.1),
+          color: _tint(context, _amber, light: 0.1),
           border: Border.all(color: _amber.withValues(alpha: 0.35)),
         ),
         leading: const Icon(
@@ -108,7 +115,7 @@ class InstructionCard extends StatelessWidget {
           fontSize: 15,
           fontWeight: FontWeight.w800,
           height: 1.4,
-          color: AppColors.isDark
+          color: context.isDarkMode
               ? const Color(0xFFFBBF24)
               : const Color(0xFF92400E),
         ),
@@ -117,29 +124,34 @@ class InstructionCard extends StatelessWidget {
         block: block,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: _tint(AppColors.mainColor),
+          color: _tint(context, AppColors.mainColor),
           border: Border.all(color: AppColors.mainColor.withValues(alpha: 0.3)),
         ),
         leading: Icon(
           Icons.checklist_rounded,
           size: 21,
-          color: AppColors.accent,
+          color: context.colors.accent,
         ),
         titleStyle: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w800,
           height: 1.4,
-          color: AppColors.accent,
+          color: context.colors.accent,
         ),
       ),
     };
   }
 
   /// [color] blended onto the surface, stronger in dark mode.
-  static Color _tint(Color color, {double light = 0.08, double dark = 0.16}) {
+  static Color _tint(
+    BuildContext context,
+    Color color, {
+    double light = 0.08,
+    double dark = 0.16,
+  }) {
     return Color.alphaBlend(
-      color.withValues(alpha: AppColors.isDark ? dark : light),
-      AppColors.surface,
+      color.withValues(alpha: context.isDarkMode ? dark : light),
+      context.colors.surface,
     );
   }
 }

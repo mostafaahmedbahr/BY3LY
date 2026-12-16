@@ -1,7 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-
-import '../utils/app_colors/app_colors.dart';
 
 /// Empty state: illustration with a short caption.
 class NoDataWidget extends StatelessWidget {
@@ -23,7 +22,7 @@ class NoDataWidget extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: AppColors.accent,
+              color: context.colors.accent,
               fontSize: 24,
             ),
           ),

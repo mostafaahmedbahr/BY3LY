@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -37,9 +38,11 @@ class FormCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+          border: Border.all(
+            color: context.colors.border.withValues(alpha: 0.6),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +87,7 @@ class FormCard extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.2,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                 ),

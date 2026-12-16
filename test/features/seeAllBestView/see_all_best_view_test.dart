@@ -247,10 +247,7 @@ void main() {
       await cubit.getBestViewProducts();
       await Future<void>.delayed(Duration.zero);
 
-      expect(
-        (events.last as SeeAllBestViewErrorState).error,
-        'fetch failed',
-      );
+      expect((events.last as SeeAllBestViewErrorState).error, 'fetch failed');
       expect(cubit.products, isEmpty);
       expect(cubit.hasLoaded, isFalse);
       await sub.cancel();
@@ -273,10 +270,7 @@ void main() {
 
       expect(repo.calls, 2);
       expect(repo.lastPage, 2);
-      expect(cubit.products.map((p) => p.id), [
-        21,
-        22,
-      ]);
+      expect(cubit.products.map((p) => p.id), [21, 22]);
       expect(cubit.isLoadingMore, isFalse);
       expect(cubit.hasMore, isFalse);
       expect(events.last, isA<SeeAllBestViewSuccessState>());

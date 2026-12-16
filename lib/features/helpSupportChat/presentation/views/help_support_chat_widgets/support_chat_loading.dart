@@ -1,4 +1,5 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Shimmer skeleton bubbles shown on the first load — more premium than a
@@ -56,7 +57,7 @@ class _SkeletonRow extends StatelessWidget {
         child: Container(
           height: 46,
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(18),
           ),
         ),

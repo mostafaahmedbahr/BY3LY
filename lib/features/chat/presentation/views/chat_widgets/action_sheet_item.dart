@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -21,7 +22,8 @@ class ActionSheetItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveIconColor =
-        iconColor ?? (isDestructive ? AppColors.redColor : AppColors.accent);
+        iconColor ??
+        (isDestructive ? AppColors.redColor : context.colors.accent);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -39,7 +41,9 @@ class ActionSheetItem extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: isDestructive ? AppColors.redColor : AppColors.text,
+                    color: isDestructive
+                        ? AppColors.redColor
+                        : context.colors.text,
                   ),
                 ),
               ),

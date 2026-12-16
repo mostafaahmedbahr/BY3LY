@@ -1,4 +1,6 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class ChatInputBar extends StatelessWidget {
@@ -22,8 +24,8 @@ class ChatInputBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 8),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+        color: context.colors.surface,
+        border: Border(top: BorderSide(color: context.colors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -41,7 +43,7 @@ class ChatInputBar extends StatelessWidget {
                     )
                   : Icon(
                       Icons.add_photo_alternate_outlined,
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                       size: 22,
                     ),
             ),
@@ -53,30 +55,30 @@ class ChatInputBar extends StatelessWidget {
                 maxLines: 5,
                 textInputAction: TextInputAction.newline,
                 keyboardType: TextInputType.multiline,
-                style: TextStyle(fontSize: 13.5, color: AppColors.text),
+                style: TextStyle(fontSize: 13.5, color: context.colors.text),
                 decoration: InputDecoration(
                   hintText: context.tr(LocaleKeys.writeMessageHint),
                   hintStyle: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                   filled: true,
-                  fillColor: AppColors.surfaceVariant,
+                  fillColor: context.colors.surfaceVariant,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 11,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.colors.border),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: context.colors.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(color: AppColors.accent),
+                    borderSide: BorderSide(color: context.colors.accent),
                   ),
                 ),
               ),
@@ -138,12 +140,12 @@ class _RoundAction extends StatelessWidget {
         decoration: BoxDecoration(
           color: filled
               ? (onTap == null
-                    ? AppColors.accent.withValues(alpha: 0.45)
-                    : AppColors.accent)
-              : AppColors.surfaceVariant,
+                    ? context.colors.accent.withValues(alpha: 0.45)
+                    : context.colors.accent)
+              : context.colors.surfaceVariant,
           shape: BoxShape.circle,
           border: Border.all(
-            color: filled ? Colors.transparent : AppColors.border,
+            color: filled ? Colors.transparent : context.colors.border,
           ),
         ),
         child: Center(child: child),

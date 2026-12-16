@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_nav/new_app_nav.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
@@ -44,7 +44,7 @@ class ChooseLocationViewBody extends StatelessWidget {
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.2,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -57,7 +57,7 @@ class ChooseLocationViewBody extends StatelessWidget {
                       fontSize: 12.5,
                       height: 1.6,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 40),

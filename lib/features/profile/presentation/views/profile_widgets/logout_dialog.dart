@@ -1,10 +1,8 @@
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
-import 'package:by3ly/core/shared_cubits/auth_cubit/auth_cubit.dart';
 import 'package:by3ly/core/shared_widgets/custom_loading.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
-import 'package:by3ly/features/layout/presentation/view_model/layout_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
@@ -48,7 +46,9 @@ class LogoutDialog extends StatelessWidget {
             ),
             CupertinoDialogAction(
               isDestructiveAction: true,
-              onPressed: loggingOut ? null : ProfileCubit.get(context).logout,
+              onPressed: loggingOut
+                  ? null
+                  : context.read<ProfileCubit>().logout,
               child: loggingOut
                   ? const SizedBox(
                       height: 30,
@@ -66,10 +66,9 @@ class LogoutDialog extends StatelessWidget {
     );
   }
 
-  /// The cubit cleared the local session on both outcomes, so the app always
-  /// goes back to login; only the toast differs.
+  /// The cubit ended the session (SessionManager.logout) on both outcomes,
+  /// so the app always goes back to login; only the toast differs.
   void _onLoggedOut(BuildContext context, ProfileLoggedOutState state) {
-    context.read<AuthCubit?>()?.logout();
     if (state.confirmedByServer) {
       final message = state.message;
       if (message != null && message.isNotEmpty) {
@@ -82,7 +81,6 @@ class LogoutDialog extends StatelessWidget {
         context: context,
       );
     }
-    LayoutCubit.pageIndex = 0;
     context.pushNamedAndRemoveAll(Routes.loginView);
   }
 }

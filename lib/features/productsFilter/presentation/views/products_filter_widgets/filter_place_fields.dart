@@ -37,7 +37,7 @@ class FilterPlaceFields extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, state) {
-        final locationCubit = ChooseLocationCubit.get(context);
+        final locationCubit = context.read<ChooseLocationCubit>();
         final cities = locationCubit.cities;
         if (cities.isEmpty) {
           return switch (state) {
@@ -55,6 +55,7 @@ class FilterPlaceFields extends StatelessWidget {
             ? centerId
             : null;
         final centerDecoration = filterFieldDecoration(
+          context,
           context.tr(LocaleKeys.chooseCenter),
           Icons.my_location_outlined,
         );
@@ -71,14 +72,12 @@ class FilterPlaceFields extends StatelessWidget {
                   for (final city in cities)
                     DropdownMenuItem<int>(
                       value: city.id,
-                      child: Text(
-                        city.name,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      child: Text(city.name, overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: onCityChanged,
                 decoration: filterFieldDecoration(
+                  context,
                   context.tr(LocaleKeys.chooseGovernment),
                   Icons.location_city_outlined,
                 ),

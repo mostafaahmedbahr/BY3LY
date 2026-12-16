@@ -1,3 +1,5 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +16,6 @@ import 'report_reason.dart';
 class ReportFormCubit extends Cubit<ReportFormStates> {
   ReportFormCubit(this.repos, {this.sellerId, this.productId})
     : super(ReportFormInitialState());
-
-  static ReportFormCubit get(BuildContext context) =>
-      BlocProvider.of<ReportFormCubit>(context);
 
   final ReportProductsRepos repos;
   final int? sellerId;
@@ -73,7 +72,7 @@ class ReportFormCubit extends Cubit<ReportFormStates> {
           (failure) => left(failure.errMessage),
           (model) => model.status == true
               ? right(model.message)
-              : left(model.message ?? 'Something went wrong'),
+              : left(model.message ?? LocaleKeys.errorUnexpected.tr()),
         );
       case ReportFlow.complaint:
         final result = await repos.addComplaint(
@@ -85,7 +84,7 @@ class ReportFormCubit extends Cubit<ReportFormStates> {
         return result.fold(
           (failure) => left(failure.errMessage),
           (model) => model.status == false
-              ? left(model.message ?? 'Something went wrong')
+              ? left(model.message ?? LocaleKeys.errorUnexpected.tr())
               : right(model.message),
         );
     }

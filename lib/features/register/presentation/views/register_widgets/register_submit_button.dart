@@ -22,7 +22,7 @@ class RegisterSubmitButton extends StatelessWidget {
           (previous is RegisterSubmittingState) !=
           (current is RegisterSubmittingState),
       builder: (context, state) {
-        final cubit = RegisterCubit.get(context);
+        final cubit = context.read<RegisterCubit>();
         if (cubit.isSubmitting) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 4),

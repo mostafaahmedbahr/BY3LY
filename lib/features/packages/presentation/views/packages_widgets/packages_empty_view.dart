@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +16,7 @@ class PackagesEmptyView extends StatelessWidget {
           Icon(
             Icons.card_membership_outlined,
             size: 64,
-            color: AppColors.border,
+            color: context.colors.border,
           ),
           const SizedBox(height: 12),
           Text(
@@ -24,7 +24,7 @@ class PackagesEmptyView extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
         ],

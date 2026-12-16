@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -18,9 +19,11 @@ class WalletCurrentPackageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<PackagesCubit, PackagesStates>(
       builder: (context, state) {
-        final current = PackagesCubit.get(
-          context,
-        ).allPackages.where((p) => p.isSubscribed == true).firstOrNull;
+        final current = context
+            .read<PackagesCubit>()
+            .allPackages
+            .where((p) => p.isSubscribed == true)
+            .firstOrNull;
         if (current == null) return const SizedBox.shrink();
         return _CurrentPackageCard(package: current);
       },
@@ -36,14 +39,14 @@ class _CurrentPackageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const gold = AppColors.yellowColor;
-    final secondary = AppColors.textSecondary;
+    final secondary = context.colors.textSecondary;
     final remainingAds = package.remainingAds;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: gold.withValues(alpha: 0.55), width: 1.3),
         boxShadow: [
@@ -95,7 +98,7 @@ class _CurrentPackageCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 const SizedBox(height: 4),

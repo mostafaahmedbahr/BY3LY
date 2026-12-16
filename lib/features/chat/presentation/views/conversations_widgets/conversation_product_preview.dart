@@ -1,4 +1,7 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../data/models/chat_models.dart';
@@ -14,9 +17,9 @@ class ConversationProductPreview extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.colors.surfaceVariant,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+        border: Border.all(color: context.colors.border.withValues(alpha: 0.5)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -46,7 +49,7 @@ class ConversationProductPreview extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -59,14 +62,14 @@ class ConversationProductPreview extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.accent,
+                          color: context.colors.accent,
                         ),
                       ),
                       Text(
                         LocaleKeys.currencyEgp.tr(),
                         style: TextStyle(
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

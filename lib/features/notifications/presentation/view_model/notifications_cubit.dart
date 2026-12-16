@@ -1,6 +1,8 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/shared_cubits/session_scoped.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/notifications_model.dart';
@@ -14,23 +16,22 @@ enum NotificationReadFilter { all, read, unread }
 ///
 /// Reads and deletes are optimistic: the list and badge update at once and
 /// roll back if the server call fails.
-class NotificationsCubit extends Cubit<NotificationsStates> {
+class NotificationsCubit extends Cubit<NotificationsStates>
+    with SessionScoped<NotificationsStates> {
   NotificationsCubit(this._repo) : super(NotificationsInitial()) {
     // FCM handling in AppNotifications is static and has no BuildContext,
     // so it reaches this cubit through this reference.
     activeInstance = this;
+    listenForLogout();
   }
 
   /// The cubit instance wired into the widget tree (Home badge + list).
   static NotificationsCubit? activeInstance;
 
-  static NotificationsCubit get(BuildContext context) =>
-      BlocProvider.of<NotificationsCubit>(context);
-
   /// Data older than this is refetched when the screen opens.
   static const _staleAfter = Duration(seconds: 30);
 
-  static const _fallbackError = 'Something went wrong';
+  static String get _fallbackError => LocaleKeys.errorUnexpected.tr();
 
   final NotificationsRepo _repo;
 
@@ -126,13 +127,26 @@ class NotificationsCubit extends Cubit<NotificationsStates> {
     silentRefresh();
   }
 
+  @override
+  void onLoggedOut() {
+    _generation++; // Drops any page still loading.
+    _items = const [];
+    unreadCount = 0;
+    readFilter = NotificationReadFilter.all;
+    _currentPage = _lastPage = 1;
+    isLoadingMore = false;
+    _hasPendingUpdate = false;
+    _lastFetchAt = null;
+    emit(NotificationsInitial());
+  }
+
   Future<void> _loadFirstPage({required bool silent}) async {
-    _generation++;
+    final generation = ++_generation;
     isLoadingMore = false;
     if (!silent) emit(NotificationsLoading());
 
     final result = await _repo.getNotifications();
-    if (isClosed) return;
+    if (isClosed || generation != _generation) return;
     result.fold(
       (failure) {
         logWarning('NotificationsCubit load failed: ${failure.errMessage}');
@@ -203,8 +217,9 @@ class NotificationsCubit extends Cubit<NotificationsStates> {
     if (unreadCount > 0) unreadCount--;
     emit(NotificationsChanged());
 
+    final epoch = sessionEpoch;
     final result = await _repo.markAsRead(id);
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     result.fold((failure) {
       logWarning('NotificationsCubit markAsRead failed: ${failure.errMessage}');
       _setRead(id, false);
@@ -223,8 +238,9 @@ class NotificationsCubit extends Cubit<NotificationsStates> {
     unreadCount = 0;
     emit(NotificationsChanged());
 
+    final epoch = sessionEpoch;
     final result = await _repo.markAllAsRead();
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     result.fold((failure) {
       logWarning(
         'NotificationsCubit markAllAsRead failed: ${failure.errMessage}',
@@ -249,8 +265,9 @@ class NotificationsCubit extends Cubit<NotificationsStates> {
     if (!removed.isRead && unreadCount > 0) unreadCount--;
     emit(NotificationsChanged());
 
+    final epoch = sessionEpoch;
     final result = await _repo.delete(id);
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     result.fold((failure) {
       logWarning('NotificationsCubit delete failed: ${failure.errMessage}');
       final at = index.clamp(0, _items.length);
@@ -268,8 +285,9 @@ class NotificationsCubit extends Cubit<NotificationsStates> {
     unreadCount = 0;
     emit(NotificationsChanged());
 
+    final epoch = sessionEpoch;
     final result = await _repo.deleteAll();
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     result.fold(
       (failure) {
         logWarning(

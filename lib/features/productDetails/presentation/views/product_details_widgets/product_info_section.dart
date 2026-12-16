@@ -1,6 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/product_details_model.dart';
@@ -33,7 +33,7 @@ class ProductInfoSection extends StatelessWidget {
             fontSize: 19,
             height: 1.3,
             fontWeight: FontWeight.w800,
-            color: AppColors.text,
+            color: context.colors.text,
             letterSpacing: -0.1,
           ),
         ),

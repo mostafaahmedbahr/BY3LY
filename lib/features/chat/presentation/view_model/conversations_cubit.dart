@@ -1,3 +1,5 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -18,8 +20,6 @@ class ConversationsCubit extends Cubit<ConversationsStates>
 
   final ChatRepository _repository;
   final ChatUnreadCubit _unreadCubit;
-
-  static ConversationsCubit get(dynamic context) => BlocProvider.of(context);
 
   final List<ConversationModel> conversations = [];
 
@@ -102,7 +102,7 @@ class ConversationsCubit extends Cubit<ConversationsStates>
       },
       (data) {
         if (data.status != true || data.data == null) {
-          final message = data.message ?? 'Something went wrong';
+          final message = data.message ?? LocaleKeys.errorUnexpected.tr();
           if (loadMore) {
             emit(ConversationsPaginationError(message));
           } else if (conversations.isEmpty) {

@@ -19,7 +19,7 @@ class SubCategoryProductsResults extends StatelessWidget {
       AllSubCategoriesProductsStates
     >(
       builder: (context, state) {
-        final cubit = AllSubCategoriesProductsCubit.get(context);
+        final cubit = context.read<AllSubCategoriesProductsCubit>();
         switch (state) {
           case AllSubCategoriesProductsInitState() ||
               GetAllSubCategoriesProductsLoading():
@@ -32,9 +32,9 @@ class SubCategoryProductsResults extends StatelessWidget {
             // Re-filters only when the debounced query changes.
             return BlocBuilder<SubCategoryProductsQueryCubit, String>(
               builder: (context, _) => SubCategoryProductsContent(
-                products: SubCategoryProductsQueryCubit.get(
-                  context,
-                ).visibleProducts(cubit.products, cubit.filter),
+                products: context
+                    .read<SubCategoryProductsQueryCubit>()
+                    .visibleProducts(cubit.products, cubit.filter),
                 paginationState: state,
               ),
             );

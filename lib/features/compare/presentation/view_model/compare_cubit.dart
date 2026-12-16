@@ -1,4 +1,4 @@
-﻿import 'package:flutter/widgets.dart';
+import 'package:by3ly/core/shared_cubits/session_scoped.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/compare_model.dart';
@@ -7,11 +7,11 @@ import 'compare_states.dart';
 
 /// App-wide compare basket: up to [maxItems] product ids picked from the
 /// details page, plus their side-by-side data once loaded.
-class CompareCubit extends Cubit<CompareStates> {
-  CompareCubit(this._repo) : super(CompareInitial());
-
-  static CompareCubit get(BuildContext context) =>
-      BlocProvider.of<CompareCubit>(context);
+class CompareCubit extends Cubit<CompareStates>
+    with SessionScoped<CompareStates> {
+  CompareCubit(this._repo) : super(CompareInitial()) {
+    listenForLogout();
+  }
 
   /// Max products in one comparison.
   static const int maxItems = 2;
@@ -68,6 +68,14 @@ class CompareCubit extends Cubit<CompareStates> {
       _products = products;
       emit(CompareLoaded(products));
     });
+  }
+
+  @override
+  void onLoggedOut() {
+    _basket.clear();
+    _products = const [];
+    _request++; // Ignore a load still running.
+    emit(CompareInitial());
   }
 
   void _basketChanged() => emit(CompareBasketChanged(basketIds));

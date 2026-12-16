@@ -1,24 +1,8 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 // Safe parsing helpers: the API sends the same field as int, String, bool
 // or null depending on the endpoint, so every scalar is normalised before
 // it reaches a typed field.
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString().trim());
-}
-
-String? _asString(dynamic value) => value?.toString();
-
 class ProfileModel {
   bool? status;
   String? message;
@@ -27,8 +11,8 @@ class ProfileModel {
   ProfileModel({this.status, this.message, this.data});
 
   ProfileModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]);
-    message = _asString(json["message"]);
+    status = jsonBool(json["status"]);
+    message = jsonString(json["message"]);
     final raw = json["data"];
     data = raw is Map ? Data.fromJson(Map<String, dynamic>.from(raw)) : null;
   }
@@ -56,8 +40,8 @@ class Data {
     user = rawUser is Map
         ? User.fromJson(Map<String, dynamic>.from(rawUser))
         : null;
-    isActive = _asBool(json["isActive"]);
-    requiresOtp = _asBool(json["requires_otp"]);
+    isActive = jsonBool(json["isActive"]);
+    requiresOtp = jsonBool(json["requires_otp"]);
   }
 
   Map<String, dynamic> toJson() {
@@ -133,21 +117,21 @@ class User {
   bool get canPublishFree => (adsLimit ?? 0) > 0;
 
   User.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    name = _asString(json["name"]);
-    email = _asString(json["email"]);
-    phone = _asString(json["phone"]);
-    contactMethod = _asString(json["contact_method"]);
-    contactPhone = _asString(json["contact_phone"]);
-    storeName = _asString(json["store_name"]);
-    storeAddress = _asString(json["store_address"]);
+    id = jsonInt(json["id"]);
+    name = jsonString(json["name"]);
+    email = jsonString(json["email"]);
+    phone = jsonString(json["phone"]);
+    contactMethod = jsonString(json["contact_method"]);
+    contactPhone = jsonString(json["contact_phone"]);
+    storeName = jsonString(json["store_name"]);
+    storeAddress = jsonString(json["store_address"]);
     age = json["age"];
-    image = _asString(json["image"]);
-    token = _asString(json["token"]);
-    walletBalance = _asInt(json["wallet_balance"]);
-    walletCurrency = _asString(json["wallet_currency"]);
-    paymentAvailable = _asBool(json["payment_available"]);
-    adsLimit = _asInt(json["ads_limit"]);
+    image = jsonString(json["image"]);
+    token = jsonString(json["token"]);
+    walletBalance = jsonInt(json["wallet_balance"]);
+    walletCurrency = jsonString(json["wallet_currency"]);
+    paymentAvailable = jsonBool(json["payment_available"]);
+    adsLimit = jsonInt(json["ads_limit"]);
     final rawPackage = json["subscription_package"];
     subscriptionPackage = rawPackage is Map
         ? SubscriptionPackage.fromJson(Map<String, dynamic>.from(rawPackage))
@@ -156,12 +140,12 @@ class User {
     monthlyFreeAds = rawFreeAds is Map
         ? MonthlyFreeAds.fromJson(Map<String, dynamic>.from(rawFreeAds))
         : null;
-    centerId = _asInt(json["center_id"]);
-    cityId = _asInt(json["city_id"]);
-    cityName = _asString(json["cityName"]);
-    centerName = _asString(json["centerName"]);
-    registrationSource = _asString(json["registration_source"]);
-    createdAt = _asString(json["created_at"]);
+    centerId = jsonInt(json["center_id"]);
+    cityId = jsonInt(json["city_id"]);
+    cityName = jsonString(json["cityName"]);
+    centerName = jsonString(json["centerName"]);
+    registrationSource = jsonString(json["registration_source"]);
+    createdAt = jsonString(json["created_at"]);
   }
 
   Map<String, dynamic> toJson() {
@@ -221,14 +205,14 @@ class SubscriptionPackage {
   });
 
   SubscriptionPackage.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    code = _asString(json["code"]);
-    name = _asString(json["name"]);
-    description = _asString(json["description"]);
-    price = _asInt(json["price"]);
-    currency = _asString(json["currency"]);
-    durationDays = _asInt(json["duration_days"]);
-    adsLimit = _asInt(json["ads_limit"]);
+    id = jsonInt(json["id"]);
+    code = jsonString(json["code"]);
+    name = jsonString(json["name"]);
+    description = jsonString(json["description"]);
+    price = jsonInt(json["price"]);
+    currency = jsonString(json["currency"]);
+    durationDays = jsonInt(json["duration_days"]);
+    adsLimit = jsonInt(json["ads_limit"]);
     final rawFeatures = json["features"];
     features = rawFeatures is List
         ? rawFeatures.map((e) => e.toString()).toList()
@@ -268,11 +252,11 @@ class MonthlyFreeAds {
   });
 
   MonthlyFreeAds.fromJson(Map<String, dynamic> json) {
-    limit = _asInt(json["limit"]);
-    used = _asInt(json["used"]);
-    remaining = _asInt(json["remaining"]);
-    startsAt = _asString(json["starts_at"]);
-    expiresAt = _asString(json["expires_at"]);
+    limit = jsonInt(json["limit"]);
+    used = jsonInt(json["used"]);
+    remaining = jsonInt(json["remaining"]);
+    startsAt = jsonString(json["starts_at"]);
+    expiresAt = jsonString(json["expires_at"]);
   }
 
   Map<String, dynamic> toJson() {

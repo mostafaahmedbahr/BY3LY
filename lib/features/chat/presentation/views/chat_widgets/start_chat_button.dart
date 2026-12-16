@@ -1,12 +1,18 @@
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/core/extensions/navigate.dart';
+import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../../../data/repos/chat_repository_impl.dart';
 import '../../view_model/chat_states.dart';
 import '../../view_model/start_chat_cubit.dart';
 import '../chat_helpers.dart';
+import 'package:by3ly/features/chat/data/repos/chat_repository.dart';
 
 /// Starts a conversation from an ad (`productId`) or with a user directly
 /// (`userId`) and opens the chat on success.
@@ -45,7 +51,7 @@ class _StartChatButtonState extends State<StartChatButton> {
   @override
   void initState() {
     super.initState();
-    _cubit = StartChatCubit(getIt<ChatRepositoryImpl>());
+    _cubit = StartChatCubit(getIt<ChatRepository>());
   }
 
   @override
@@ -72,7 +78,7 @@ class _StartChatButtonState extends State<StartChatButton> {
   bool _isSelfChat() {
     int? currentUserId;
     try {
-      currentUserId = ProfileCubit.get(context).user?.id;
+      currentUserId = context.read<ProfileCubit>().user?.id;
     } catch (_) {
       currentUserId = null;
     }

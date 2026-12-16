@@ -4,38 +4,66 @@ import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/routing/app_router.dart';
 import 'package:by3ly/core/security/certificate_pinning.dart';
 import 'package:by3ly/core/security/pin_rotation_manager.dart';
-import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repo_impl.dart';
 import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos_imple.dart';
+import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos.dart';
 import 'package:by3ly/features/advertisements/data/repos/advertisements_repos_imple.dart';
+import 'package:by3ly/features/advertisements/data/repos/advertisements_repos.dart';
 import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';
+import 'package:by3ly/features/allCategories/data/repos/all_categories_repo.dart';
 import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repo_imple.dart';
+import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repo.dart';
 import 'package:by3ly/features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos_imple.dart';
+import 'package:by3ly/features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos.dart';
 import 'package:by3ly/features/changePassword/data/repos/change_password_repo_imple.dart';
+import 'package:by3ly/features/changePassword/data/repos/change_password_repo.dart';
 import 'package:by3ly/features/chat/data/repos/chat_repository_impl.dart';
+import 'package:by3ly/features/chat/data/repos/chat_repository.dart';
 import 'package:by3ly/features/chat/presentation/view_model/chat_unread_cubit.dart';
-import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos.dart';
 import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos_imple.dart';
+import 'package:by3ly/features/chooseLocation/data/repos/choose_location_repos.dart';
 import 'package:by3ly/features/compare/data/repos/compare_repos_imple.dart';
+import 'package:by3ly/features/compare/data/repos/compare_repos.dart';
 import 'package:by3ly/features/deleteAccount/data/repos/delete_account_repos_imple.dart';
+import 'package:by3ly/features/deleteAccount/data/repos/delete_account_repos.dart';
 import 'package:by3ly/features/fav/data/repos/fav_repos_imple.dart';
+import 'package:by3ly/features/fav/data/repos/fav_repos.dart';
 import 'package:by3ly/features/helpSupportChat/data/repos/support_chat_repository_impl.dart';
+import 'package:by3ly/features/helpSupportChat/data/repos/support_chat_repository.dart';
 import 'package:by3ly/features/helpSupportChat/presentation/view_model/support_unread_cubit.dart';
 import 'package:by3ly/features/home/data/repos/home_repo_impl.dart';
+import 'package:by3ly/features/home/data/repos/home_repo.dart';
 import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repo_impl.dart';
+import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repo.dart';
 import 'package:by3ly/features/legalContent/data/repos/legal_content_repo_impl.dart';
+import 'package:by3ly/features/legalContent/data/repos/legal_content_repo.dart';
 import 'package:by3ly/features/login/data/repos/login_repo_impl.dart';
+import 'package:by3ly/features/login/data/repos/login_repo.dart';
 import 'package:by3ly/features/notifications/data/repos/notifications_repo_impl.dart';
+import 'package:by3ly/features/notifications/data/repos/notifications_repo.dart';
 import 'package:by3ly/features/otp/data/repos/otp_repo_impl.dart';
+import 'package:by3ly/features/otp/data/repos/otp_repo.dart';
 import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo.dart';
+import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repo_impl.dart';
+import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repo.dart';
 import 'package:by3ly/features/privacy/data/repos/privacy_repo_impl.dart';
+import 'package:by3ly/features/privacy/data/repos/privacy_repo.dart';
 import 'package:by3ly/features/productDetails/data/repos/product_details_repo_impl.dart';
+import 'package:by3ly/features/productDetails/data/repos/product_details_repo.dart';
 import 'package:by3ly/features/productSeller/data/repos/product_seller_repo_impl.dart';
+import 'package:by3ly/features/productSeller/data/repos/product_seller_repo.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos_imple.dart';
+import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
 import 'package:by3ly/features/register/data/repos/register_repo_imple.dart';
+import 'package:by3ly/features/register/data/repos/register_repo.dart';
 import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos_imple.dart';
+import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos.dart';
 import 'package:by3ly/features/search/data/repos/search_repos_imple.dart';
+import 'package:by3ly/features/search/data/repos/search_repos.dart';
 import 'package:by3ly/features/seeAllBestView/data/repos/see_all_best_view_repo_impl.dart';
+import 'package:by3ly/features/seeAllBestView/data/repos/see_all_best_view_repo.dart';
 import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo_imple.dart';
+import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo.dart';
 
 /// App-wide dependency container.
 final getIt = GetIt.instance;
@@ -57,110 +85,101 @@ Future<void> setup() async {
   pinManager.onAnchorsChanged = (anchors) =>
       reconfigureCertificatePinning(dio, anchors);
   getIt.registerSingleton<ApiService>(ApiService(dio));
-  getIt.registerSingleton<AllCategoriesRepoImpl>(
+  getIt.registerSingleton<AllCategoriesRepo>(
     AllCategoriesRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<RegisterRepoImpl>(
+  getIt.registerSingleton<RegisterRepo>(
     RegisterRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<HomeRepoImpl>(HomeRepoImpl(getIt.get<ApiService>()));
+  getIt.registerSingleton<HomeRepo>(HomeRepoImpl(getIt.get<ApiService>()));
 
-  getIt.registerSingleton<SeeAllBestViewRepoImpl>(
+  getIt.registerSingleton<SeeAllBestViewRepo>(
     SeeAllBestViewRepoImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<LoginRepoImpl>(
-    LoginRepoImpl(getIt.get<ApiService>()),
-  );
+  getIt.registerSingleton<LoginRepo>(LoginRepoImpl(getIt.get<ApiService>()));
 
-  getIt.registerSingleton<ProfileRepoImpl>(
+  getIt.registerSingleton<ProfileRepos>(
     ProfileRepoImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<OtpRepoImpl>(OtpRepoImpl(getIt.get<ApiService>()));
+  getIt.registerSingleton<OtpRepo>(OtpRepoImpl(getIt.get<ApiService>()));
 
   getIt.registerSingleton<ChooseLocationRepos>(
     ChooseLocationReposImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<FavDataRepoImpl>(
-    FavDataRepoImpl(getIt.get<ApiService>()),
-  );
-  getIt.registerSingleton<SearchReposImpl>(
+  getIt.registerSingleton<FavRepos>(FavDataRepoImpl(getIt.get<ApiService>()));
+  getIt.registerSingleton<SearchRepos>(
     SearchReposImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<DeleteAccountReposImpl>(
+  getIt.registerSingleton<DeleteAccountRepos>(
     DeleteAccountReposImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<ProductDetailsRepoImpl>(
+  getIt.registerSingleton<ProductDetailsRepo>(
     ProductDetailsRepoImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<AddAdvertisementsRepoImpl>(
+  getIt.registerSingleton<AddAdvertisementsRepos>(
     AddAdvertisementsRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<AdvertisementsRepoImpl>(
+  getIt.registerSingleton<AdvertisementsRepo>(
     AdvertisementsRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<AllSubCategoriesRepoImpl>(
+  getIt.registerSingleton<AllSubCategoriesRepo>(
     AllSubCategoriesRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<AllSubCategoriesProductsReposImpl>(
+  getIt.registerSingleton<AllSubCategoriesProductsRepos>(
     AllSubCategoriesProductsReposImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<ProductSellerRepoImpl>(
+  getIt.registerSingleton<ProductSellerRepo>(
     ProductSellerRepoImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<HowToMakePurchaseRepoImpl>(
+  getIt.registerSingleton<HowToMakePurchaseRepo>(
     HowToMakePurchaseRepoImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<LegalContentRepoImpl>(
+  getIt.registerSingleton<LegalContentRepo>(
     LegalContentRepoImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<NotificationsRepoImpl>(
+  getIt.registerSingleton<NotificationsRepo>(
     NotificationsRepoImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<ReportProductsReposImpl>(
+  getIt.registerSingleton<ReportProductsRepos>(
     ReportProductsReposImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<UpdateProfileDataRepoImpl>(
+  getIt.registerSingleton<UpdateProfileDataRepos>(
     UpdateProfileDataRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<ChangePasswordRepoImpl>(
+  getIt.registerSingleton<ChangePasswordRepo>(
     ChangePasswordRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<CompareReposImpl>(
-    CompareReposImpl(
-      getIt.get<ApiService>(),
-      getIt.get<ProductDetailsRepoImpl>(),
-    ),
+  getIt.registerSingleton<CompareRepos>(
+    CompareReposImpl(getIt.get<ApiService>(), getIt.get<ProductDetailsRepo>()),
   );
-  getIt.registerSingleton<PackagesRepoImpl>(
+  getIt.registerSingleton<PackagesRepo>(
     PackagesRepoImpl(getIt.get<ApiService>()),
   );
-  getIt.registerSingleton<WalletRepoImpl>(
-    WalletRepoImpl(getIt.get<ApiService>()),
-  );
-  getIt.registerSingleton<PrivacyRepoImpl>(
+  getIt.registerSingleton<WalletRepo>(WalletRepoImpl(getIt.get<ApiService>()));
+  getIt.registerSingleton<PrivacyRepo>(
     PrivacyRepoImpl(getIt.get<ApiService>()),
   );
 
-  getIt.registerSingleton<ChatRepositoryImpl>(
+  getIt.registerSingleton<ChatRepository>(
     ChatRepositoryImpl(getIt.get<ApiService>()),
   );
   getIt.registerSingleton<ChatUnreadCubit>(
-    ChatUnreadCubit(getIt.get<ChatRepositoryImpl>()),
+    ChatUnreadCubit(getIt.get<ChatRepository>()),
   );
 
-  getIt.registerSingleton<SupportChatRepositoryImpl>(
+  getIt.registerSingleton<SupportChatRepository>(
     SupportChatRepositoryImpl(getIt.get<ApiService>()),
   );
   getIt.registerSingleton<SupportUnreadCubit>(
-    SupportUnreadCubit(getIt.get<SupportChatRepositoryImpl>()),
+    SupportUnreadCubit(getIt.get<SupportChatRepository>()),
   );
 }

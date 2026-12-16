@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -26,8 +27,8 @@ class ProfileAvatar extends StatelessWidget {
             width: _size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surfaceVariant,
-              border: Border.all(color: AppColors.surfaceVariant),
+              color: context.colors.surfaceVariant,
+              border: Border.all(color: context.colors.surfaceVariant),
             ),
             child: ClipOval(
               child: CustomNetWorkImage(

@@ -31,7 +31,7 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
   Widget build(BuildContext context) {
     return BlocBuilder<AddNewAdCubit, AddNewAdStates>(
       builder: (context, adState) {
-        final adCubit = AddNewAdCubit.get(context);
+        final adCubit = context.read<AddNewAdCubit>();
         return BlocBuilder<AllCategoriesCubit, AllCategoriesStates>(
           builder: (context, state) {
             if (state is GetAllCategoriesLoading) {
@@ -71,11 +71,12 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
                   return;
                 }
                 adCubit.selectCategory(value);
-                AllSubCategoriesCubit.get(
-                  context,
-                ).getAllSubCategories(categoryId: value);
+                context.read<AllSubCategoriesCubit>().getAllSubCategories(
+                  categoryId: value,
+                );
               },
               decoration: dropdownDecoration(
+                context,
                 context.tr(LocaleKeys.category),
                 prefix: const Icon(
                   Icons.grid_view_rounded,

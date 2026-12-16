@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -51,7 +52,7 @@ class SelectedLocationCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                    ).copyWith(color: AppColors.accent),
+                    ).copyWith(color: context.colors.accent),
                   ),
                 ),
               ],
@@ -68,13 +69,13 @@ class SelectedLocationCard extends StatelessWidget {
                     context.tr(LocaleKeys.change),
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                   const SizedBox(width: 4),
                   Icon(
                     Icons.edit_outlined,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                     size: 17,
                   ),
                 ],

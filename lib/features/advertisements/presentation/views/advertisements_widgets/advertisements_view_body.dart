@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
@@ -48,7 +49,7 @@ class _AdvertisementsViewBodyState extends State<AdvertisementsViewBody> {
   void _onScroll() {
     final position = _scrollController.position;
     if (position.maxScrollExtent - position.pixels <= _loadMoreThreshold) {
-      AdvertisementsCubit.get(context).fetchMyAds(loadMore: true);
+      context.read<AdvertisementsCubit>().fetchMyAds(loadMore: true);
     }
   }
 
@@ -57,13 +58,13 @@ class _AdvertisementsViewBodyState extends State<AdvertisementsViewBody> {
     // Reload after a delete or status change so counters, statuses and
     // the remaining-ads banner reflect the server.
     if (state is DeleteAdSuccessState || state is PauseResumeAdSuccessState) {
-      AdvertisementsCubit.get(context).fetchMyAds();
+      context.read<AdvertisementsCubit>().fetchMyAds();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = AdvertisementsCubit.get(context);
+    final cubit = context.read<AdvertisementsCubit>();
     final paymentsEnabled = context.watch<ProfileCubit>().paymentsEnabled;
     return BlocConsumer<AdvertisementsCubit, AdvertisementsStates>(
       listenWhen: (_, state) => state is AdActionState,
@@ -90,7 +91,10 @@ class _AdvertisementsViewBodyState extends State<AdvertisementsViewBody> {
               const SizedBox(height: 8),
               Text(
                 '${context.tr(LocaleKeys.adsCountLabel)} (${ads.length})',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.colors.textSecondary,
+                ),
               ),
               const SizedBox(height: 10),
               _buildContent(cubit, state, ads),

@@ -1,8 +1,9 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:collection';
 
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/failure.dart';
@@ -18,12 +19,9 @@ import 'all_categories_states.dart';
 class AllCategoriesCubit extends Cubit<AllCategoriesStates> {
   AllCategoriesCubit(this._repo) : super(AllCategoriesInitState());
 
-  static AllCategoriesCubit get(BuildContext context) =>
-      BlocProvider.of<AllCategoriesCubit>(context);
-
   final AllCategoriesRepo _repo;
 
-  static const String _fallbackError = 'Something went wrong';
+  static String get _fallbackError => LocaleKeys.errorUnexpected.tr();
 
   // ------------------------------------------------------ session cache ---
 

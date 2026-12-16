@@ -1,20 +1,25 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 /// Decoration shared by the filter sheet's dropdowns.
-InputDecoration filterFieldDecoration(String label, IconData icon) {
+InputDecoration filterFieldDecoration(
+  BuildContext context,
+  String label,
+  IconData icon,
+) {
   final noBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
     borderSide: BorderSide.none,
   );
   return InputDecoration(
-    fillColor: AppColors.surfaceVariant,
+    fillColor: context.colors.surfaceVariant,
     filled: true,
     prefixIcon: Icon(icon, color: AppColors.mainColor, size: 20),
     labelText: label,
-    labelStyle: TextStyle(color: AppColors.accent, fontSize: 12),
+    labelStyle: TextStyle(color: context.colors.accent, fontSize: 12),
     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     border: noBorder,
     enabledBorder: noBorder,
@@ -62,7 +67,7 @@ class FilterLoadError extends StatelessWidget {
         Expanded(
           child: Text(
             message,
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.colors.textSecondary),
           ),
         ),
         TextButton(
@@ -80,6 +85,6 @@ class FilterNoOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text('-', style: TextStyle(color: AppColors.textSecondary));
+    return Text('-', style: TextStyle(color: context.colors.textSecondary));
   }
 }

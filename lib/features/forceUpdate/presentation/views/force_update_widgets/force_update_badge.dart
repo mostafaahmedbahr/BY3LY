@@ -1,4 +1,6 @@
-import '../../../../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// White disc with the update icon and two expanding gold rings.
 class ForceUpdateBadge extends StatelessWidget {

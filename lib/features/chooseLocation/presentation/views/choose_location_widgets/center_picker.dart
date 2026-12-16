@@ -16,7 +16,7 @@ class CenterPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, state) {
-        final cubit = ChooseLocationCubit.get(context);
+        final cubit = context.read<ChooseLocationCubit>();
         if (cubit.selectedCity == null) return const SizedBox.shrink();
         return LocationPickerSection<CenterModel>(
           title: context.tr(LocaleKeys.center),

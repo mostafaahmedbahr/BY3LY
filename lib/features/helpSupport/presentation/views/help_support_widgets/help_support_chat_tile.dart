@@ -26,7 +26,7 @@ class HelpSupportChatTile extends StatelessWidget {
       ),
     );
     // Staff replies were marked as read inside the chat; sync the badge.
-    if (context.mounted) SupportUnreadCubit.get(context).refresh();
+    if (context.mounted) context.read<SupportUnreadCubit>().refresh();
   }
 
   @override
@@ -38,7 +38,7 @@ class HelpSupportChatTile extends StatelessWidget {
         onTap: () => _openChat(context),
         title: context.tr(LocaleKeys.chat),
         subTitle: context.tr(LocaleKeys.speakWithUsDirectly),
-        unreadCount: SupportUnreadCubit.get(context).count,
+        unreadCount: context.read<SupportUnreadCubit>().count,
       ),
     );
   }

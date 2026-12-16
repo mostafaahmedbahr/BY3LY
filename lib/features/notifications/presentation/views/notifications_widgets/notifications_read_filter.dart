@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -21,7 +22,7 @@ class NotificationsReadFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<NotificationsCubit, NotificationsStates>(
       builder: (context, _) {
-        final cubit = NotificationsCubit.get(context);
+        final cubit = context.read<NotificationsCubit>();
         return Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -56,11 +57,11 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : AppColors.text;
+    final fg = selected ? Colors.white : context.colors.text;
     final countFg = selected ? AppColors.yellowColor : AppColors.mainColor;
 
     return Material(
-      color: selected ? AppColors.mainColor : AppColors.surface,
+      color: selected ? AppColors.mainColor : context.colors.surface,
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -71,7 +72,7 @@ class _FilterChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: selected ? AppColors.mainColor : AppColors.border,
+              color: selected ? AppColors.mainColor : context.colors.border,
               width: 1.2,
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:by3ly/core/app_services/local_services/local_session.dart';
+import 'package:by3ly/core/app_services/local_services/session_manager.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/repos/delete_account_repos.dart';
@@ -23,7 +23,7 @@ class DeleteAccountCubit extends Cubit<DeleteAccountStates> {
         }
         // A deleted account must never stay signed in on this device, so
         // the session is gone before the UI hears about the success.
-        await LocalSession.clear();
+        await SessionManager.logout();
         if (isClosed) return;
         emit(DeleteAccountSuccess(data));
       },

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -28,11 +29,11 @@ String paymentMethodName(BuildContext context, String? code) {
 }
 
 extension WalletTransactionStatusUi on WalletTransactionStatus {
-  Color get color => switch (this) {
+  Color color(BuildContext context) => switch (this) {
     WalletTransactionStatus.approved => walletApprovedColor,
     WalletTransactionStatus.rejected => AppColors.redColor,
     WalletTransactionStatus.pending => walletPendingColor,
-    WalletTransactionStatus.unknown => AppColors.textSecondary,
+    WalletTransactionStatus.unknown => context.colors.textSecondary,
   };
 
   /// The localized status name; null for [WalletTransactionStatus.unknown],

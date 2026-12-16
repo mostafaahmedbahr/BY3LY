@@ -13,7 +13,7 @@ class ChatTabIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChatUnreadCubit, ChatUnreadStates>(
       builder: (context, _) {
-        final unread = ChatUnreadCubit.get(context).count;
+        final unread = context.read<ChatUnreadCubit>().count;
         return Badge(
           isLabelVisible: unread > 0,
           label: Text(

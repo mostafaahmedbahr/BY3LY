@@ -45,8 +45,7 @@ HttpClient buildPinnedHttpClient(List<PinnedCertificateAnchor> anchors) {
       'No usable certificate pinning anchor; refusing to create an HttpClient.',
     );
   }
-  return HttpClient(context: context)
-    ..idleTimeout = const Duration(seconds: 5);
+  return HttpClient(context: context)..idleTimeout = const Duration(seconds: 5);
 }
 
 /// Installs the pinned client factory on a Dio instance.

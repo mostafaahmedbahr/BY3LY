@@ -1,4 +1,5 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -54,10 +55,10 @@ class _RetryFooter extends StatelessWidget {
           style: const TextStyle(fontSize: 12),
         ),
         TextButton(
-          onPressed: SearchCubit.get(context).loadMore,
+          onPressed: context.read<SearchCubit>().loadMore,
           child: Text(
             context.tr(LocaleKeys.retry),
-            style: TextStyle(color: AppColors.accent),
+            style: TextStyle(color: context.colors.accent),
           ),
         ),
       ],

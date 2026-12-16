@@ -1,30 +1,28 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:easy_localization/easy_localization.dart';
 
-import '../../../features/layout/presentation/view_model/layout_cubit.dart';
-import '../../../lang/locale_keys.dart';
 import '../../errors/failure.dart';
 import '../../extensions/log.dart';
-import '../../routing/app_router.dart';
-import '../../routing/routes.dart';
 import '../../security/pin_rotation_manager.dart';
 import '../../utils/app_consts/storage_keys.dart';
 import '../../utils/log_redactor.dart';
-import '../../utils/new_toast/toast.dart';
 import '../local_services/cache_helper.dart';
 import '../local_services/cache_token.dart';
-import '../local_services/secure_storage_service.dart';
+import '../local_services/session_manager.dart';
 import 'end_points.dart';
 import 'service_locator.dart';
 
 class ApiService {
   final Dio _dio;
 
-  /// True while a forced logout is running, so a burst of parallel 401s
-  /// shows one toast and navigates once.
-  bool _isLoggingOut = false;
+  final StreamController<void> _unauthorized =
+      StreamController<void>.broadcast();
+
+  /// Fires after the backend rejected the session's token (401) and the
+  /// session was ended and wiped. The network layer knows nothing about
+  /// screens: the UI listens to this to tell the user and open the login.
+  Stream<void> get onUnauthorized => _unauthorized.stream;
 
   ApiService(this._dio) {
     _dio.options.baseUrl = EndPoints.baseUrl;
@@ -89,7 +87,7 @@ class ApiService {
           );
           final hasSession = CacheTokenManger.userToken?.isNotEmpty ?? false;
           if (error.response?.statusCode == 401 && sentToken && hasSession) {
-            unawaited(_performLogout());
+            unawaited(_endRevokedSession());
           }
           return handler.reject(error.copyWith(error: failure));
         },
@@ -109,34 +107,12 @@ class ApiService {
     return getIt<PinRotationManager>().refresh(_dio);
   }
 
-  Future<void> _performLogout() async {
-    if (_isLoggingOut) return;
-    _isLoggingOut = true;
-    try {
-      await CacheTokenManger.clearUserToken();
-      await SecureStorageService.instance.deleteAllData();
-      await CacheHelper.clearUserData();
-      LayoutCubit.pageIndex = 0;
-
-      final router = getIt<AppRouter>();
-      final context = router.navigatorKey.currentContext;
-      if (context == null || !context.mounted) return;
-      Toast.showErrorToast(
-        msg: LocaleKeys.youLoggedOutPleaseLoginAgain.tr(),
-        context: context,
-      );
-      // Not awaited: the returned future only completes when login is popped.
-      unawaited(
-        router.navigatorKey.currentState?.pushNamedAndRemoveUntil(
-          Routes.loginView,
-          (route) => false,
-        ),
-      );
-    } catch (e) {
-      logError('Forced logout failed: ${redact(e.toString())}');
-    } finally {
-      _isLoggingOut = false;
-    }
+  /// [SessionManager.logout] drops the token synchronously, so the other
+  /// 401s of a parallel burst find no session and never get here: the event
+  /// fires once per revoked session. [SessionManager.logout] never throws.
+  Future<void> _endRevokedSession() async {
+    await SessionManager.logout();
+    _unauthorized.add(null);
   }
 
   /// [isMultipart] is only a hint: Dio always sends [FormData] as

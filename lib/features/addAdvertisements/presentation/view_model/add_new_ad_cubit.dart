@@ -1,3 +1,5 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:io';
 
 import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
@@ -22,9 +24,6 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
   AddNewAdCubit(this.addAdvertisementsRepos, {ImagePicker? picker})
     : _picker = picker ?? ImagePicker(),
       super(AddNewAdInitialState());
-
-  static AddNewAdCubit get(BuildContext context) =>
-      BlocProvider.of<AddNewAdCubit>(context);
 
   static const int maxImages = 5;
 
@@ -319,7 +318,11 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
       },
       (model) {
         if (model.status != true) {
-          emit(AddNewAdErrorState(model.message ?? 'Something went wrong'));
+          emit(
+            AddNewAdErrorState(
+              model.message ?? LocaleKeys.errorUnexpected.tr(),
+            ),
+          );
           return;
         }
         emit(AddNewAdSuccessState(model.message));

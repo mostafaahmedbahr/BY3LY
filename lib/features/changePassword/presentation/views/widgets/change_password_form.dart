@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_validator/app_validator.dart';
@@ -28,10 +29,10 @@ class ChangePasswordForm extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: AppColors.border.withValues(alpha: 0.6),
+                  color: context.colors.border.withValues(alpha: 0.6),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -72,7 +73,7 @@ class ChangePasswordForm extends StatelessWidget {
                     validator: (String? value) =>
                         MyValidators.passwordValidator(value),
                     suffixIcon: IconButton(
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                       icon: cubit.isOldPasswordVisible
                           ? const Icon(Icons.visibility_off)
                           : const Icon(Icons.visibility),
@@ -105,7 +106,7 @@ class ChangePasswordForm extends StatelessWidget {
                     validator: (String? value) =>
                         MyValidators.passwordValidator(value),
                     suffixIcon: IconButton(
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                       icon: cubit.isNewPasswordVisible
                           ? const Icon(Icons.visibility_off)
                           : const Icon(Icons.visibility),
@@ -138,7 +139,7 @@ class ChangePasswordForm extends StatelessWidget {
                           password: cubit.newPasswordCon.text,
                         ),
                     suffixIcon: IconButton(
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                       icon: cubit.isConfirmNewPasswordVisible
                           ? const Icon(Icons.visibility_off)
                           : const Icon(Icons.visibility),
@@ -155,7 +156,7 @@ class ChangePasswordForm extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 letterSpacing: 0.2,
               ),
             ),
@@ -176,14 +177,14 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.accent),
+        Icon(icon, size: 16, color: context.colors.accent),
         const SizedBox(width: 6),
         Text(
           label,
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
-            color: AppColors.accent,
+            color: context.colors.accent,
             letterSpacing: 0.2,
           ),
         ),

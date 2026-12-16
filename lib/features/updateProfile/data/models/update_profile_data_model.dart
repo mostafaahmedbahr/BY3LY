@@ -1,30 +1,8 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 // Tolerant parsing helpers: the API sends the same field as int, String, bool
 // or null depending on the endpoint, so every scalar is normalised before it
 // reaches a typed field.
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString().trim());
-}
-
-String? _asString(dynamic value) => value?.toString();
-
-Map<String, dynamic>? _asMap(dynamic value) {
-  if (value is Map<String, dynamic>) return value;
-  if (value is Map) return Map<String, dynamic>.from(value);
-  return null;
-}
-
 class UpdateProfileDataModel {
   bool? status;
   String? message;
@@ -33,10 +11,10 @@ class UpdateProfileDataModel {
   UpdateProfileDataModel({this.status, this.message, this.data});
 
   UpdateProfileDataModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json["status"]);
-    message = _asString(json["message"]);
+    status = jsonBool(json["status"]);
+    message = jsonString(json["message"]);
     final raw = json["data"];
-    final map = raw == null ? null : _asMap(raw);
+    final map = raw == null ? null : jsonMap(raw);
     data = map == null ? null : Data.fromJson(map);
   }
 
@@ -58,7 +36,7 @@ class Data {
 
   Data.fromJson(Map<String, dynamic> json) {
     final rawUser = json["user"];
-    final map = rawUser == null ? null : _asMap(rawUser);
+    final map = rawUser == null ? null : jsonMap(rawUser);
     user = map == null ? null : User.fromJson(map);
   }
 
@@ -99,17 +77,17 @@ class User {
   });
 
   User.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json["id"]);
-    name = _asString(json["name"]);
-    email = _asString(json["email"]);
-    phone = _asString(json["phone"]);
-    image = _asString(json["image"]);
-    token = _asString(json["token"]);
-    centerId = _asInt(json["center_id"]);
-    cityId = _asInt(json["city_id"]);
-    cityName = _asString(json["cityName"]);
-    centerName = _asString(json["centerName"]);
-    createdAt = _asString(json["created_at"]);
+    id = jsonInt(json["id"]);
+    name = jsonString(json["name"]);
+    email = jsonString(json["email"]);
+    phone = jsonString(json["phone"]);
+    image = jsonString(json["image"]);
+    token = jsonString(json["token"]);
+    centerId = jsonInt(json["center_id"]);
+    cityId = jsonInt(json["city_id"]);
+    cityName = jsonString(json["cityName"]);
+    centerName = jsonString(json["centerName"]);
+    createdAt = jsonString(json["created_at"]);
   }
 
   Map<String, dynamic> toJson() {

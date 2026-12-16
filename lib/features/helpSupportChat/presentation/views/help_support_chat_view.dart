@@ -1,7 +1,10 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/image_source_sheet.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:by3ly/features/chat/presentation/views/chat_helpers.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../view_model/help_support_chat_cubit.dart';
@@ -24,7 +27,7 @@ class _HelpSupportChatViewState extends State<HelpSupportChatView> {
   final _scrollController = ScrollController();
   final _picker = ImagePicker();
 
-  HelpSupportChatCubit get _cubit => HelpSupportChatCubit.get(context);
+  HelpSupportChatCubit get _cubit => context.read<HelpSupportChatCubit>();
 
   @override
   void initState() {
@@ -114,7 +117,7 @@ class _HelpSupportChatViewState extends State<HelpSupportChatView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: const SupportChatAppBar(),
       body: BlocListener<HelpSupportChatCubit, HelpSupportChatStates>(
         listener: _onStateChanged,

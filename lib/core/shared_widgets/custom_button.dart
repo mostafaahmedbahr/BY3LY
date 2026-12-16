@@ -1,4 +1,6 @@
-import '../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 
 class CustomButton extends StatelessWidget {
   const CustomButton({

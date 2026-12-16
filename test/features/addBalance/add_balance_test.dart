@@ -3,14 +3,12 @@ import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/general_models/general_model.dart';
 import 'package:by3ly/features/PaymentBalance/data/models/top_up_request.dart';
 import 'package:by3ly/features/PaymentBalance/data/models/wallet_history_model.dart';
-import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repo_impl.dart';
 import 'package:by3ly/features/PaymentBalance/presentation/views/payment_and_balance_view.dart';
 import 'package:by3ly/features/addBalance/presentation/views/add_balance_view.dart';
 import 'package:by3ly/features/packages/data/models/checkout_request.dart';
 import 'package:by3ly/features/packages/data/models/packages_model.dart';
 import 'package:by3ly/features/packages/data/models/payment_methods_model.dart';
 import 'package:by3ly/features/packages/data/models/subscribe_package_model.dart';
-import 'package:by3ly/features/packages/data/repos/packages_repo_impl.dart';
 import 'package:by3ly/features/profile/data/models/logout_model.dart';
 import 'package:by3ly/features/profile/data/models/profile_data_model.dart';
 import 'package:by3ly/features/profile/data/repos/profile_repos.dart';
@@ -23,8 +21,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo.dart';
+import 'package:by3ly/features/PaymentBalance/data/repos/wallet_repo.dart';
 
-class _FakeWalletRepo implements WalletRepoImpl {
+class _FakeWalletRepo implements WalletRepo {
   @override
   Future<Either<Failure, WalletHistoryModel>> getHistory() async =>
       right(WalletHistoryModel());
@@ -34,7 +34,7 @@ class _FakeWalletRepo implements WalletRepoImpl {
       right(GeneralModel(status: true));
 }
 
-class _FakePackagesRepo implements PackagesRepoImpl {
+class _FakePackagesRepo implements PackagesRepo {
   @override
   Future<Either<Failure, PackagesModel>> getPackages() async =>
       right(PackagesModel());
@@ -86,11 +86,11 @@ Widget _testApp() {
 }
 
 Future<void> _resetRepos() async {
-  if (getIt.isRegistered<WalletRepoImpl>()) {
-    await getIt.unregister<WalletRepoImpl>();
+  if (getIt.isRegistered<WalletRepo>()) {
+    await getIt.unregister<WalletRepo>();
   }
-  if (getIt.isRegistered<PackagesRepoImpl>()) {
-    await getIt.unregister<PackagesRepoImpl>();
+  if (getIt.isRegistered<PackagesRepo>()) {
+    await getIt.unregister<PackagesRepo>();
   }
 }
 
@@ -104,8 +104,8 @@ void main() {
 
   setUp(() async {
     await _resetRepos();
-    getIt.registerSingleton<WalletRepoImpl>(_FakeWalletRepo());
-    getIt.registerSingleton<PackagesRepoImpl>(_FakePackagesRepo());
+    getIt.registerSingleton<WalletRepo>(_FakeWalletRepo());
+    getIt.registerSingleton<PackagesRepo>(_FakePackagesRepo());
   });
 
   tearDown(_resetRepos);

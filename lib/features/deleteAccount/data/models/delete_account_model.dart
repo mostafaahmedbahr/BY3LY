@@ -1,3 +1,5 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 /// API envelope for the delete-account request. Tolerant of the usual
 /// Laravel variants (`status: true|1|"1"`, numeric `number`, missing `message`).
 class DeleteAccountModel {
@@ -5,8 +7,8 @@ class DeleteAccountModel {
 
   factory DeleteAccountModel.fromJson(Map<String, dynamic> json) =>
       DeleteAccountModel(
-        status: _asBool(json['status']),
-        number: _asInt(json['number']),
+        status: jsonBool(json['status']),
+        number: jsonInt(json['number']),
         message: json['message']?.toString(),
       );
 
@@ -26,22 +28,3 @@ class DeleteAccountModel {
     'message': message,
   };
 }
-
-int? _asInt(Object? v) => switch (v) {
-  int() => v,
-  num() => v.toInt(),
-  bool() => v ? 1 : 0,
-  String() => int.tryParse(v.trim()),
-  _ => null,
-};
-
-bool? _asBool(Object? v) => switch (v) {
-  bool() => v,
-  num() => v != 0,
-  String() => switch (v.toLowerCase().trim()) {
-    'true' || '1' => true,
-    'false' || '0' => false,
-    _ => null,
-  },
-  _ => null,
-};

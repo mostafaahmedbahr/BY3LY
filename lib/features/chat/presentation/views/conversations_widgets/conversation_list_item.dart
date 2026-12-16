@@ -1,5 +1,7 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
-import 'package:by3ly/main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../data/models/chat_models.dart';
@@ -31,12 +33,12 @@ class ConversationListItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isUnread
-              ? AppColors.accent.withValues(alpha: 0.35)
-              : AppColors.border.withValues(alpha: 0.6),
+              ? context.colors.accent.withValues(alpha: 0.35)
+              : context.colors.border.withValues(alpha: 0.6),
         ),
         boxShadow: [
           BoxShadow(
@@ -77,7 +79,7 @@ class ConversationListItem extends StatelessWidget {
                                 fontWeight: isUnread
                                     ? FontWeight.w800
                                     : FontWeight.w700,
-                                color: AppColors.text,
+                                color: context.colors.text,
                                 letterSpacing: -0.3,
                               ),
                             ),
@@ -90,8 +92,8 @@ class ConversationListItem extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               color: isUnread
-                                  ? AppColors.accent
-                                  : AppColors.textSecondary,
+                                  ? context.colors.accent
+                                  : context.colors.textSecondary,
                               fontWeight: isUnread
                                   ? FontWeight.w700
                                   : FontWeight.w500,
@@ -106,7 +108,7 @@ class ConversationListItem extends StatelessWidget {
                             Icon(
                               Icons.done_all_rounded,
                               size: 13,
-                              color: AppColors.textSecondary,
+                              color: context.colors.textSecondary,
                             ),
                             const SizedBox(width: 6),
                           ],
@@ -119,8 +121,8 @@ class ConversationListItem extends StatelessWidget {
                                 fontSize: 13.5,
                                 height: 1.35,
                                 color: isUnread
-                                    ? AppColors.text
-                                    : AppColors.textSecondary,
+                                    ? context.colors.text
+                                    : context.colors.textSecondary,
                                 fontWeight: isUnread
                                     ? FontWeight.w600
                                     : FontWeight.w400,

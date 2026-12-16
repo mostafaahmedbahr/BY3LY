@@ -24,7 +24,7 @@ class ProfileQuickActions extends StatelessWidget {
         children: [
           // Hidden by the server-controlled payment switch.
           BlocSelector<ProfileCubit, ProfileStates, bool>(
-            selector: (_) => ProfileCubit.get(context).paymentsEnabled,
+            selector: (_) => context.read<ProfileCubit>().paymentsEnabled,
             builder: (context, paymentsEnabled) => paymentsEnabled
                 ? ProfileQuickAction(
                     icon: CupertinoIcons.money_pound_circle,

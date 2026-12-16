@@ -1,4 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -31,10 +33,10 @@ class SubCategoryProductsPaginationFooter extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: context.colors.textSecondary),
           ),
           TextButton(
-            onPressed: AllSubCategoriesProductsCubit.get(context).loadMore,
+            onPressed: context.read<AllSubCategoriesProductsCubit>().loadMore,
             child: Text(
               context.tr(LocaleKeys.retry),
               style: const TextStyle(color: AppColors.mainColor),

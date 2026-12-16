@@ -1,3 +1,4 @@
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:dartz/dartz.dart';
@@ -35,7 +36,7 @@ class RegisterRepoImpl implements RegisterRepo {
       return left(ServerFailure.fromDioError(e));
     } catch (e, s) {
       logWarning('RegisterRepoImpl register error: $e\n$s');
-      return left(ServerFailure(e.toString()));
+      return left(handleError(e));
     }
   }
 }

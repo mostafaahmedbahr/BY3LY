@@ -3,7 +3,11 @@ import 'package:by3ly/features/allSubCategories/presentation/views/all_sub_categ
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
-import '../../../../../main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:by3ly/core/extensions/navigate.dart';
+import 'package:by3ly/core/routing/routes.dart';
 import '../../../data/models/all_categories_model.dart';
 import 'category_list_tile.dart';
 

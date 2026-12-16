@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -18,7 +19,7 @@ class ProductOutlineAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(14);
     return Material(
-      color: AppColors.surface,
+      color: context.colors.surface,
       borderRadius: radius,
       child: InkWell(
         onTap: onTap,
@@ -28,7 +29,7 @@ class ProductOutlineAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: AppColors.border, width: 1.1),
+            border: Border.all(color: context.colors.border, width: 1.1),
           ),
           child: Row(
             children: [
@@ -42,14 +43,14 @@ class ProductOutlineAction extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
               ),
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 14,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ],
           ),

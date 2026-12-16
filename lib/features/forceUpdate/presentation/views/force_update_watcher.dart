@@ -1,6 +1,10 @@
 import 'package:by3ly/core/app_services/remote_services/force_update_service.dart';
 
-import '../../../../main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/routing/app_router.dart';
+import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'force_update_view.dart';
 
 /// Calls the `app-version` API every time the app comes back to the

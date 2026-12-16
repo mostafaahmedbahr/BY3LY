@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:flutter/material.dart';
@@ -5,13 +6,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// Map-location inline SVG icon — same asset the app used originally.
 /// Tinted white on selected (gradient) tiles, brand-tinted otherwise.
-Widget _mapLocationIcon({required bool selected}) {
+Widget _mapLocationIcon(BuildContext context, {required bool selected}) {
   return SvgPicture.asset(
     AppImages.mapLocation,
     width: 38,
     height: 38,
     colorFilter: ColorFilter.mode(
-      selected ? Colors.white : AppColors.accent,
+      selected ? Colors.white : context.colors.accent,
       BlendMode.srcIn,
     ),
   );
@@ -54,11 +55,11 @@ class LocationOptionTile extends StatelessWidget {
                       colors: [AppColors.mainColor, AppColors.secondColor],
                     )
                   : null,
-              color: selected ? null : AppColors.surfaceVariant,
+              color: selected ? null : context.colors.surfaceVariant,
               border: Border.all(
                 color: selected
                     ? AppColors.mainColor
-                    : AppColors.border.withValues(alpha: 0.6),
+                    : context.colors.border.withValues(alpha: 0.6),
                 width: selected ? 1.4 : 1,
               ),
               boxShadow: selected
@@ -73,7 +74,7 @@ class LocationOptionTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                _mapLocationIcon(selected: selected),
+                _mapLocationIcon(context, selected: selected),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -83,7 +84,7 @@ class LocationOptionTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : AppColors.text,
+                      color: selected ? Colors.white : context.colors.text,
                     ),
                   ),
                 ),

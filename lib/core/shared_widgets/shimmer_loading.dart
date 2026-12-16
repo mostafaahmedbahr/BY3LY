@@ -1,7 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-
-import '../utils/app_colors/app_colors.dart';
 
 /// Skeleton block shown while content loads.
 class SimmerLoading extends StatelessWidget {
@@ -27,15 +26,15 @@ class SimmerLoading extends StatelessWidget {
       width: width ?? double.infinity,
       height: height ?? double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(raduis ?? 10),
       ),
     );
     if (!animate) return box;
     return Shimmer.fromColors(
       // Calm, soft loading shimmer (no harsh grey/teal flashing).
-      baseColor: AppColors.shimmerBase,
-      highlightColor: AppColors.shimmerHighlight,
+      baseColor: context.colors.shimmerBase,
+      highlightColor: context.colors.shimmerHighlight,
       period: const Duration(milliseconds: 1600),
       child: box,
     );

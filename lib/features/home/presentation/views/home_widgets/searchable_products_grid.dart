@@ -1,5 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/search_filter_cache.dart';
 import 'package:by3ly/lang/locale_keys.dart';
@@ -94,7 +94,7 @@ class _SearchableProductsGridState<T> extends State<SearchableProductsGrid<T>> {
                         Icon(
                           Icons.inventory_2_outlined,
                           size: 56,
-                          color: AppColors.border,
+                          color: context.colors.border,
                         ),
                         const SizedBox(height: 8),
                         Text(

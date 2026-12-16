@@ -58,7 +58,7 @@ class SellerContactButton extends StatelessWidget {
                             const Icon(
                               Icons.chat_outlined,
                               size: 16,
-                              color: Colors.black,
+                              color: _onGold,
                             ),
                             const SizedBox(width: 5),
                             Text(

@@ -23,9 +23,6 @@ class OtpCubit extends Cubit<OtpStates> {
     startResendCountdown();
   }
 
-  static OtpCubit get(BuildContext context) =>
-      BlocProvider.of<OtpCubit>(context);
-
   static const int codeLength = 6;
   static const int resendCooldownSeconds = 60;
 

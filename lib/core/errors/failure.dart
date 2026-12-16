@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -53,8 +55,23 @@ class ServerFailure extends Failure {
   factory ServerFailure.fromResponse(int statusCode, dynamic response) {
     final String fallback = LocaleKeys.errorUnexpected.tr();
 
-    if (response is String && response.trim().isNotEmpty) {
-      return ServerFailure(response);
+    if (response is String) {
+      final String text = response.trim();
+      // A JSON body that Dio left undecoded (wrong Content-Type): parse it
+      // and handle it like any other JSON error.
+      if (text.startsWith('{')) {
+        try {
+          final dynamic decoded = jsonDecode(text);
+          if (decoded is Map<String, dynamic>) {
+            return ServerFailure.fromResponse(statusCode, decoded);
+          }
+        } on FormatException {
+          // Not JSON after all; fall through to the plain-text checks.
+        }
+      }
+      // Only a short plain-text message is fit for the user. An HTML error
+      // page (nginx 502, Laravel 500 debug page) or a stack trace is not.
+      return ServerFailure(_isPlainMessage(text) ? text : fallback);
     }
     if (response is! Map<String, dynamic>) return ServerFailure(fallback);
 
@@ -74,6 +91,14 @@ class ServerFailure extends Failure {
       (message == null || message.trim().isEmpty) ? fallback : message,
     );
   }
+
+  static const int _maxPlainMessageLength = 200;
+
+  static bool _isPlainMessage(String text) =>
+      text.isNotEmpty &&
+      text.length <= _maxPlainMessageLength &&
+      !text.contains('<') &&
+      !text.contains('\n');
 
   static String? _firstFieldError(Map<String, dynamic> errors) {
     if (errors.isEmpty) return null;

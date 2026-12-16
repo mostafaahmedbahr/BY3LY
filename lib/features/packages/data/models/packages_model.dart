@@ -1,31 +1,8 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 // Safe parsing helpers: the API sends the same field as int, String, bool
 // or null depending on the endpoint, so every scalar is normalised before
 // it reaches a typed field.
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value.toString().trim().toLowerCase();
-  if (text == 'true' || text == '1') return true;
-  if (text == 'false' || text == '0') return false;
-  return null;
-}
-
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toInt();
-  if (value is bool) return value ? 1 : 0;
-  return int.tryParse(value.toString().trim());
-}
-
-double? _asDouble(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value.toDouble();
-  return double.tryParse(value.toString().trim());
-}
-
-String? _asString(dynamic value) => value?.toString();
-
 /// Features arrive as a list of strings, a list of `{title|name|...}` maps,
 /// or one bullet-separated string. Blank entries are dropped.
 List<String>? _asFeatureList(dynamic value) {
@@ -65,8 +42,8 @@ class PackagesModel {
   PackagesModel({this.status, this.message, this.data});
 
   PackagesModel.fromJson(Map<String, dynamic> json) {
-    status = _asBool(json['status']);
-    message = _asString(json['message']);
+    status = jsonBool(json['status']);
+    message = jsonString(json['message']);
     final raw = json['data'];
     data = raw is Map
         ? PackagesData.fromJson(Map<String, dynamic>.from(raw))
@@ -142,19 +119,19 @@ class Package {
   });
 
   Package.fromJson(Map<String, dynamic> json) {
-    id = _asInt(json['id']);
-    code = _asString(json['code']);
-    name = _asString(json['name']);
-    description = _asString(json['description']);
-    price = _asDouble(json['price']);
-    currency = _asString(json['currency']);
-    durationDays = _asInt(json['duration_days']);
-    adsLimit = _asInt(json['ads_limit']);
-    isFree = _asBool(json['is_free']);
+    id = jsonInt(json['id']);
+    code = jsonString(json['code']);
+    name = jsonString(json['name']);
+    description = jsonString(json['description']);
+    price = jsonDouble(json['price']);
+    currency = jsonString(json['currency']);
+    durationDays = jsonInt(json['duration_days']);
+    adsLimit = jsonInt(json['ads_limit']);
+    isFree = jsonBool(json['is_free']);
     // The API spells this key "is_subscriped".
-    isSubscribed = _asBool(json['is_subscriped']);
-    endsAt = _asString(json['ends_at']);
-    remainingAds = _asInt(json['remaining_ads']);
+    isSubscribed = jsonBool(json['is_subscriped']);
+    endsAt = jsonString(json['ends_at']);
+    remainingAds = jsonInt(json['remaining_ads']);
     features = _asFeatureList(json['features']);
   }
 

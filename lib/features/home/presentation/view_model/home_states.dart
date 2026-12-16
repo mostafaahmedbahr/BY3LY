@@ -1,45 +1,58 @@
+import '../../data/models/banners_model.dart';
 import '../../data/models/home_model.dart';
 
-abstract class HomeStates {}
+enum HomeStatus { initial, loading, success, failure }
 
-class HomeInitState extends HomeStates {}
+/// Single immutable state for the home screen. Every field the UI reads lives
+/// here, so widgets never reach into the cubit for data and `buildWhen` can
+/// compare the previous and current values directly.
+class HomeState {
+  const HomeState({
+    this.homeStatus = HomeStatus.initial,
+    this.homeModel,
+    this.homeError,
+    this.bannersStatus = HomeStatus.initial,
+    this.banners = const [],
+    this.bannersError,
+  });
 
-class GetHomeDataLoading extends HomeStates {
-  @override
-  String toString() => 'GetHomeDataLoading';
-}
+  final HomeStatus homeStatus;
+  final HomeModel? homeModel;
+  final String? homeError;
 
-class GetHomeDataSuccess extends HomeStates {
-  final HomeModel homeModel;
-  GetHomeDataSuccess(this.homeModel);
+  final HomeStatus bannersStatus;
+
+  /// Slider banners shown above the search (empty-image items dropped).
+  final List<BannerItem> banners;
+  final String? bannersError;
+
+  /// Home sections; null until the first successful load.
+  HomeDataModel? get data => homeModel?.data;
+
+  bool get isInitial =>
+      homeStatus == HomeStatus.initial && bannersStatus == HomeStatus.initial;
+
+  HomeState copyWith({
+    HomeStatus? homeStatus,
+    HomeModel? homeModel,
+    String? homeError,
+    HomeStatus? bannersStatus,
+    List<BannerItem>? banners,
+    String? bannersError,
+  }) {
+    return HomeState(
+      homeStatus: homeStatus ?? this.homeStatus,
+      homeModel: homeModel ?? this.homeModel,
+      // Errors are cleared unless the new state sets one.
+      homeError: homeError,
+      bannersStatus: bannersStatus ?? this.bannersStatus,
+      banners: banners ?? this.banners,
+      bannersError: bannersError,
+    );
+  }
 
   @override
   String toString() =>
-      'GetHomeDataSuccess(status: ${homeModel.status}, message: ${homeModel.message})';
-}
-
-class GetHomeDataError extends HomeStates {
-  final String message;
-  GetHomeDataError(this.message);
-
-  @override
-  String toString() => 'GetHomeDataError(message: $message)';
-}
-
-class GetBannersLoading extends HomeStates {
-  @override
-  String toString() => 'GetBannersLoading';
-}
-
-class GetBannersSuccess extends HomeStates {
-  @override
-  String toString() => 'GetBannersSuccess';
-}
-
-class GetBannersError extends HomeStates {
-  final String message;
-  GetBannersError(this.message);
-
-  @override
-  String toString() => 'GetBannersError(message: $message)';
+      'HomeState(home: $homeStatus, banners: $bannersStatus '
+      '(${banners.length}), homeError: $homeError, bannersError: $bannersError)';
 }

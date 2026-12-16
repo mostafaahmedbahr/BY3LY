@@ -1,4 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'dart:io';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:by3ly/core/shared_widgets/image_source_sheet.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -23,7 +25,7 @@ class ReceiptPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = PackagesCubit.get(context);
+    final cubit = context.read<PackagesCubit>();
     final receipt = cubit.receiptImage;
     return InkWell(
       onTap: enabled ? () => _pick(context, cubit) : null,
@@ -33,7 +35,7 @@ class ReceiptPicker extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
         ),
         child: receipt == null
             ? Column(
@@ -50,7 +52,7 @@ class ReceiptPicker extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],

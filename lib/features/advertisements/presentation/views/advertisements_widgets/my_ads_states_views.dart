@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -15,14 +16,18 @@ class MyAdsEmpty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.campaign_outlined, size: 64, color: AppColors.border),
+            Icon(
+              Icons.campaign_outlined,
+              size: 64,
+              color: context.colors.border,
+            ),
             const SizedBox(height: 12),
             Text(
               context.tr(LocaleKeys.noAds),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
           ],
@@ -71,7 +76,7 @@ class MyAdsLoadMoreError extends StatelessWidget {
           Text(
             error,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: context.colors.textSecondary),
           ),
           TextButton(
             onPressed: onRetry,

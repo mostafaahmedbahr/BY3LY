@@ -1,4 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/lang.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -24,7 +26,7 @@ Future<void> showAdOptionsSheet(BuildContext context, Ads ad) {
 
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -41,7 +43,7 @@ Future<void> showAdOptionsSheet(BuildContext context, Ads ad) {
               title: context.tr(LocaleKeys.editAdAction),
               onTap: run(sheetContext, () async {
                 if (await AdActions.edit(context, ad) && context.mounted) {
-                  AdvertisementsCubit.get(context).fetchMyAds();
+                  context.read<AdvertisementsCubit>().fetchMyAds();
                 }
               }),
             ),
@@ -81,7 +83,7 @@ class _SheetHandle extends StatelessWidget {
       width: 40,
       height: 4,
       decoration: BoxDecoration(
-        color: AppColors.border,
+        color: context.colors.border,
         borderRadius: BorderRadius.circular(10),
       ),
     );
@@ -127,7 +129,7 @@ class _OptionTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.text,
+                  color: context.colors.text,
                 ),
               ),
             ),
@@ -136,7 +138,7 @@ class _OptionTile extends StatelessWidget {
                   ? Icons.arrow_back_ios_rounded
                   : Icons.arrow_forward_ios_rounded,
               size: 15,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ],
         ),

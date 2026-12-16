@@ -1,4 +1,7 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// App-styled [TextFormField] with theme-aware fill, borders and hint.
 class CustomTextFormField extends StatelessWidget {
@@ -53,7 +56,7 @@ class CustomTextFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveFillColor = fillColor ?? AppColors.surface;
+    final effectiveFillColor = fillColor ?? context.colors.surface;
     // Text color follows the fill, so custom fills stay readable.
     final textColor =
         ThemeData.estimateBrightnessForColor(effectiveFillColor) ==
@@ -80,7 +83,7 @@ class CustomTextFormField extends StatelessWidget {
       onFieldSubmitted: onFieldSubmitted,
       decoration: InputDecoration(
         labelText: labelText,
-        labelStyle: TextStyle(color: AppColors.accent),
+        labelStyle: TextStyle(color: context.colors.accent),
         contentPadding: const EdgeInsets.symmetric(
           vertical: 15,
           horizontal: 15,
@@ -93,13 +96,13 @@ class CustomTextFormField extends StatelessWidget {
         suffixIcon: suffixIcon,
         filled: true,
         fillColor: effectiveFillColor,
-        border: outline(borderColor ?? AppColors.border),
-        enabledBorder: outline(borderColor ?? AppColors.border),
-        focusedBorder: outline(borderColor ?? AppColors.accent),
+        border: outline(borderColor ?? context.colors.border),
+        enabledBorder: outline(borderColor ?? context.colors.border),
+        focusedBorder: outline(borderColor ?? context.colors.accent),
         hintText: hintText,
         hintStyle: TextStyle(
           fontSize: 14,
-          color: hintColor ?? AppColors.textSecondary,
+          color: hintColor ?? context.colors.textSecondary,
         ),
       ),
     );

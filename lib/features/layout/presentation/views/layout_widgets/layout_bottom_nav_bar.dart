@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -21,12 +22,12 @@ class LayoutBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final inactiveColor = isDarkMode
-        ? AppColors.textSecondary
+        ? context.colors.textSecondary
         : AppColors.mainColor;
 
     // Order must match the indexes in LayoutTab.
     FlashyTabBarItem item(Widget icon, String titleKey) => FlashyTabBarItem(
-      activeColor: AppColors.accent,
+      activeColor: context.colors.accent,
       inactiveColor: inactiveColor,
       icon: icon,
       title: Text(context.tr(titleKey)),
@@ -34,7 +35,7 @@ class LayoutBottomNavBar extends StatelessWidget {
 
     return FlashyTabBar(
       selectedIndex: selectedIndex,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       showElevation: true,
       onItemSelected: onItemSelected,
       items: [

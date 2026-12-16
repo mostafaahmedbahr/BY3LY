@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.1.3+5
+version: 1.1.2+5
 #shorebird patch android --release-version=1.1.1+3
 # ده ال هرفع بيه اي باتش على نفس الاصدار
 environment:
@@ -37,40 +37,36 @@ dependencies:
   cupertino_icons: ^1.0.8
   dio: ^5.4.3+1
   crypto: ^3.0.3 # SHA-256 for certificate pin verification
-  flutter_bloc: ^8.1.5
-  bloc: ^8.1.4
-  conditional_builder_null_safety: ^0.0.6
+  flutter_bloc: ^9.1.2
   shared_preferences: ^2.2.3
   flutter_svg: ^2.0.10+1
-  responsive_framework: ^1.4.0
   cached_network_image: ^3.3.1
   loading_animation_widget: ^1.2.1
   shimmer: ^3.0.0
   carousel_slider: ^5.0.0
-  get_it:
+  get_it: ^9.3.0
   dartz: ^0.10.1
   cherry_toast: ^1.10.1
   custom_rating_bar: ^2.0.5
   smooth_page_indicator: ^1.1.0
   easy_localization: ^3.0.1
-  flutter_animate: ^4.2.0+1
   pin_code_fields: ^8.0.1
   page_transition: ^2.1.0
   flashy_tab_bar2: ^0.0.10
   flutter_staggered_animations: ^1.1.1
   url_launcher: ^6.2.6
   readmore: ^2.2.0
-  image_picker:
-  easy_date_timeline:
+  image_picker: ^1.2.3
+  easy_date_timeline: ^2.0.9
   auto_size_text: ^3.0.0
-  flutter_secure_storage:
+  flutter_secure_storage: ^11.2.0
   flutter_screenutil: ^5.9.3
   gap: ^3.0.1
   firebase_core: 4.15.0
   firebase_crashlytics: ^5.4.0
-  firebase_messaging:
+  firebase_messaging: ^16.7.0
   flutter_local_notifications: ^20.1.0
-  flutter_html:
+  flutter_html: ^3.0.0
   # Pinned with flutter_html's internal `matches` helper (see overrides below).
   html: 0.15.6
   share_plus: ^13.3.1
@@ -131,7 +127,6 @@ flutter:
     - family: Cairo
       fonts:
         - asset: assets/fonts/cairo/Cairo-VariableFont_slnt,wght.ttf
-          style: italic
   #   - family: Schyler
   #     fonts:
   #       - asset: fonts/Schyler-Regular.ttf

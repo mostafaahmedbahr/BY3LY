@@ -1,15 +1,14 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/general_models/json_value.dart';
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/allCategories/data/models/all_categories_model.dart'
     as cats;
-import 'package:by3ly/features/allCategories/data/repos/all_categories_repo_imple.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_cubit.dart';
 import 'package:by3ly/features/allCategories/presentation/view_model/all_categories_states.dart';
 import 'package:by3ly/features/allSubCategories/data/models/all_sub_categories_model.dart'
     as subs;
-import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repo_imple.dart';
 import 'package:by3ly/features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
@@ -26,6 +25,8 @@ import 'products_filter_widgets/filter_place_fields.dart';
 import 'products_filter_widgets/filter_price_fields.dart';
 import 'products_filter_widgets/filter_section_card.dart';
 import 'products_filter_widgets/filter_sheet_header.dart';
+import 'package:by3ly/features/allCategories/data/repos/all_categories_repo.dart';
+import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repo.dart';
 
 /// Opens the shared products filter bottom sheet and returns the
 /// filter picked by the user (or null if dismissed).
@@ -41,7 +42,7 @@ Future<ProductsFilter?> showProductsFilterSheet({
   return showModalBottomSheet<ProductsFilter>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surfaceVariant,
+    backgroundColor: context.colors.surfaceVariant,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -51,12 +52,11 @@ Future<ProductsFilter?> showProductsFilterSheet({
           // No auto-fetch here: the sheet's initState drives the single
           // fetch (avoids two parallel network calls on open).
           BlocProvider(
-            create: (_) =>
-                AllCategoriesCubit(getIt.get<AllCategoriesRepoImpl>()),
+            create: (_) => AllCategoriesCubit(getIt.get<AllCategoriesRepo>()),
           ),
           BlocProvider(
             create: (_) =>
-                AllSubCategoriesCubit(getIt.get<AllSubCategoriesRepoImpl>()),
+                AllSubCategoriesCubit(getIt.get<AllSubCategoriesRepo>()),
           ),
         ],
         // Fixed height (80% of the screen) so the sheet never jumps while
@@ -128,7 +128,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     if (_cityId == null) _preselectUserPlace();
     // If the shared cities list hasn't loaded yet (slow network on app
     // start), fetch it now so the dropdowns appear without reopening.
-    final locationCubit = ChooseLocationCubit.get(context);
+    final locationCubit = context.read<ChooseLocationCubit>();
     if (locationCubit.cities.isEmpty) {
       locationCubit.loadCities();
     }
@@ -192,7 +192,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
       if (!mounted) return;
       setState(() {
         _loadingCats = false;
-        _catsError = e.toString();
+        _catsError = handleError(e).errMessage;
       });
       return;
     }
@@ -285,7 +285,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
     final initial = widget.initial;
     String? cityName;
     String? centerName;
-    for (final city in ChooseLocationCubit.get(context).cities) {
+    for (final city in context.read<ChooseLocationCubit>().cities) {
       if (city.id != _cityId) continue;
       cityName = city.name;
       for (final center in city.centers) {

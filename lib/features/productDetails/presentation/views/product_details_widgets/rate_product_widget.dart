@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_button.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
@@ -49,7 +50,7 @@ class _RateProductWidgetState extends State<RateProductWidget> {
       );
       return;
     }
-    ProductDetailsCubit.get(context).rateProduct(
+    context.read<ProductDetailsCubit>().rateProduct(
       rate: _stars.toInt(),
       comment: _commentController.text.trim(),
     );
@@ -82,9 +83,9 @@ class _RateProductWidgetState extends State<RateProductWidget> {
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.colors.border),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -110,7 +111,7 @@ class _RateProductWidgetState extends State<RateProductWidget> {
                     Expanded(
                       child: Text(
                         context.tr(LocaleKeys.rateProduct),
-                        style: AppStyles.textStyle16W600Black,
+                        style: AppStyles.textStyle16W600Black(context),
                       ),
                     ),
                     if (widget.currentRate != null)

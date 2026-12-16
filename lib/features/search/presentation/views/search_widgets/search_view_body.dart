@@ -18,7 +18,7 @@ class SearchViewBody extends StatelessWidget {
       create: (context) {
         // Loaded on demand the first time the screen opens; the list is
         // kept in the app-wide SearchCubit, so reopening does not refetch.
-        SearchCubit.get(context).loadIfNeeded();
+        context.read<SearchCubit>().loadIfNeeded();
         return SearchQueryCubit();
       },
       child: const Padding(

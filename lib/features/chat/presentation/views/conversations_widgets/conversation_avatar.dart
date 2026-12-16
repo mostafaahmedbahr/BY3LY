@@ -1,4 +1,6 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 
 /// The other party's avatar with a small unread counter on its corner.
 class ConversationAvatar extends StatelessWidget {
@@ -23,7 +25,7 @@ class ConversationAvatar extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: isUnread ? AppColors.accent : AppColors.border,
+              color: isUnread ? context.colors.accent : context.colors.border,
               width: 2,
             ),
             boxShadow: [
@@ -51,9 +53,9 @@ class ConversationAvatar extends StatelessWidget {
               height: 16,
               width: 16,
               decoration: BoxDecoration(
-                color: AppColors.accent,
+                color: context.colors.accent,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.surface, width: 2),
+                border: Border.all(color: context.colors.surface, width: 2),
               ),
               child: Center(
                 child: Text(

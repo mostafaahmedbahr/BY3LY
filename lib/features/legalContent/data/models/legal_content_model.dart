@@ -1,3 +1,5 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 /// The static legal pages served by the API:
 /// `GET /api/about`, `GET /api/terms`, `GET /api/privacy`.
 enum LegalContentType { about, terms, privacy }
@@ -6,21 +8,6 @@ enum LegalContentType { about, terms, privacy }
 // a bool, 0/1 or a string, and `data` is not always a map. The readers below
 // keep a malformed payload from crashing the screen.
 
-String? _string(dynamic v) => v?.toString();
-
-bool? _bool(dynamic v) {
-  if (v is bool) return v;
-  if (v is num) return v != 0;
-  if (v is String) {
-    return switch (v.trim().toLowerCase()) {
-      'true' || '1' => true,
-      'false' || '0' => false,
-      _ => null,
-    };
-  }
-  return null;
-}
-
 /// Response envelope of the legal-content endpoints.
 class LegalContentModel {
   const LegalContentModel({this.status, this.message, this.data});
@@ -28,8 +15,8 @@ class LegalContentModel {
   factory LegalContentModel.fromJson(Map<String, dynamic> json) {
     final raw = json['data'];
     return LegalContentModel(
-      status: _bool(json['status']),
-      message: _string(json['message']),
+      status: jsonBool(json['status']),
+      message: jsonString(json['message']),
       data: raw is Map
           ? LegalPage.fromJson(Map<String, dynamic>.from(raw))
           : null,
@@ -52,13 +39,13 @@ class LegalPage {
   });
 
   factory LegalPage.fromJson(Map<String, dynamic> json) => LegalPage(
-    title: _string(json['title']),
+    title: jsonString(json['title']),
     // The pages are served under `content`; `html` is accepted as a fallback
     // so an endpoint answering with the older key still renders.
-    content: _string(json['content']) ?? _string(json['html']),
-    language: _string(json['language']),
-    direction: _string(json['direction']),
-    updatedAt: _string(json['updated_at']),
+    content: jsonString(json['content']) ?? jsonString(json['html']),
+    language: jsonString(json['language']),
+    direction: jsonString(json['direction']),
+    updatedAt: jsonString(json['updated_at']),
   );
 
   final String? title;

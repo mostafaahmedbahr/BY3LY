@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:page_transition/page_transition.dart';
 
-import '../../../../../core/utils/app_colors/app_colors.dart';
 import '../../../../profile/presentation/view_model/profile_cubit.dart';
 import '../../../data/models/packages_model.dart';
 import '../../view_model/packages_cubit.dart';
@@ -26,11 +26,11 @@ Future<void> showPaymentMethodSheet(BuildContext context, Package package) {
   }
   // The sheet is a new route above the page's BlocProvider, so the cubit is
   // passed explicitly to keep it visible inside the sheet.
-  final packagesCubit = PackagesCubit.get(context);
+  final packagesCubit = context.read<PackagesCubit>();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -62,7 +62,7 @@ class PaymentMethodSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = PackagesCubit.get(context);
+    final cubit = context.read<PackagesCubit>();
     final balance = context.read<ProfileCubit>().user?.walletBalance;
     return BlocConsumer<PackagesCubit, PackagesStates>(
       // On success just close: the packages page shows the toast and
@@ -83,7 +83,7 @@ class PaymentMethodSheet extends StatelessWidget {
                   width: 44,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: context.colors.border,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -94,7 +94,7 @@ class PaymentMethodSheet extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -102,7 +102,7 @@ class PaymentMethodSheet extends StatelessWidget {
                   context.tr(LocaleKeys.choosePaymentMethod),
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 16),

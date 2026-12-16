@@ -22,7 +22,7 @@ class WalletStatusPill extends StatelessWidget {
     final status = item.transactionStatus;
     final text = _text(context, status);
     if (text.isEmpty) return const SizedBox.shrink();
-    final color = status.color;
+    final color = status.color(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(

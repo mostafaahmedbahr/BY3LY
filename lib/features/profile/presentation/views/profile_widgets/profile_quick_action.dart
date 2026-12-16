@@ -46,7 +46,7 @@ class ProfileQuickAction extends StatelessWidget {
                     maxLines: 2,
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
-                    style: AppStyles.textStyle14W500Black.copyWith(
+                    style: AppStyles.textStyle14W500Black(context).copyWith(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                       height: 1.1,

@@ -1,6 +1,7 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/shared_widgets/custom_loading.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,7 @@ class TransferMethodsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = PackagesCubit.get(context);
+    final cubit = context.read<PackagesCubit>();
     final state = this.state;
     if (state is GetPaymentMethodsLoadingState) {
       return const CustomLoading();
@@ -34,7 +35,7 @@ class TransferMethodsList extends StatelessWidget {
       return Center(
         child: Text(
           context.tr(LocaleKeys.noPaymentMethodsAvailable),
-          style: TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
       );
     }

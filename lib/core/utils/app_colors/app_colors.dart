@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Design tokens: every color the app uses is defined here.
 ///
-/// Brand constants never change with the theme. Semantic getters (`text`,
-/// `surface`, ...) resolve to the light or dark shade through [isDark].
+/// Constants only. Colors that change with the theme (`text`, `surface`,
+/// ...) live in `AppPalette`: read them with `context.colors`.
 class AppColors {
   const AppColors._();
 
@@ -39,41 +39,4 @@ class AppColors {
   static const Color darkBorderColor = Color(0xff334155);
   static const Color darkAccentColor = Color(0xff34D399);
   static const Color darkShimmerHighlight = Color(0xff2C3A50);
-
-  /// Whether the dark theme is currently active.
-  ///
-  /// [AppThemes] keeps this value in sync with the active [ThemeData], so the
-  /// semantic colors below always resolve to the right shade. It lets widgets
-  /// use theme-aware colors without needing a [BuildContext].
-  static bool isDark = false;
-
-  /// Page / scaffold background.
-  static Color get background => isDark ? darkBackgroundColor : whiteColor;
-
-  /// Cards, inputs, dialogs and other elevated surfaces.
-  static Color get surface => isDark ? darkSurfaceColor : whiteColor;
-
-  /// Slightly tinted surface used for chips and secondary cards.
-  static Color get surfaceVariant =>
-      isDark ? darkSurfaceVariantColor : grey2Color;
-
-  /// Primary text / icon color.
-  static Color get text => isDark ? whiteColor : blackColor;
-
-  /// Secondary text (hints, captions).
-  static Color get textSecondary => isDark ? darkTextSecondaryColor : greyColor;
-
-  /// Borders and dividers.
-  static Color get border => isDark ? darkBorderColor : lightBorderColor;
-
-  /// Brand color tuned for contrast on the current background.
-  static Color get accent => isDark ? darkAccentColor : mainColor;
-
-  /// Shadow color that stays visible on both themes.
-  static Color get shadow => isDark ? Colors.white10 : lightShadowColor;
-
-  /// Skeleton-loader colors.
-  static Color get shimmerBase => isDark ? darkSurfaceColor : lightShimmerBase;
-  static Color get shimmerHighlight =>
-      isDark ? darkShimmerHighlight : lightShimmerHighlight;
 }

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -67,7 +68,7 @@ class CategoryListTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.text,
+                          color: context.colors.text,
                         ),
                       ),
                       if (subtitle != null) ...[
@@ -82,7 +83,7 @@ class CategoryListTile extends StatelessWidget {
                   Icon(
                     Icons.lock_outline_rounded,
                     size: 18.sp,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   )
                 else
                   const _ArrowCircle(),

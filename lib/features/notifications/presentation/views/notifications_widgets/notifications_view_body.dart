@@ -1,7 +1,11 @@
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../../../../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../view_model/notifications_cubit.dart';
 import '../../view_model/notifications_states.dart';
 import 'notifications_list.dart';
@@ -22,7 +26,7 @@ class _NotificationsViewBodyState extends State<NotificationsViewBody> {
     // The cubit lives at the app root, so refetch whenever the data may be
     // out of date — otherwise a notification received while the app was in
     // the background would never show up here.
-    final cubit = NotificationsCubit.get(context);
+    final cubit = context.read<NotificationsCubit>();
     if (cubit.shouldRefreshOnOpen) cubit.getNotifications();
   }
 
@@ -32,7 +36,7 @@ class _NotificationsViewBodyState extends State<NotificationsViewBody> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: BlocBuilder<NotificationsCubit, NotificationsStates>(
         builder: (context, state) {
-          final cubit = NotificationsCubit.get(context);
+          final cubit = context.read<NotificationsCubit>();
           // A refresh or failed retry keeps the list already on screen.
           final hasData = cubit.notifications.isNotEmpty;
           final Widget? placeholder = switch (state) {
@@ -79,7 +83,7 @@ class _MarkAllReadButton extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerEnd,
       child: TextButton.icon(
-        onPressed: NotificationsCubit.get(context).markAllAsRead,
+        onPressed: context.read<NotificationsCubit>().markAllAsRead,
         icon: const Icon(
           Icons.done_all_rounded,
           size: 18,

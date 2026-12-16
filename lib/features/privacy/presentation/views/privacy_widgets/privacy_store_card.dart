@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -22,7 +23,7 @@ class PrivacyStoreCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.mainColor.withValues(alpha: 0.25)),
         boxShadow: [
@@ -62,7 +63,7 @@ class PrivacyStoreCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w800,
-                    ).copyWith(color: AppColors.text),
+                    ).copyWith(color: context.colors.text),
                   ),
                 if (address.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -72,7 +73,7 @@ class PrivacyStoreCard extends StatelessWidget {
                       Icon(
                         Icons.location_on_outlined,
                         size: 14,
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -83,7 +84,7 @@ class PrivacyStoreCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.4,
-                            color: AppColors.textSecondary,
+                            color: context.colors.textSecondary,
                           ),
                         ),
                       ),

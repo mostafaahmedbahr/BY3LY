@@ -1,4 +1,8 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_theme_extension.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 /// Floating, premium pill input bar for the support chat.
@@ -29,9 +33,11 @@ class SupportChatInputBar extends StatelessWidget {
         top: false,
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: AppColors.border.withValues(alpha: 0.65)),
+            border: Border.all(
+              color: context.colors.border.withValues(alpha: 0.65),
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.07),
@@ -53,16 +59,18 @@ class SupportChatInputBar extends StatelessWidget {
                   maxLines: 5,
                   textInputAction: TextInputAction.newline,
                   keyboardType: TextInputType.multiline,
-                  style: TextStyle(fontSize: 13.5, color: AppColors.text),
+                  style: TextStyle(fontSize: 13.5, color: context.colors.text),
                   decoration: InputDecoration(
                     hintText: context.tr(LocaleKeys.writeYourProblemHere),
                     hintStyle: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textSecondary.withValues(alpha: 0.8),
+                      color: context.colors.textSecondary.withValues(
+                        alpha: 0.8,
+                      ),
                     ),
                     filled: true,
-                    fillColor: AppColors.isDark
-                        ? AppColors.surfaceVariant
+                    fillColor: context.isDarkMode
+                        ? context.colors.surfaceVariant
                         : AppColors.grey2Color,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -113,9 +121,11 @@ class _AttachButton extends StatelessWidget {
           height: 44,
           width: 44,
           decoration: BoxDecoration(
-            color: AppColors.accent.withValues(alpha: 0.1),
+            color: context.colors.accent.withValues(alpha: 0.1),
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.accent.withValues(alpha: 0.14)),
+            border: Border.all(
+              color: context.colors.accent.withValues(alpha: 0.14),
+            ),
           ),
           child: Center(
             child: isSendingImage
@@ -126,7 +136,7 @@ class _AttachButton extends StatelessWidget {
                   )
                 : Icon(
                     Icons.add_photo_alternate_outlined,
-                    color: AppColors.accent,
+                    color: context.colors.accent,
                     size: 21,
                   ),
           ),
@@ -169,8 +179,8 @@ class _SendButton extends StatelessWidget {
                 : null,
             color: enabled || isSending
                 ? null
-                : AppColors.isDark
-                ? AppColors.surfaceVariant
+                : context.isDarkMode
+                ? context.colors.surfaceVariant
                 : AppColors.grey2Color,
             boxShadow: enabled && !isSending
                 ? [
@@ -195,7 +205,9 @@ class _SendButton extends StatelessWidget {
                 : Icon(
                     Icons.send_rounded,
                     size: 20,
-                    color: enabled ? Colors.white : AppColors.textSecondary,
+                    color: enabled
+                        ? Colors.white
+                        : context.colors.textSecondary,
                   ),
           ),
         ),

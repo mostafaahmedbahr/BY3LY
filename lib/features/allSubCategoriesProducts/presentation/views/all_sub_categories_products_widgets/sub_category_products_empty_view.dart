@@ -1,4 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -13,19 +15,19 @@ class SubCategoryProductsEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final productsCubit = AllSubCategoriesProductsCubit.get(context);
-    final queryCubit = SubCategoryProductsQueryCubit.get(context);
+    final productsCubit = context.read<AllSubCategoriesProductsCubit>();
+    final queryCubit = context.read<SubCategoryProductsQueryCubit>();
     final hasFilter = !productsCubit.filter.isEmpty;
     final canClear = queryCubit.hasQuery || hasFilter;
     final textStyle = AppStyles.textStyle14W500White.copyWith(
-      color: AppColors.textSecondary,
+      color: context.colors.textSecondary,
     );
 
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off, size: 64, color: AppColors.textSecondary),
+          Icon(Icons.search_off, size: 64, color: context.colors.textSecondary),
           const SizedBox(height: 12),
           Text(
             context.tr(LocaleKeys.noResults),

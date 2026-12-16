@@ -24,7 +24,8 @@ class DeviceTokenSync {
   static Future<void>? _inFlight;
 
   /// True when a backend endpoint is available for token rotation.
-  static bool get isConfigured => EndPoints.updateFirebaseToken.trim().isNotEmpty;
+  static bool get isConfigured =>
+      EndPoints.updateFirebaseToken.trim().isNotEmpty;
 
   /// Prevents duplicate POSTs when startup, token refresh and login all fire
   /// at the same time.

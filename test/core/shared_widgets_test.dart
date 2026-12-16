@@ -14,6 +14,7 @@ import 'package:by3ly/core/shared_widgets/product_cards.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_theme/app_theme.dart';
 import 'package:by3ly/features/fav/data/models/fav_model.dart';
 import 'package:by3ly/features/fav/data/repos/fav_repos.dart';
@@ -148,7 +149,7 @@ void main() {
         );
 
         final field = tester.widget<EditableText>(find.byType(EditableText));
-        final fill = AppColors.surface;
+        final fill = (v.dark ? AppPalette.dark : AppPalette.light).surface;
         final text = field.style.color!;
         final contrast =
             (fill.computeLuminance() + 0.05) / (text.computeLuminance() + 0.05);
@@ -203,14 +204,63 @@ void main() {
   });
 
   group('theme', () {
-    test('semantic colors and styles follow the active theme', () {
-      AppThemes.sync(AppThemes.dark);
-      expect(AppColors.text, AppColors.whiteColor);
-      expect(AppStyles.textStyle20BoldGreen.color, AppColors.darkAccentColor);
+    test('each theme carries its palette', () {
+      expect(AppThemes.light.extension<AppPalette>(), AppPalette.light);
+      expect(AppThemes.dark.extension<AppPalette>(), AppPalette.dark);
+      expect(AppPalette.dark.text, AppColors.whiteColor);
+      expect(AppPalette.light.text, AppColors.blackColor);
+    });
 
-      AppThemes.sync(AppThemes.light);
-      expect(AppColors.text, AppColors.blackColor);
-      expect(AppStyles.textStyle20BoldGreen.color, AppColors.mainColor);
+    testWidgets('semantic colors and styles follow the active theme', (
+      tester,
+    ) async {
+      final theme = ValueNotifier<ThemeData>(AppThemes.light);
+      addTearDown(theme.dispose);
+      late BuildContext captured;
+      var builds = 0;
+
+      await tester.pumpWidget(
+        ValueListenableBuilder<ThemeData>(
+          valueListenable: theme,
+          builder: (_, value, _) => MaterialApp(
+            theme: value,
+            // Keeps the switch instant so the new colors are read at once.
+            themeAnimationDuration: Duration.zero,
+            // A const child: only its dependency on the theme can rebuild it.
+            home: const _PaletteProbe(),
+          ),
+        ),
+      );
+      captured = tester.element(find.byType(_PaletteProbe));
+      builds = _PaletteProbe.builds;
+      expect(captured.colors.text, AppColors.blackColor);
+      expect(
+        AppStyles.textStyle20BoldGreen(captured).color,
+        AppColors.mainColor,
+      );
+
+      theme.value = AppThemes.dark;
+      await tester.pump();
+      captured = tester.element(find.byType(_PaletteProbe));
+      expect(_PaletteProbe.builds, greaterThan(builds));
+      expect(captured.colors.text, AppColors.whiteColor);
+      expect(
+        AppStyles.textStyle20BoldGreen(captured).color,
+        AppColors.darkAccentColor,
+      );
+    });
+
+    testWidgets('falls back to the brightness palette without the extension', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: Brightness.dark),
+          home: const _PaletteProbe(),
+        ),
+      );
+      final context = tester.element(find.byType(_PaletteProbe));
+      expect(context.colors, AppPalette.dark);
     });
 
     test('theme data is built once', () {
@@ -388,4 +438,17 @@ void main() {
       );
     });
   });
+}
+
+/// Reads the palette in build, counting rebuilds.
+class _PaletteProbe extends StatelessWidget {
+  const _PaletteProbe();
+
+  static int builds = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    builds++;
+    return ColoredBox(color: context.colors.background);
+  }
 }

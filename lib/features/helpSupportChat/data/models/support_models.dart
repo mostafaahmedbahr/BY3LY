@@ -1,3 +1,5 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 // Models for the support chat API. The backend may send the same field as
 // `int`, `double`, `String` or `null` depending on the endpoint, so every
 // value is normalised before it reaches a strongly typed field.
@@ -21,18 +23,18 @@ class SupportMessageModel {
 
   factory SupportMessageModel.fromJson(Map<String, dynamic> json) =>
       SupportMessageModel(
-        id: _asInt(json['id']),
-        conversationId: _asInt(json['conversation_id']),
-        senderId: _asInt(json['sender_id']),
+        id: jsonInt(json['id']),
+        conversationId: jsonInt(json['conversation_id']),
+        senderId: jsonInt(json['sender_id']),
         senderRole: json['sender_role']?.toString(),
-        isMine: _asBool(json['is_mine']),
-        isFromSupport: _asBool(json['is_from_support']),
+        isMine: jsonBool(json['is_mine']),
+        isFromSupport: jsonBool(json['is_from_support']),
         type: json['type']?.toString(),
         body: json['body']?.toString(),
         image: json['image']?.toString(),
-        isRead: _asBool(json['is_read']),
+        isRead: jsonBool(json['is_read']),
         readAt: json['read_at']?.toString(),
-        isDeleted: _asBool(json['is_deleted']),
+        isDeleted: jsonBool(json['is_deleted']),
         createdAt: json['created_at']?.toString(),
       );
 
@@ -115,13 +117,14 @@ class SupportPagination {
   });
 
   factory SupportPagination.fromJson(Map<String, dynamic> json) {
-    final totalPages = _asInt(json['total_pages']) ?? _asInt(json['last_page']);
+    final totalPages =
+        jsonInt(json['total_pages']) ?? jsonInt(json['last_page']);
     return SupportPagination(
-      total: _asInt(json['total']),
-      perPage: _asInt(json['per_page']),
-      currentPage: _asInt(json['current_page']),
+      total: jsonInt(json['total']),
+      perPage: jsonInt(json['per_page']),
+      currentPage: jsonInt(json['current_page']),
       totalPages: totalPages,
-      lastPage: _asInt(json['last_page']) ?? totalPages,
+      lastPage: jsonInt(json['last_page']) ?? totalPages,
     );
   }
 
@@ -150,12 +153,12 @@ class SupportConversationResponse {
   factory SupportConversationResponse.fromJson(Map<String, dynamic> json) {
     // The thread payload differs per release; look for the id in every
     // shape the backend is known to produce.
-    final data = _asMap(json['data']);
-    final conversation = _asMap(data?['conversation']) ?? data;
+    final data = jsonMap(json['data']);
+    final conversation = jsonMap(data?['conversation']) ?? data;
     return SupportConversationResponse(
-      status: _asBool(json['status']),
+      status: jsonBool(json['status']),
       message: json['message']?.toString(),
-      conversationId: _asInt(
+      conversationId: jsonInt(
         conversation?['id'] ?? data?['conversation_id'] ?? data?['id'],
       ),
     );
@@ -175,9 +178,9 @@ class SupportMessagesResponse {
   });
 
   factory SupportMessagesResponse.fromJson(Map<String, dynamic> json) {
-    final data = _asMap(json['data']);
+    final data = jsonMap(json['data']);
     return SupportMessagesResponse(
-      status: _asBool(json['status']),
+      status: jsonBool(json['status']),
       message: json['message']?.toString(),
       messages: switch (data?['messages']) {
         final List list =>
@@ -187,7 +190,7 @@ class SupportMessagesResponse {
               .toList(),
         _ => null,
       },
-      pagination: switch (_asMap(data?['pagination'])) {
+      pagination: switch (jsonMap(data?['pagination'])) {
         final Map<String, dynamic> p => SupportPagination.fromJson(p),
         _ => null,
       },
@@ -208,13 +211,13 @@ class SendSupportMessageResponse {
   });
 
   factory SendSupportMessageResponse.fromJson(Map<String, dynamic> json) {
-    final data = _asMap(json['data']);
+    final data = jsonMap(json['data']);
     // `data.message` holds the created message object; some releases send
     // it at the top level instead.
-    final messageMap = _asMap(data?['message']) ?? _asMap(json['message']);
+    final messageMap = jsonMap(data?['message']) ?? jsonMap(json['message']);
     final topMessage = json['message'];
     return SendSupportMessageResponse(
-      status: _asBool(json['status']),
+      status: jsonBool(json['status']),
       // Top-level `message` may be the created-message object; only keep it
       // as text when it actually is text.
       message: messageMap != null
@@ -241,8 +244,8 @@ abstract class _UnreadCountEnvelope {
   final int? unreadCount;
 
   static int? parseCount(Map<String, dynamic> json) =>
-      _asInt(_asMap(json['data'])?['unread_count']) ??
-      _asInt(json['unread_count']);
+      jsonInt(jsonMap(json['data'])?['unread_count']) ??
+      jsonInt(json['unread_count']);
 }
 
 class SupportUnreadResponse extends _UnreadCountEnvelope {
@@ -250,7 +253,7 @@ class SupportUnreadResponse extends _UnreadCountEnvelope {
 
   factory SupportUnreadResponse.fromJson(Map<String, dynamic> json) =>
       SupportUnreadResponse(
-        status: _asBool(json['status']),
+        status: jsonBool(json['status']),
         message: json['message']?.toString(),
         unreadCount: _UnreadCountEnvelope.parseCount(json),
       );
@@ -261,32 +264,8 @@ class SupportReadResponse extends _UnreadCountEnvelope {
 
   factory SupportReadResponse.fromJson(Map<String, dynamic> json) =>
       SupportReadResponse(
-        status: _asBool(json['status']),
+        status: jsonBool(json['status']),
         message: json['message']?.toString(),
         unreadCount: _UnreadCountEnvelope.parseCount(json),
       );
 }
-
-int? _asInt(Object? v) => switch (v) {
-  int() => v,
-  num() => v.toInt(),
-  String() => int.tryParse(v.trim()),
-  _ => null,
-};
-
-bool? _asBool(Object? v) => switch (v) {
-  bool() => v,
-  num() => v != 0,
-  String() => switch (v.toLowerCase().trim()) {
-    'true' || '1' => true,
-    'false' || '0' => false,
-    _ => null,
-  },
-  _ => null,
-};
-
-Map<String, dynamic>? _asMap(Object? v) => switch (v) {
-  Map<String, dynamic>() => v,
-  Map() => Map<String, dynamic>.from(v),
-  _ => null,
-};

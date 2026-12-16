@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -16,21 +16,25 @@ class AdDescriptionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             context.tr(LocaleKeys.desAboutProduct),
-            style: AppStyles.textStyle16W600Black,
+            style: AppStyles.textStyle16W600Black(context),
           ),
           const SizedBox(height: 8),
           Text(
             description,
-            style: TextStyle(fontSize: 13, height: 1.6, color: AppColors.text),
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.6,
+              color: context.colors.text,
+            ),
           ),
         ],
       ),

@@ -1,6 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/shared_widgets/shimmer_loading.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -23,7 +23,7 @@ class ProfileSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProfileCubit, ProfileStates>(
       builder: (context, state) {
-        final cubit = ProfileCubit.get(context);
+        final cubit = context.read<ProfileCubit>();
         final user = cubit.user;
         if (user != null) return _ProfileSummary(user: user);
         if (state is ProfileErrorState) {
@@ -57,7 +57,9 @@ class _ProfileSummary extends StatelessWidget {
                   user.name ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppStyles.textStyle16W600Black.copyWith(fontSize: 15),
+                  style: AppStyles.textStyle16W600Black(
+                    context,
+                  ).copyWith(fontSize: 15),
                 ),
                 const SizedBox(height: 3),
                 Row(
@@ -65,7 +67,7 @@ class _ProfileSummary extends StatelessWidget {
                     Icon(
                       Icons.phone_outlined,
                       size: 12,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -73,9 +75,9 @@ class _ProfileSummary extends StatelessWidget {
                         user.phone ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppStyles.textStyle14W500Gray.copyWith(
-                          fontSize: 11.5,
-                        ),
+                        style: AppStyles.textStyle14W500Gray(
+                          context,
+                        ).copyWith(fontSize: 11.5),
                       ),
                     ),
                   ],
@@ -83,7 +85,9 @@ class _ProfileSummary extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${context.tr(LocaleKeys.memberFrom)} ${user.createdAt ?? ''}',
-                  style: AppStyles.textStyle10W400Gray.copyWith(fontSize: 10),
+                  style: AppStyles.textStyle10W400Gray(
+                    context,
+                  ).copyWith(fontSize: 10),
                 ),
               ],
             ),

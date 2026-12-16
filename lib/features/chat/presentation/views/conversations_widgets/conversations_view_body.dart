@@ -1,4 +1,9 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/core/extensions/navigate.dart';
+import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 
 import '../../view_model/chat_states.dart';
 import '../../view_model/conversations_cubit.dart';
@@ -18,7 +23,7 @@ class _ConversationsViewBodyState extends State<ConversationsViewBody> {
   @override
   void initState() {
     super.initState();
-    final cubit = ConversationsCubit.get(context);
+    final cubit = context.read<ConversationsCubit>();
     cubit.startPolling();
     cubit.getConversations();
   }
@@ -35,7 +40,7 @@ class _ConversationsViewBodyState extends State<ConversationsViewBody> {
         }
       },
       builder: (context, state) {
-        final cubit = ConversationsCubit.get(context);
+        final cubit = context.read<ConversationsCubit>();
 
         if (state is ConversationsLoading && cubit.conversations.isEmpty) {
           return const ConversationsLoadingShimmer();
@@ -51,7 +56,7 @@ class _ConversationsViewBodyState extends State<ConversationsViewBody> {
         if (cubit.conversations.isEmpty) {
           return RefreshIndicator(
             onRefresh: () => cubit.getConversations(),
-            color: AppColors.accent,
+            color: context.colors.accent,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: const [SizedBox(height: 60), ConversationsEmpty()],
@@ -61,7 +66,7 @@ class _ConversationsViewBodyState extends State<ConversationsViewBody> {
 
         return RefreshIndicator(
           onRefresh: () => cubit.refresh(silent: false),
-          color: AppColors.accent,
+          color: context.colors.accent,
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
               if (notification.metrics.extentAfter < 320 &&
@@ -85,7 +90,7 @@ class _ConversationsViewBodyState extends State<ConversationsViewBody> {
                         width: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          color: AppColors.accent,
+                          color: context.colors.accent,
                         ),
                       ),
                     ),
@@ -107,7 +112,7 @@ class _ConversationsViewBodyState extends State<ConversationsViewBody> {
 
   Future<void> _openChat(int? conversationId) async {
     if (conversationId == null) return;
-    final cubit = ConversationsCubit.get(context);
+    final cubit = context.read<ConversationsCubit>();
     final conversation = cubit.conversations
         .where((item) => item.id == conversationId)
         .firstOrNull;

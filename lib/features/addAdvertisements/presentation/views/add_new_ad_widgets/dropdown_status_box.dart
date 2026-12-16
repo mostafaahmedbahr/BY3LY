@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 /// Stands in for a dropdown while its list loads or failed, at the same
@@ -18,9 +18,15 @@ class DropdownStatusBox extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             const SizedBox(width: 12),
-            Text(
-              label,
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            // Built lazily: the palette needs a context.
+            Builder(
+              builder: (context) => Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.colors.textSecondary,
+                ),
+              ),
             ),
           ],
         ),
@@ -35,9 +41,9 @@ class DropdownStatusBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.colors.surfaceVariant,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+        border: Border.all(color: context.colors.border.withValues(alpha: 0.7)),
       ),
       child: Align(alignment: AlignmentDirectional.centerStart, child: child),
     );

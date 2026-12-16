@@ -1,5 +1,6 @@
-﻿import 'package:by3ly/core/extensions/log.dart';
-import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:by3ly/core/extensions/log.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/how_to_make_purchase_model.dart';
@@ -8,9 +9,6 @@ import 'how_to_make_purchase_states.dart';
 
 class HowToMakePurchaseCubit extends Cubit<HowToMakePurchaseStates> {
   HowToMakePurchaseCubit(this._repo) : super(HowToMakePurchaseInitial());
-
-  static HowToMakePurchaseCubit get(BuildContext context) =>
-      BlocProvider.of<HowToMakePurchaseCubit>(context);
 
   final HowToMakePurchaseRepo _repo;
 
@@ -28,7 +26,11 @@ class HowToMakePurchaseCubit extends Cubit<HowToMakePurchaseStates> {
       },
       (model) {
         if (model.status != true) {
-          emit(HowToMakePurchaseError(model.message ?? 'Something went wrong'));
+          emit(
+            HowToMakePurchaseError(
+              model.message ?? LocaleKeys.errorUnexpected.tr(),
+            ),
+          );
           return;
         }
         instructions = model.data;

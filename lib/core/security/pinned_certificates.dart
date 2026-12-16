@@ -55,11 +55,11 @@ class PinnedCertificateAnchor {
   bool isExpiredAt(DateTime now) => !now.isBefore(notAfter);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'derBase64': derBase64,
-        'notAfter': notAfter.toUtc().toIso8601String(),
-        'bootstrap': bootstrap,
-      };
+    'id': id,
+    'derBase64': derBase64,
+    'notAfter': notAfter.toUtc().toIso8601String(),
+    'bootstrap': bootstrap,
+  };
 
   factory PinnedCertificateAnchor.fromJson(Map<dynamic, dynamic> json) {
     final id = json['id'];
@@ -160,11 +160,11 @@ class PinManifest {
       notAfter != null && !now.isBefore(notAfter!);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'version': version,
-        'host': host,
-        if (notAfter != null) 'notAfter': notAfter!.toUtc().toIso8601String(),
-        'anchors': anchors.map((a) => a.toJson()).toList(),
-      };
+    'version': version,
+    'host': host,
+    if (notAfter != null) 'notAfter': notAfter!.toUtc().toIso8601String(),
+    'anchors': anchors.map((a) => a.toJson()).toList(),
+  };
 
   factory PinManifest.parse(String raw) {
     final Object? decoded = jsonDecode(raw);

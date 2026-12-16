@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_states.dart';
@@ -20,7 +21,7 @@ class CityDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, locationState) {
-        final cities = ChooseLocationCubit.get(context).cities;
+        final cities = context.read<ChooseLocationCubit>().cities;
         if (locationState is CitiesLoadFailed) {
           return const _LoadFailedBox();
         }
@@ -31,22 +32,20 @@ class CityDropdown extends StatelessWidget {
         }
         return BlocBuilder<AddNewAdCubit, AddNewAdStates>(
           builder: (context, _) {
-            final cubit = AddNewAdCubit.get(context);
+            final cubit = context.read<AddNewAdCubit>();
             final hasCity = cities.any((c) => c.id == cubit.cityId);
             return DropdownButtonFormField<int>(
               key: ValueKey('city_${cubit.cityId}'),
               initialValue: hasCity ? cubit.cityId : null,
               items: [
                 for (final city in cities)
-                  DropdownMenuItem<int>(
-                    value: city.id,
-                    child: Text(city.name),
-                  ),
+                  DropdownMenuItem<int>(value: city.id, child: Text(city.name)),
               ],
               onChanged: (value) {
                 if (value != null) cubit.selectCity(value);
               },
               decoration: dropdownDecoration(
+                context,
                 context.tr(LocaleKeys.city),
                 prefix: const Icon(
                   Icons.location_city_outlined,
@@ -79,12 +78,14 @@ class _LoadFailedBox extends StatelessWidget {
           Expanded(
             child: Text(
               context.tr(LocaleKeys.governoratesLoadFailed),
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 12,
+                color: context.colors.textSecondary,
+              ),
             ),
           ),
           TextButton.icon(
-            onPressed: () =>
-                ChooseLocationCubit.get(context).loadCities(),
+            onPressed: () => context.read<ChooseLocationCubit>().loadCities(),
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: Text(context.tr(LocaleKeys.retry)),
           ),

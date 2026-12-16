@@ -16,27 +16,27 @@ void main() {
     secureValues = <String, Object?>{};
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(secureChannel, (call) async {
-      String keyOf(dynamic args) => args is String
-          ? args
-          : (args as Map<dynamic, dynamic>)['key'] as String;
+          String keyOf(dynamic args) => args is String
+              ? args
+              : (args as Map<dynamic, dynamic>)['key'] as String;
 
-      switch (call.method) {
-        case 'read':
-          return secureValues[keyOf(call.arguments)];
-        case 'write':
-          final args = call.arguments as Map<dynamic, dynamic>;
-          secureValues[keyOf(args)] = args['value'] as String;
-          return null;
-        case 'delete':
-          secureValues.remove(keyOf(call.arguments));
-          return null;
-        case 'deleteAll':
-          secureValues.clear();
-          return null;
-        default:
-          return null;
-      }
-    });
+          switch (call.method) {
+            case 'read':
+              return secureValues[keyOf(call.arguments)];
+            case 'write':
+              final args = call.arguments as Map<dynamic, dynamic>;
+              secureValues[keyOf(args)] = args['value'] as String;
+              return null;
+            case 'delete':
+              secureValues.remove(keyOf(call.arguments));
+              return null;
+            case 'deleteAll':
+              secureValues.clear();
+              return null;
+            default:
+              return null;
+          }
+        });
   });
 
   tearDown(() async {
@@ -44,28 +44,30 @@ void main() {
         .setMockMethodCallHandler(secureChannel, null);
   });
 
-  test('account data is written to secure storage, not SharedPreferences',
-      () async {
-    SharedPreferences.setMockInitialValues({});
-    await CacheHelper.init();
+  test(
+    'account data is written to secure storage, not SharedPreferences',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      await CacheHelper.init();
 
-    await CacheHelper.saveData(key: StorageKeys.email, value: 'a@b.com');
-    await CacheHelper.saveData(key: StorageKeys.fcmToken, value: 'fcm-123');
-    await CacheHelper.saveData(key: StorageKeys.isGuest, value: true);
+      await CacheHelper.saveData(key: StorageKeys.email, value: 'a@b.com');
+      await CacheHelper.saveData(key: StorageKeys.fcmToken, value: 'fcm-123');
+      await CacheHelper.saveData(key: StorageKeys.isGuest, value: true);
 
-    expect(secureValues[StorageKeys.email], 'a@b.com');
-    expect(secureValues[StorageKeys.fcmToken], 'fcm-123');
-    expect(secureValues[StorageKeys.isGuest], 'true');
+      expect(secureValues[StorageKeys.email], 'a@b.com');
+      expect(secureValues[StorageKeys.fcmToken], 'fcm-123');
+      expect(secureValues[StorageKeys.isGuest], 'true');
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.get(StorageKeys.email), isNull);
-    expect(prefs.get(StorageKeys.fcmToken), isNull);
-    expect(prefs.get(StorageKeys.isGuest), isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.get(StorageKeys.email), isNull);
+      expect(prefs.get(StorageKeys.fcmToken), isNull);
+      expect(prefs.get(StorageKeys.isGuest), isNull);
 
-    // Synchronous reads still work through the in-memory mirror.
-    expect(CacheHelper.getData(key: StorageKeys.email), 'a@b.com');
-    expect(CacheHelper.getData(key: StorageKeys.isGuest), isTrue);
-  });
+      // Synchronous reads still work through the in-memory mirror.
+      expect(CacheHelper.getData(key: StorageKeys.email), 'a@b.com');
+      expect(CacheHelper.getData(key: StorageKeys.isGuest), isTrue);
+    },
+  );
 
   test('legacy plaintext values are migrated and removed', () async {
     SharedPreferences.setMockInitialValues({

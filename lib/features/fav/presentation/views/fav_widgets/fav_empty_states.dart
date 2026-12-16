@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -13,7 +14,7 @@ class FavNoResults extends StatelessWidget {
       child: Text(
         context.tr(LocaleKeys.noResults),
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        style: TextStyle(fontSize: 14, color: context.colors.textSecondary),
       ),
     );
   }
@@ -51,7 +52,7 @@ class FavEmptyView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             const SizedBox(height: 8),
@@ -61,7 +62,7 @@ class FavEmptyView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 height: 1.6,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
           ],

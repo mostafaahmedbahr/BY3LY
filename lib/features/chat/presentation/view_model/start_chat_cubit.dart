@@ -1,3 +1,5 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/repos/chat_repository.dart';
@@ -32,7 +34,7 @@ class StartChatCubit extends Cubit<StartChatStates> {
       if (data.status == true && conversation != null) {
         emit(StartChatSuccess(conversation));
       } else {
-        emit(StartChatError(data.message ?? 'Something went wrong'));
+        emit(StartChatError(data.message ?? LocaleKeys.errorUnexpected.tr()));
       }
     });
   }

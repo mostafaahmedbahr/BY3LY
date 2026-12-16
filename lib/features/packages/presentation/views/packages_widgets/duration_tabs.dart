@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -33,7 +34,7 @@ class DurationTabs extends StatelessWidget {
           current is PackagesDurationChangedState ||
           current is GetPackagesSuccessState,
       builder: (context, state) {
-        final cubit = PackagesCubit.get(context);
+        final cubit = context.read<PackagesCubit>();
         return Row(
           children: List.generate(PackagesCubit.durationMonths.length, (index) {
             final selected = cubit.selectedDurationIndex == index;
@@ -51,11 +52,13 @@ class DurationTabs extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
-                      color: selected ? AppColors.mainColor : AppColors.surface,
+                      color: selected
+                          ? AppColors.mainColor
+                          : context.colors.surface,
                       border: Border.all(
                         color: selected
                             ? AppColors.mainColor
-                            : AppColors.border,
+                            : context.colors.border,
                       ),
                       boxShadow: selected
                           ? [
@@ -78,7 +81,7 @@ class DurationTabs extends StatelessWidget {
                         fontSize: 13,
                         color: selected
                             ? Colors.white
-                            : AppColors.textSecondary,
+                            : context.colors.textSecondary,
                       ),
                     ),
                   ),

@@ -1,3 +1,5 @@
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
 
 import 'package:by3ly/core/extensions/log.dart';
@@ -13,34 +15,28 @@ import 'chat_states.dart';
 import 'chat_unread_cubit.dart';
 
 class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
-  ChatCubit(this._repository, this._unreadCubit, {required this.conversation})
-    : super(ChatInitState());
+  ChatCubit(
+    this._repository,
+    this._unreadCubit, {
+    required ConversationModel conversation,
+  }) : super(ChatInitState(ChatData(conversation: conversation)));
 
   final ChatRepository _repository;
   final ChatUnreadCubit _unreadCubit;
 
-  static ChatCubit get(dynamic context) => BlocProvider.of(context);
-
   static const int _pageSize = 30;
-  static const String _genericError = 'Something went wrong';
+  static String get _genericError => LocaleKeys.errorUnexpected.tr();
 
-  ConversationModel conversation;
-
-  /// Newest first (same order returned by the API). The list view is reversed
-  /// so index 0 is rendered at the bottom.
-  final List<ChatMessageModel> messages = [];
-
-  bool isSending = false;
-  bool isSendingImage = false;
-  bool isLoadingOlder = false;
-  bool _hasMoreOlder = true;
-  bool get hasMoreOlder => _hasMoreOlder;
-
+  // Request bookkeeping only; nothing here is rendered, so it stays out of
+  // the state.
   bool _isFetchingMessages = false;
   bool _isPollingRequest = false;
   bool _isMarkingRead = false;
   bool _started = false;
   Timer? _pollTimer;
+
+  ChatData get _data => state.data;
+  int get _conversationId => _data.conversation.id!;
 
   Future<void> init() async {
     if (_started) return;
@@ -49,6 +45,17 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
     await loadMessages();
     _startPolling();
   }
+
+  /// Puts messages in the state without a request. Tests only.
+  @visibleForTesting
+  void seedMessages(
+    List<ChatMessageModel> messages, {
+    ConversationModel? conversation,
+  }) => emit(
+    ChatMessagesSuccess(
+      _data.copyWith(messages: messages, conversation: conversation),
+    ),
+  );
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -80,10 +87,10 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
   Future<void> loadMessages({bool silent = false}) async {
     if (_isFetchingMessages) return;
     _isFetchingMessages = true;
-    if (!silent && messages.isEmpty) emit(ChatMessagesLoading());
+    if (!silent && _data.messages.isEmpty) emit(ChatMessagesLoading(_data));
 
     final result = await _repository.getMessages(
-      conversationId: conversation.id!,
+      conversationId: _conversationId,
       page: 1,
       perPage: _pageSize,
     );
@@ -92,8 +99,8 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
 
     result.fold(
       (failure) {
-        if (!silent && messages.isEmpty) {
-          emit(ChatMessagesError(failure.errMessage));
+        if (!silent && _data.messages.isEmpty) {
+          emit(ChatMessagesError(_data, failure.errMessage));
         } else {
           logWarning('ChatCubit load failed: ${failure.errMessage}');
         }
@@ -101,23 +108,32 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
       (data) {
         if (data.status != true || data.data == null) {
           final message = data.message ?? _genericError;
-          if (!silent && messages.isEmpty) {
-            emit(ChatMessagesError(message));
+          if (!silent && _data.messages.isEmpty) {
+            emit(ChatMessagesError(_data, message));
           }
           return;
         }
         final loaded = ChatRules.sortedMessagesDesc(
           data.data!.messages ?? const [],
         );
-        final changed = !ChatRules.sameMessageIds(messages, loaded);
-        messages
-          ..clear()
-          ..addAll(loaded);
-        _updateHasMore(data.data!.pagination?.total);
+        final changed = !ChatRules.sameMessageIds(_data.messages, loaded);
 
         // Also replace a visible error screen once a silent retry succeeds.
         final shouldEmit = !silent || changed || state is ChatMessagesError;
-        if (shouldEmit) emit(ChatMessagesSuccess(messages));
+        if (shouldEmit) {
+          emit(
+            ChatMessagesSuccess(
+              _data.copyWith(
+                messages: loaded,
+                hasMoreOlder: ChatRules.hasMoreOlder(
+                  loaded,
+                  data.data!.pagination?.total,
+                  _pageSize,
+                ),
+              ),
+            ),
+          );
+        }
         // Opening the chat always marks it read and syncs the global badge.
         // On silent polls only do it when something new actually arrived.
         if (!silent || changed) markRead();
@@ -126,59 +142,65 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
   }
 
   Future<void> loadOlderMessages() async {
-    if (isLoadingOlder || !_hasMoreOlder || messages.isEmpty) return;
-    final oldestId = messages.last.id;
+    if (_data.isLoadingOlder || !_data.hasMoreOlder || _data.messages.isEmpty) {
+      return;
+    }
+    final oldestId = _data.messages.last.id;
     if (oldestId == null) return;
 
-    isLoadingOlder = true;
-    emit(ChatLoadingOlderMessages());
+    emit(ChatLoadingOlderMessages(_data.copyWith(isLoadingOlder: true)));
 
     final result = await _repository.getMessages(
-      conversationId: conversation.id!,
+      conversationId: _conversationId,
       beforeId: oldestId,
       page: 1,
       perPage: _pageSize,
     );
     if (isClosed) return;
-    isLoadingOlder = false;
+    final base = _data.copyWith(isLoadingOlder: false);
 
-    result.fold((failure) => emit(ChatOlderMessagesError(failure.errMessage)), (
-      data,
-    ) {
-      if (data.status != true || data.data == null) {
-        emit(ChatOlderMessagesError(data.message ?? _genericError));
-        return;
-      }
-      final older = ChatRules.sortedMessagesDesc(
-        data.data!.messages ?? const [],
-      );
-      if (older.isEmpty) {
-        _hasMoreOlder = false;
-        emit(ChatMessagesSuccess(messages));
-        return;
-      }
-      final newOnes = ChatRules.filterNewMessages(older, messages);
-      if (newOnes.isEmpty) {
-        // The backend returned no older messages even though it reported more;
-        // stop asking instead of polling the same page on every scroll.
-        _hasMoreOlder = false;
-        emit(ChatMessagesSuccess(messages));
-        return;
-      }
-      messages
-        ..addAll(newOnes)
-        ..sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0));
-      _updateHasMore(data.data!.pagination?.total);
-      emit(ChatMessagesSuccess(messages));
-    });
+    result.fold(
+      (failure) => emit(ChatOlderMessagesError(base, failure.errMessage)),
+      (data) {
+        if (data.status != true || data.data == null) {
+          emit(ChatOlderMessagesError(base, data.message ?? _genericError));
+          return;
+        }
+        final older = ChatRules.sortedMessagesDesc(
+          data.data!.messages ?? const [],
+        );
+        // An empty page, or one with nothing we do not already have, means
+        // there is nothing older: stop asking instead of requesting the same
+        // page on every scroll.
+        final newOnes = ChatRules.filterNewMessages(older, base.messages);
+        if (newOnes.isEmpty) {
+          emit(ChatMessagesSuccess(base.copyWith(hasMoreOlder: false)));
+          return;
+        }
+        final merged = [...base.messages, ...newOnes]
+          ..sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0));
+        emit(
+          ChatMessagesSuccess(
+            base.copyWith(
+              messages: merged,
+              hasMoreOlder: ChatRules.hasMoreOlder(
+                merged,
+                data.data!.pagination?.total,
+                _pageSize,
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> poll() async {
     if (!_started || _isPollingRequest || isClosed) return;
     // Never race a message the user is currently sending.
-    if (isSending || isSendingImage) return;
+    if (_data.isSending || _data.isSendingImage) return;
 
-    final newestId = messages.isEmpty ? null : messages.first.id;
+    final newestId = _data.messages.isEmpty ? null : _data.messages.first.id;
 
     if (newestId == null) {
       // Nothing loaded yet (or an empty conversation): refresh silently so the
@@ -189,7 +211,7 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
 
     _isPollingRequest = true;
     final result = await _repository.getMessages(
-      conversationId: conversation.id!,
+      conversationId: _conversationId,
       afterId: newestId,
       page: 1,
       perPage: _pageSize,
@@ -203,16 +225,22 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
         if (data.status != true || data.data == null) return;
         final incoming = ChatRules.filterNewMessages(
           ChatRules.sortedMessagesDesc(data.data!.messages ?? const []),
-          messages,
+          _data.messages,
         );
         if (incoming.isEmpty) return;
 
-        messages.insertAll(0, incoming);
-        conversation = conversation.copyWith(
-          lastMessage: incoming.first,
-          updatedAt: incoming.first.createdAt,
+        emit(
+          ChatReceivingNewMessages(
+            _data.copyWith(
+              messages: [...incoming, ..._data.messages],
+              conversation: _data.conversation.copyWith(
+                lastMessage: incoming.first,
+                updatedAt: incoming.first.createdAt,
+              ),
+            ),
+            incoming,
+          ),
         );
-        emit(ChatReceivingNewMessages(incoming));
         final hasIncomingFromOther = incoming.any(
           (m) => m.isMine != true && m.isDeleted != true,
         );
@@ -226,22 +254,25 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
     _isMarkingRead = true;
     try {
       final result = await _repository.markConversationRead(
-        conversationId: conversation.id!,
+        conversationId: _conversationId,
       );
       if (isClosed) return;
       result.fold(
         (failure) =>
             logWarning('ChatCubit markRead failed: ${failure.errMessage}'),
         (data) {
-          final updated = ChatRules.markAllMessagesRead(messages);
-          messages
-            ..clear()
-            ..addAll(updated);
-          conversation = conversation.copyWith(unreadCount: 0);
           if (data.unreadCount != null) {
             _unreadCubit.setCount(data.unreadCount!);
           }
-          emit(ChatMarkedRead(_unreadCubit.count));
+          emit(
+            ChatMarkedRead(
+              _data.copyWith(
+                messages: ChatRules.markAllMessagesRead(_data.messages),
+                conversation: _data.conversation.copyWith(unreadCount: 0),
+              ),
+              _unreadCubit.count,
+            ),
+          );
         },
       );
     } finally {
@@ -251,58 +282,58 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
 
   Future<bool> sendText(String text) async {
     final body = text.trim();
-    if (body.isEmpty || isSending) return false;
-    isSending = true;
-    emit(ChatMessageSending());
+    if (body.isEmpty || _data.isSending) return false;
+    emit(ChatMessageSending(_data.copyWith(isSending: true)));
 
     final result = await _repository.sendTextMessage(
-      conversationId: conversation.id!,
+      conversationId: _conversationId,
       body: body,
     );
     if (isClosed) return false;
-    isSending = false;
-    return _handleSendResult(result);
+    return _handleSendResult(result, _data.copyWith(isSending: false));
   }
 
   Future<bool> sendImage(String imagePath) async {
-    if (isSendingImage) return false;
+    if (_data.isSendingImage) return false;
 
     if (!ChatRules.isAllowedImageExtension(imagePath)) {
-      emit(ChatMessageSendError('unsupportedImageType'));
+      emit(ChatMessageSendError(_data, 'unsupportedImageType'));
       return false;
     }
 
     if (!await ChatRules.validateImageFile(imagePath)) {
-      emit(ChatMessageSendError('imageTooLarge'));
+      if (!isClosed) emit(ChatMessageSendError(_data, 'imageTooLarge'));
       return false;
     }
+    if (isClosed) return false;
 
-    isSendingImage = true;
-    emit(ChatImageSending());
+    emit(ChatImageSending(_data.copyWith(isSendingImage: true)));
 
     final result = await _repository.sendImageMessage(
-      conversationId: conversation.id!,
+      conversationId: _conversationId,
       imagePath: imagePath,
     );
     if (isClosed) return false;
-    isSendingImage = false;
-    return _handleSendResult(result);
+    return _handleSendResult(result, _data.copyWith(isSendingImage: false));
   }
 
-  bool _handleSendResult(Either<Failure, SendMessageResponse> result) {
+  /// [base] is the current data with the sending flag already cleared.
+  bool _handleSendResult(
+    Either<Failure, SendMessageResponse> result,
+    ChatData base,
+  ) {
     return result.fold(
       (failure) {
-        emit(ChatMessageSendError(failure.errMessage));
+        emit(ChatMessageSendError(base, failure.errMessage));
         return false;
       },
       (data) {
         final message = data.chatMessage;
         if (data.status != true || message == null) {
-          emit(ChatMessageSendError(data.message ?? _genericError));
+          emit(ChatMessageSendError(base, data.message ?? _genericError));
           return false;
         }
-        _addSentMessage(message);
-        emit(ChatMessageSent(message));
+        emit(ChatMessageSent(_withSentMessage(base, message), message));
         return true;
       },
     );
@@ -311,66 +342,75 @@ class ChatCubit extends Cubit<ChatStates> with WidgetsBindingObserver {
   Future<void> deleteMessage(ChatMessageModel message) async {
     final messageId = message.id;
     if (messageId == null) return;
-    emit(ChatMessageDeleting(messageId));
+    emit(ChatMessageDeleting(_data, messageId));
 
     final result = await _repository.deleteMessage(
-      conversationId: conversation.id!,
+      conversationId: _conversationId,
       messageId: messageId,
     );
     if (isClosed) return;
 
-    result.fold((failure) => emit(ChatMessageDeleteError(failure.errMessage)), (
-      data,
-    ) {
-      if (data.status != true) {
-        emit(ChatMessageDeleteError(data.message ?? _genericError));
-        return;
-      }
-      final deleted = data.chatMessage;
-      final index = messages.indexWhere((m) => m.id == messageId);
-      if (index != -1) {
-        messages[index] = deleted ?? messages[index].asDeleted();
-        if (conversation.lastMessage?.id == messageId) {
-          conversation = conversation.copyWith(lastMessage: messages[index]);
+    result.fold(
+      (failure) => emit(ChatMessageDeleteError(_data, failure.errMessage)),
+      (data) {
+        if (data.status != true) {
+          emit(ChatMessageDeleteError(_data, data.message ?? _genericError));
+          return;
         }
-      }
-      emit(ChatMessageDeleted(messageId));
-    });
+        final messages = [..._data.messages];
+        var conversation = _data.conversation;
+        final index = messages.indexWhere((m) => m.id == messageId);
+        if (index != -1) {
+          messages[index] = data.chatMessage ?? messages[index].asDeleted();
+          if (conversation.lastMessage?.id == messageId) {
+            conversation = conversation.copyWith(lastMessage: messages[index]);
+          }
+        }
+        emit(
+          ChatMessageDeleted(
+            _data.copyWith(messages: messages, conversation: conversation),
+            messageId,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> deleteConversation() async {
-    emit(ChatConversationDeleting());
+    emit(ChatConversationDeleting(_data));
     final result = await _repository.deleteConversation(
-      conversationId: conversation.id!,
+      conversationId: _conversationId,
     );
     if (isClosed) return;
 
     result.fold(
-      (failure) => emit(ChatConversationDeleteError(failure.errMessage)),
+      (failure) => emit(ChatConversationDeleteError(_data, failure.errMessage)),
       (data) {
         if (data.status != true) {
-          emit(ChatConversationDeleteError(data.message ?? _genericError));
+          emit(
+            ChatConversationDeleteError(_data, data.message ?? _genericError),
+          );
           return;
         }
         if (data.unreadCount != null) {
           _unreadCubit.setCount(data.unreadCount!);
         }
-        emit(ChatConversationDeleted());
+        emit(ChatConversationDeleted(_data));
       },
     );
   }
 
-  void _addSentMessage(ChatMessageModel message) {
-    if (message.id != null && messages.any((m) => m.id == message.id)) return;
-    messages.insert(0, message);
-    conversation = conversation.copyWith(
-      lastMessage: message,
-      updatedAt: message.createdAt,
+  ChatData _withSentMessage(ChatData base, ChatMessageModel message) {
+    if (message.id != null && base.messages.any((m) => m.id == message.id)) {
+      return base;
+    }
+    return base.copyWith(
+      messages: [message, ...base.messages],
+      conversation: base.conversation.copyWith(
+        lastMessage: message,
+        updatedAt: message.createdAt,
+      ),
     );
-  }
-
-  void _updateHasMore(int? total) {
-    _hasMoreOlder = ChatRules.hasMoreOlder(messages, total, _pageSize);
   }
 
   @override

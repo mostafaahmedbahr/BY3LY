@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
@@ -19,7 +20,7 @@ class EditProfileImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<UpdateProfileDataCubit, UpdateProfileDataStates>(
       builder: (context, state) {
-        final updateProfileDataCubit = UpdateProfileDataCubit.get(context);
+        final updateProfileDataCubit = context.read<UpdateProfileDataCubit>();
         final imageUrl = context.read<ProfileCubit>().user?.image;
         final picked = updateProfileDataCubit.profileImage;
 
@@ -43,7 +44,10 @@ class EditProfileImage extends StatelessWidget {
             padding: const EdgeInsets.all(20.0),
             child: SvgPicture.asset(
               AppImages.camera,
-              colorFilter: ColorFilter.mode(AppColors.text, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                context.colors.text,
+                BlendMode.srcIn,
+              ),
             ),
           );
         }
@@ -57,7 +61,7 @@ class EditProfileImage extends StatelessWidget {
                 width: 84,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.surfaceVariant,
+                  color: context.colors.surfaceVariant,
                 ),
                 child: avatarChild,
               ),

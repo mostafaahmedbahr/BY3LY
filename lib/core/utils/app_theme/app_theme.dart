@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_colors/app_colors.dart';
+import 'app_palette.dart';
 import '../app_consts/storage_keys.dart';
 import '../../app_services/local_services/cache_helper.dart';
 
@@ -15,6 +16,7 @@ class AppThemes {
   // Built once: ThemeData is immutable and fairly expensive to create.
   static final ThemeData light = ThemeData(
     useMaterial3: true,
+    extensions: const [AppPalette.light],
     brightness: Brightness.light,
     fontFamily: 'Cairo',
     primaryColor: AppColors.mainColor,
@@ -65,6 +67,7 @@ class AppThemes {
 
   static final ThemeData dark = ThemeData(
     useMaterial3: true,
+    extensions: const [AppPalette.dark],
     brightness: Brightness.dark,
     fontFamily: 'Cairo',
     primaryColor: AppColors.mainColor,
@@ -119,13 +122,7 @@ class AppThemes {
   static ThemeData get initial {
     final cachedValue = CacheHelper.getData(key: StorageKeys.isDarkMode);
     final isDark = cachedValue is bool ? cachedValue : false;
-    AppColors.isDark = isDark;
     return isDark ? dark : light;
-  }
-
-  /// Keeps the global [AppColors] palette in sync with the active theme.
-  static void sync(ThemeData theme) {
-    AppColors.isDark = theme.brightness == Brightness.dark;
   }
 
   /// Persists the user's theme choice.

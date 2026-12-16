@@ -3,9 +3,11 @@ import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/app_services/local_services/session_manager.dart';
 import '../../../../../core/routing/routes.dart';
 import '../../../../layout/presentation/view_model/layout_cubit.dart';
 import '../../../../layout/presentation/view_model/layout_tab.dart';
+import '../../../../profile/presentation/view_model/profile_cubit.dart';
 import '../../view_model/change_password_cubit.dart';
 import '../../view_model/change_password_states.dart';
 import 'premium_cta_button.dart';
@@ -22,19 +24,22 @@ class ChangePasswordButton extends StatelessWidget {
           current is ChangePasswordSuccessState ||
           current is ChangePasswordErrorState ||
           current is ChangePasswordLoadingState,
-      listener: (context, state) {
+      listener: (context, state) async {
         if (state is ChangePasswordSuccessState) {
           Toast.showSuccessToast(
             msg: state.changePasswordModel.message.toString(),
             context: context,
           );
+          // The new password ends this session: log in again with it.
+          context.read<ProfileCubit?>()?.clearProfile();
+          context.read<LayoutCubit>().changeBottomNav(LayoutTab.home);
+          await SessionManager.logout();
+          if (!context.mounted) return;
           Navigator.pushNamedAndRemoveUntil(
             context,
             Routes.loginView,
             (route) => false,
           );
-          context.read<ChangePasswordCubit>().clearUserData();
-          context.read<LayoutCubit>().changeBottomNav(LayoutTab.home);
         } else if (state is ChangePasswordErrorState) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'dart:typed_data';
 
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -17,7 +18,7 @@ Future<ScreenshotFeedbackAction?> showScreenshotFeedbackSheet(
   return showModalBottomSheet<ScreenshotFeedbackAction>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -48,7 +49,7 @@ class ScreenshotFeedbackSheet extends StatelessWidget {
                   width: 44,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: context.colors.border,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -60,14 +61,17 @@ class ScreenshotFeedbackSheet extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.text,
+                  color: context.colors.text,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 context.tr(LocaleKeys.screenshotSheetHint),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: context.colors.textSecondary,
+                ),
               ),
               const SizedBox(height: 16),
               _ActionCard(
@@ -95,7 +99,7 @@ class ScreenshotFeedbackSheet extends StatelessWidget {
                   constraints: BoxConstraints(maxHeight: maxHeight * 0.5),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(13),
@@ -140,9 +144,11 @@ class _ActionCard extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
-            color: AppColors.surfaceVariant,
+            color: context.colors.surfaceVariant,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+            border: Border.all(
+              color: context.colors.border.withValues(alpha: 0.6),
+            ),
           ),
           child: Row(
             children: [
@@ -164,7 +170,7 @@ class _ActionCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.text,
+                        color: context.colors.text,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -172,7 +178,7 @@ class _ActionCard extends StatelessWidget {
                       subtitle,
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                     ),
                   ],
@@ -181,7 +187,7 @@ class _ActionCard extends StatelessWidget {
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 16,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -46,11 +47,11 @@ class ChipsRow extends StatelessWidget {
                         colors: [AppColors.mainColor, AppColors.secondColor],
                       )
                     : null,
-                color: isSelected ? null : AppColors.surfaceVariant,
+                color: isSelected ? null : context.colors.surfaceVariant,
                 border: Border.all(
                   color: isSelected
                       ? Colors.transparent
-                      : AppColors.border.withValues(alpha: 0.7),
+                      : context.colors.border.withValues(alpha: 0.7),
                 ),
                 boxShadow: isSelected
                     ? [
@@ -76,7 +77,7 @@ class ChipsRow extends StatelessWidget {
                   Text(
                     o.label,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.text,
+                      color: isSelected ? Colors.white : context.colors.text,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                     ),

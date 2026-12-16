@@ -1,6 +1,5 @@
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/features/advertisements/presentation/views/advertisements_view.dart';
-import 'package:by3ly/features/chat/data/repos/chat_repository_impl.dart';
 import 'package:by3ly/features/chat/presentation/view_model/chat_unread_cubit.dart';
 import 'package:by3ly/features/chat/presentation/view_model/conversations_cubit.dart';
 import 'package:by3ly/features/chat/presentation/views/conversations_view.dart';
@@ -11,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../view_model/layout_tab.dart';
+import 'package:by3ly/features/chat/data/repos/chat_repository.dart';
 
 /// The screen shown for the selected bottom navigation tab.
 class LayoutTabBody extends StatelessWidget {
@@ -33,7 +33,7 @@ class LayoutTabBody extends StatelessWidget {
         // ConversationsCubit is normally created by the conversations
         // route, so provide it here for the tab.
         create: (_) => ConversationsCubit(
-          getIt.get<ChatRepositoryImpl>(),
+          getIt.get<ChatRepository>(),
           getIt.get<ChatUnreadCubit>(),
         ),
         child: const ConversationsView(),

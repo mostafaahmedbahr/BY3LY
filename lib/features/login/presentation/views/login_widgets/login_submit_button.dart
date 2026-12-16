@@ -22,7 +22,7 @@ class LoginSubmitButton extends StatelessWidget {
           (previous is LoginSubmittingState) !=
           (current is LoginSubmittingState),
       builder: (context, state) {
-        final cubit = LoginCubit.get(context);
+        final cubit = context.read<LoginCubit>();
         if (cubit.isSubmitting) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 4),

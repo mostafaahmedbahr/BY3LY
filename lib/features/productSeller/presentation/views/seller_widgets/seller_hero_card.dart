@@ -1,4 +1,5 @@
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/features/productSeller/data/models/product_seller_model.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,7 @@ class SellerHeroCard extends StatelessWidget {
   /// [ProfileCubit] is provided above, e.g. for a guest.
   bool _isOwnProfile(BuildContext context) {
     try {
-      return ProfileCubit.get(context).user?.id == sellerId;
+      return context.read<ProfileCubit>().user?.id == sellerId;
     } catch (_) {
       return false;
     }

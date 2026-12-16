@@ -23,7 +23,7 @@ class _AdActionBuilder extends StatelessWidget {
     return BlocBuilder<AdvertisementsCubit, AdvertisementsStates>(
       buildWhen: (_, state) => state is AdActionState && state.adId == adId,
       builder: (context, _) =>
-          builder(context, AdvertisementsCubit.get(context)),
+          builder(context, context.read<AdvertisementsCubit>()),
     );
   }
 }

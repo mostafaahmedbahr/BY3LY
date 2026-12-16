@@ -1,9 +1,10 @@
+import 'package:by3ly/core/utils/app_theme/app_theme_extension.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../../core/utils/app_colors/app_colors.dart';
 import '../../../../../core/utils/new_toast/toast.dart';
 import '../../../data/models/payment_methods_model.dart';
 import 'brand_logo.dart';
@@ -31,8 +32,9 @@ class TransferMethodCard extends StatelessWidget {
     final brand = brandForPaymentMethod(method);
     // Dark brand colors (e.g. Etisalat black) need a readable shade
     // on the dark surface.
-    final brandColor = AppColors.isDark && brand.color.computeLuminance() < 0.25
-        ? AppColors.text
+    final brandColor =
+        context.isDarkMode && brand.color.computeLuminance() < 0.25
+        ? context.colors.text
         : brand.color;
     return InkWell(
       onTap: enabled ? onTap : null,
@@ -41,9 +43,9 @@ class TransferMethodCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: AppColors.surface,
+          color: context.colors.surface,
           border: Border.all(
-            color: selected ? brandColor : AppColors.border,
+            color: selected ? brandColor : context.colors.border,
             width: selected ? 1.5 : 1,
           ),
           boxShadow: [
@@ -70,8 +72,9 @@ class TransferMethodCard extends StatelessWidget {
                     bottom: -4,
                     right: -4,
                     child: Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        // Same as the card, so the check looks cut out.
+                        color: context.colors.surface,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -104,7 +107,7 @@ class TransferMethodCard extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
+                        color: context.colors.surfaceVariant,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(

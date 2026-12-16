@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -25,7 +26,7 @@ class PackageCardHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.text,
+                  color: context.colors.text,
                 ),
               ),
             ),
@@ -57,7 +58,7 @@ class PackageCardHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.5,
               height: 1.6,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
         ],

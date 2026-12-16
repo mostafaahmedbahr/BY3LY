@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
 import 'package:by3ly/features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
@@ -51,7 +51,7 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
   /// once the sheet has closed.
   bool _publishedFromSheet = false;
 
-  AddNewAdCubit get _cubit => AddNewAdCubit.get(context);
+  AddNewAdCubit get _cubit => context.read<AddNewAdCubit>();
 
   bool _paymentsEnabled() => context.read<ProfileCubit>().paymentsEnabled;
 
@@ -60,13 +60,12 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
     super.initState();
     // Governorates load at app start; refetch only if that failed (no
     // internet then, for instance) so the dropdowns never stay empty.
-    final locationCubit = ChooseLocationCubit.get(context);
-    if (locationCubit.cities.isEmpty &&
-        locationCubit.state is! CitiesLoading) {
+    final locationCubit = context.read<ChooseLocationCubit>();
+    if (locationCubit.cities.isEmpty && locationCubit.state is! CitiesLoading) {
       locationCubit.loadCities();
     }
 
-    final user = ProfileCubit.get(context).user;
+    final user = context.read<ProfileCubit>().user;
     final profileCityId = asIntOrNull(user?.cityId);
     final profileCenterId = asIntOrNull(user?.centerId);
     final ad = widget.adToEdit;
@@ -84,9 +83,9 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
     );
     final categoryId = ad.categoryId;
     if (categoryId != null) {
-      AllSubCategoriesCubit.get(
-        context,
-      ).getAllSubCategories(categoryId: categoryId);
+      context.read<AllSubCategoriesCubit>().getAllSubCategories(
+        categoryId: categoryId,
+      );
     }
   }
 
@@ -206,8 +205,8 @@ class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColors.surfaceVariant.withValues(alpha: 0.55),
-                AppColors.background,
+                context.colors.surfaceVariant.withValues(alpha: 0.55),
+                context.colors.background,
               ],
             ),
           ),

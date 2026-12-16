@@ -1,3 +1,4 @@
+import 'package:by3ly/core/errors/error_handler.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:by3ly/features/reportProduct/data/report_product_repos/report_product_repos.dart';
@@ -94,7 +95,7 @@ class ReportProductsReposImpl implements ReportProductsRepos {
       return left(ServerFailure.fromDioError(e));
     } catch (e, s) {
       logWarning('ReportProductsReposImpl $label error: $e\n$s');
-      return left(ServerFailure(e.toString()));
+      return left(handleError(e));
     }
   }
 }

@@ -20,7 +20,7 @@ class RegisterForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = RegisterCubit.get(context);
+    final cubit = context.read<RegisterCubit>();
     return Column(
       children: [
         CustomTextFormField(
@@ -65,7 +65,7 @@ class _PasswordFields extends StatelessWidget {
       buildWhen: (previous, current) =>
           current is RegisterPasswordVisibilityChangedState,
       builder: (context, state) {
-        final cubit = RegisterCubit.get(context);
+        final cubit = context.read<RegisterCubit>();
         return Column(
           children: [
             RegisterPasswordField(

@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/all_products_search_model.dart';
@@ -27,7 +28,7 @@ class SearchProductsList extends StatelessWidget {
 
   bool _onScroll(BuildContext context, ScrollNotification notification) {
     if (notification.metrics.extentAfter <= _loadMoreThreshold) {
-      SearchCubit.get(context).loadMore();
+      context.read<SearchCubit>().loadMore();
     }
     return false;
   }

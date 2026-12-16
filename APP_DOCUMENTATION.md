@@ -156,7 +156,6 @@
 ```
 lib/
 ├── main.dart                 # نقطة الدخول: AppInitializer + FCM + EasyLocalization + MyApp
-├── main_importants.dart      # Barrel file واحد يستورد كل التصدير الشائع (>30 export)
 ├── my_app.dart               # MyApp: MultiBlocProvider لكل الـ Cubits العامة + MaterialApp
 ├── firebase_options.dart     # إعداد Firebase (Android/iOS فقط)
 ├── core/
@@ -1166,7 +1165,6 @@ flutter analyze                    # بدون أخطاء متوقعة — lints 
 ## 11.5 المعمارية والصيانة
 
 - **لا فصل حقيقي للـ Domain layer** — الـ Cubit يستدعي الـ Repo مباشرة (مقبول في الحجم الحالي).
-- `main_importants.dart` Barrel واحد بـ 30+ تصدير — أي تغيير يفرض `flutter pub get`/rebuild شامل.
 - ازدواج التدفقين (legacy + unified) للنشر والرصيد — يثقل الصيانة ويربك المساهمين الجدد.
 - `features/<feature>/presentation/view-model/` (بشرطة) في `helpSupport` مقابل `view_model` في البقية — عدم اتساق في الـ naming.
 - `features/allCategories/data/repositories/` بجمع "repositories" مقابل `repos` في البقية.
@@ -1238,7 +1236,7 @@ flutter analyze                    # بدون أخطاء متوقعة — lints 
 │   ├── fonts/cairo/Cairo-VariableFont_slnt,wght.ttf
 │   └── images/   (72 ملف: svg/png/jpg — الشعارات، الأيقونات، صور الباقات/الدفع)
 ├── lib/
-│   ├── main.dart / main_importants.dart / my_app.dart / firebase_options.dart
+│   ├── main.dart / my_app.dart / firebase_options.dart
 │   ├── core/ (app_services, errors, extensions, general_models, notifications,
 │   │         routing, shared_cubits, shared_widgets, use_cases, utils)
 │   ├── features/ (addAdvertisements, addBalance, allCategories, allSubCategories,

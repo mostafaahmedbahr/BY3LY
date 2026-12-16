@@ -1,6 +1,7 @@
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/core/utils/search_filter_cache.dart';
 import 'package:by3ly/features/seeAllBestView/data/models/see_all_best_view_model.dart';
@@ -28,7 +29,7 @@ class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
   final _debounce = SearchDebouncer();
   final _filteredCache = FilteredListCache<Products>();
 
-  SeeAllBestViewCubit get _cubit => SeeAllBestViewCubit.get(context);
+  SeeAllBestViewCubit get _cubit => context.read<SeeAllBestViewCubit>();
   bool get _isSearching => _searchController.text.trim().isNotEmpty;
 
   @override
@@ -88,7 +89,10 @@ class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   state.error,
-                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                  style: const TextStyle(
+                    color: AppColors.redColor,
+                    fontSize: 12,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -125,7 +129,11 @@ class _SeeAllBestViewGridState extends State<SeeAllBestViewGrid> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.inventory_2_outlined, size: 56, color: AppColors.border),
+          Icon(
+            Icons.inventory_2_outlined,
+            size: 56,
+            color: context.colors.border,
+          ),
           const SizedBox(height: 8),
           Text(
             context.tr(

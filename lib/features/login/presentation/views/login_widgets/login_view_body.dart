@@ -26,7 +26,7 @@ class LoginViewBody extends StatelessWidget {
       children: [
         const CustomGlobalAppbarWidget(),
         Form(
-          key: LoginCubit.get(context).formKey,
+          key: context.read<LoginCubit>().formKey,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 20.r, vertical: 12.r),
             child: Column(

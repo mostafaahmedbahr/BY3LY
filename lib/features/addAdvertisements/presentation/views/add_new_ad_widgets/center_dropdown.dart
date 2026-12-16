@@ -20,7 +20,7 @@ class CenterDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ChooseLocationCubit, ChooseLocationStates>(
       builder: (context, locationState) {
-        final cities = ChooseLocationCubit.get(context).cities;
+        final cities = context.read<ChooseLocationCubit>().cities;
         if (cities.isEmpty && locationState is! CitiesLoadFailed) {
           return DropdownStatusBox.loading(
             context.tr(LocaleKeys.loadingCenters),
@@ -28,12 +28,13 @@ class CenterDropdown extends StatelessWidget {
         }
         return BlocBuilder<AddNewAdCubit, AddNewAdStates>(
           builder: (context, _) {
-            final cubit = AddNewAdCubit.get(context);
+            final cubit = context.read<AddNewAdCubit>();
             final centers = <CenterModel>[
               for (final city in cities)
                 if (city.id == cubit.cityId) ...city.centers,
             ];
             final decoration = dropdownDecoration(
+              context,
               context.tr(LocaleKeys.center),
               prefix: const Icon(
                 Icons.my_location_outlined,

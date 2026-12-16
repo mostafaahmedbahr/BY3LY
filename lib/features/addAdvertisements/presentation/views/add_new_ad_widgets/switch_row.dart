@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -26,7 +27,7 @@ class SwitchRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: value
             ? AppColors.mainColor.withValues(alpha: 0.08)
-            : AppColors.surfaceVariant,
+            : context.colors.surfaceVariant,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: value
@@ -53,12 +54,12 @@ class SwitchRow extends StatelessWidget {
               shape: BoxShape.circle,
               color: value
                   ? AppColors.mainColor.withValues(alpha: 0.14)
-                  : AppColors.surface,
+                  : context.colors.surface,
             ),
             child: Icon(
               icon,
               size: 19,
-              color: value ? AppColors.mainColor : AppColors.textSecondary,
+              color: value ? AppColors.mainColor : context.colors.textSecondary,
             ),
           ),
           const SizedBox(width: 10),
@@ -68,7 +69,7 @@ class SwitchRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: value ? AppColors.mainColor : AppColors.text,
+                color: value ? AppColors.mainColor : context.colors.text,
               ),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -17,7 +18,7 @@ class SpecCard extends StatelessWidget {
       child: Column(
         children: [
           for (int i = 0; i < rows.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: AppColors.border),
+            if (i > 0) Divider(height: 1, color: context.colors.border),
             _SpecRow(row: rows[i]),
           ],
         ],
@@ -33,7 +34,7 @@ class _SpecRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = _valueStyle(row);
+    final style = _valueStyle(context, row);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Column(
@@ -42,7 +43,7 @@ class _SpecRow extends StatelessWidget {
             row.label,
             style: TextStyle(
               fontSize: 11,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               letterSpacing: 0.2,
             ),
           ),
@@ -58,7 +59,7 @@ class _SpecRow extends StatelessWidget {
     );
   }
 
-  static TextStyle _valueStyle(SpecRowData row) {
+  static TextStyle _valueStyle(BuildContext context, SpecRowData row) {
     final decoration = row.strikethrough
         ? TextDecoration.lineThrough
         : TextDecoration.none;
@@ -73,7 +74,7 @@ class _SpecRow extends StatelessWidget {
     return TextStyle(
       fontSize: 13,
       fontWeight: FontWeight.w500,
-      color: AppColors.text,
+      color: context.colors.text,
       decoration: decoration,
     );
   }

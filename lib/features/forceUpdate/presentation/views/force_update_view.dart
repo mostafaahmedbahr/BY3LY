@@ -1,7 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:by3ly/core/utils/new_toast/toast.dart';
 import 'force_update_widgets/force_update_hero.dart';
 import 'force_update_widgets/force_update_sheet.dart';
 

@@ -1,5 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -31,7 +31,7 @@ class RegisterPasswordField extends StatelessWidget {
       hintText: hintText,
       prefixIcon: SvgPicture.asset(AppImages.lock),
       suffixIcon: IconButton(
-        color: AppColors.textSecondary,
+        color: context.colors.textSecondary,
         icon: Icon(obscure ? Icons.visibility_off : Icons.visibility),
         onPressed: onToggle,
       ),

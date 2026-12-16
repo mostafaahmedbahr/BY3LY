@@ -1,8 +1,9 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:by3ly/core/app_services/local_services/cache_token.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/shared_cubits/session_scoped.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/widgets.dart';
@@ -15,15 +16,14 @@ import 'support_chat_rules.dart';
 import 'support_unread_cubit.dart';
 
 class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SessionScoped<HelpSupportChatStates> {
   HelpSupportChatCubit(this._repository, this._unreadCubit)
-    : super(HelpSupportChatInitState());
+    : super(HelpSupportChatInitState()) {
+    listenForLogout();
+  }
 
   final SupportChatRepository _repository;
   final SupportUnreadCubit _unreadCubit;
-
-  static HelpSupportChatCubit get(BuildContext context) =>
-      BlocProvider.of(context);
 
   static const int _pageSize = 30;
   static const Duration _pollInterval = Duration(minutes: 1);
@@ -54,6 +54,7 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
       return;
     }
     _started = true;
+    final epoch = sessionEpoch;
     // Show the skeleton on the very first frame, before any async work, so
     // the screen never flashes the empty state.
     emit(SupportChatMessagesLoading());
@@ -67,7 +68,7 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     // Opening the screen creates the support thread on first open. A failure
     // here must not block loading the history.
     final conversation = await _repository.getConversation();
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     conversation.fold(
       (failure) => logWarning(
         'HelpSupportChatCubit conversation failed: ${failure.errMessage}',
@@ -76,11 +77,29 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     );
 
     await tokenFuture;
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
 
     await loadMessages();
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     _startPolling();
+  }
+
+  /// The next user starts from an empty thread: polling stops and [init]
+  /// runs from scratch the next time the screen opens.
+  @override
+  void onLoggedOut() {
+    _stopPolling();
+    WidgetsBinding.instance.removeObserver(this);
+    messages.clear();
+    isSending = false;
+    isSendingImage = false;
+    isLoadingOlder = false;
+    _hasMoreOlder = true;
+    _isFetchingMessages = false;
+    _isPollingRequest = false;
+    _isMarkingRead = false;
+    _started = false;
+    emit(HelpSupportChatInitState());
   }
 
   @override
@@ -108,8 +127,9 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     final showErrors = !silent && messages.isEmpty;
     if (showErrors) emit(SupportChatMessagesLoading());
 
+    final epoch = sessionEpoch;
     final result = await _repository.getMessages(page: 1, perPage: _pageSize);
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     _isFetchingMessages = false;
 
     result.fold(
@@ -152,12 +172,13 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     isLoadingOlder = true;
     emit(SupportChatLoadingOlderMessages());
 
+    final epoch = sessionEpoch;
     final result = await _repository.getMessages(
       beforeId: oldestId,
       page: 1,
       perPage: _pageSize,
     );
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     isLoadingOlder = false;
 
     result.fold(
@@ -201,12 +222,13 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     }
 
     _isPollingRequest = true;
+    final epoch = sessionEpoch;
     final result = await _repository.getMessages(
       afterId: newestId,
       page: 1,
       perPage: _pageSize,
     );
-    if (isClosed) return;
+    if (isClosed || sessionEndedSince(epoch)) return;
     _isPollingRequest = false;
 
     result.fold(
@@ -233,8 +255,9 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     if (_isMarkingRead || isClosed) return;
     _isMarkingRead = true;
     try {
+      final epoch = sessionEpoch;
       final result = await _repository.markRead();
-      if (isClosed) return;
+      if (isClosed || sessionEndedSince(epoch)) return;
       result.fold(
         (failure) => logWarning(
           'HelpSupportChatCubit markRead failed: ${failure.errMessage}',
@@ -256,8 +279,9 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     isSending = true;
     emit(SupportChatMessageSending());
 
+    final epoch = sessionEpoch;
     final result = await _repository.sendTextMessage(body: body);
-    if (isClosed) return false;
+    if (isClosed || sessionEndedSince(epoch)) return false;
     isSending = false;
     return _handleSent(result);
   }
@@ -277,8 +301,9 @@ class HelpSupportChatCubit extends Cubit<HelpSupportChatStates>
     isSendingImage = true;
     emit(SupportChatImageSending());
 
+    final epoch = sessionEpoch;
     final result = await _repository.sendImageMessage(imagePath: imagePath);
-    if (isClosed) return false;
+    if (isClosed || sessionEndedSince(epoch)) return false;
     isSendingImage = false;
     return _handleSent(result);
   }

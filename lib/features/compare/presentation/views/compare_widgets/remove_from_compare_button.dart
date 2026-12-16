@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -11,8 +12,8 @@ class RemoveFromCompareButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
-      shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+      color: context.colors.surface,
+      shape: CircleBorder(side: BorderSide(color: context.colors.border)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

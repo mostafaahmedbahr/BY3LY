@@ -1,4 +1,5 @@
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -25,7 +26,7 @@ class _MyAdsSearchFieldState extends State<MyAdsSearchField> {
   }
 
   void _onChanged(String query) {
-    AdvertisementsCubit.get(context).search(query);
+    context.read<AdvertisementsCubit>().search(query);
     setState(() {}); // Toggle the clear button.
   }
 

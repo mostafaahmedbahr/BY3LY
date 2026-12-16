@@ -1,7 +1,6 @@
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/features/howToMakePurchase/data/models/how_to_make_purchase_model.dart';
-import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repo_impl.dart';
 import 'package:by3ly/features/howToMakePurchase/presentation/view_model/how_to_make_purchase_cubit.dart';
 import 'package:by3ly/features/howToMakePurchase/presentation/view_model/how_to_make_purchase_states.dart';
 import 'package:by3ly/features/howToMakePurchase/presentation/view_model/instruction_blocks_parser.dart';
@@ -13,8 +12,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:by3ly/features/howToMakePurchase/data/repos/how_to_make_purchase_repo.dart';
 
-class FakeArticleHowToMakePurchaseRepo implements HowToMakePurchaseRepoImpl {
+class FakeArticleHowToMakePurchaseRepo implements HowToMakePurchaseRepo {
   @override
   Future<Either<Failure, HowToMakePurchaseModel>> getInstructions() async {
     return Right(
@@ -54,7 +54,7 @@ class FakeArticleHowToMakePurchaseRepo implements HowToMakePurchaseRepoImpl {
   }
 }
 
-class FakeHowToMakePurchaseRepo implements HowToMakePurchaseRepoImpl {
+class FakeHowToMakePurchaseRepo implements HowToMakePurchaseRepo {
   FakeHowToMakePurchaseRepo({this.succeed = true, this.message = 'ok'});
 
   final bool succeed;
@@ -116,8 +116,8 @@ void main() {
   });
 
   tearDown(() async {
-    if (getIt.isRegistered<HowToMakePurchaseRepoImpl>()) {
-      await getIt.unregister<HowToMakePurchaseRepoImpl>();
+    if (getIt.isRegistered<HowToMakePurchaseRepo>()) {
+      await getIt.unregister<HowToMakePurchaseRepo>();
     }
   });
 
@@ -220,10 +220,10 @@ void main() {
   group('HowToMakePurchaseView', () {
     testWidgets('renders instructions from the server payload', (tester) async {
       final repo = FakeHowToMakePurchaseRepo();
-      if (getIt.isRegistered<HowToMakePurchaseRepoImpl>()) {
-        await getIt.unregister<HowToMakePurchaseRepoImpl>();
+      if (getIt.isRegistered<HowToMakePurchaseRepo>()) {
+        await getIt.unregister<HowToMakePurchaseRepo>();
       }
-      getIt.registerSingleton<HowToMakePurchaseRepoImpl>(repo);
+      getIt.registerSingleton<HowToMakePurchaseRepo>(repo);
 
       await tester.pumpWidget(_testApp());
       // The shimmer never settles — pump manually instead.
@@ -239,10 +239,10 @@ void main() {
     testWidgets('splits the article into themed cards without duplicating '
         'the title', (tester) async {
       final repo = FakeArticleHowToMakePurchaseRepo();
-      if (getIt.isRegistered<HowToMakePurchaseRepoImpl>()) {
-        await getIt.unregister<HowToMakePurchaseRepoImpl>();
+      if (getIt.isRegistered<HowToMakePurchaseRepo>()) {
+        await getIt.unregister<HowToMakePurchaseRepo>();
       }
-      getIt.registerSingleton<HowToMakePurchaseRepoImpl>(repo);
+      getIt.registerSingleton<HowToMakePurchaseRepo>(repo);
 
       await tester.pumpWidget(_testApp());
       await tester.pump(const Duration(seconds: 1));
@@ -263,10 +263,10 @@ void main() {
       tester,
     ) async {
       final repo = FakeHowToMakePurchaseRepo(succeed: false);
-      if (getIt.isRegistered<HowToMakePurchaseRepoImpl>()) {
-        await getIt.unregister<HowToMakePurchaseRepoImpl>();
+      if (getIt.isRegistered<HowToMakePurchaseRepo>()) {
+        await getIt.unregister<HowToMakePurchaseRepo>();
       }
-      getIt.registerSingleton<HowToMakePurchaseRepoImpl>(repo);
+      getIt.registerSingleton<HowToMakePurchaseRepo>(repo);
 
       await tester.pumpWidget(_testApp());
       await tester.pump(const Duration(seconds: 1));

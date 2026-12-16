@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:flutter/material.dart';
 
@@ -14,7 +14,7 @@ class NotificationsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final isGuest = GuestGuard.isGuest;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: NotificationsAppBar(showActions: !isGuest),
       body: isGuest ? const GuestPlaceholder() : const NotificationsViewBody(),
     );

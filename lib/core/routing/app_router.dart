@@ -3,25 +3,19 @@ import 'package:by3ly/features/allSubCategories/presentation/views/all_sub_categ
 import 'package:by3ly/features/chooseLocation/presentation/view_model/choose_location_cubit.dart';
 import 'package:by3ly/features/chooseLocation/presentation/views/choose_location_view.dart';
 import 'package:by3ly/features/layout/presentation/views/layout_view.dart';
-import 'package:by3ly/features/login/data/repos/login_repo_impl.dart';
 import 'package:by3ly/features/login/presentation/view_model/login_cubit.dart';
 import 'package:by3ly/features/login/presentation/views/login_view.dart';
 import 'package:by3ly/features/register/presentation/views/register_view.dart';
 import 'package:by3ly/features/splash/presentation/views/splash_view.dart';
-import '../../features/allCategories/data/repos/all_categories_repo_imple.dart';
 import '../../features/allCategories/presentation/view_model/all_categories_cubit.dart';
 import '../../features/allCategories/presentation/views/all_categories_view.dart';
-import '../../features/allSubCategories/data/repos/all_sub_categories_repo_imple.dart';
 import '../../features/allSubCategories/presentation/view_model/all_sub_categories_cubit.dart';
-import '../../features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos_imple.dart';
 import '../../features/allSubCategoriesProducts/presentation/view_model/all_sub_categories_products_cubit.dart';
 import '../../features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_args.dart';
 import '../../features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_view.dart';
-import '../../features/changePassword/data/repos/change_password_repo_imple.dart';
 import '../../features/changePassword/presentation/view_model/change_password_cubit.dart';
 import '../../features/changePassword/presentation/views/change_password_view.dart';
 import '../../features/chat/data/models/chat_models.dart';
-import '../../features/chat/data/repos/chat_repository_impl.dart';
 import '../../features/chat/presentation/view_model/chat_cubit.dart';
 import '../../features/chat/presentation/view_model/chat_unread_cubit.dart';
 import '../../features/chat/presentation/view_model/conversations_cubit.dart';
@@ -31,19 +25,28 @@ import '../../features/notifications/presentation/views/notifications_view.dart'
 import '../../features/legalContent/data/models/legal_content_model.dart';
 import '../../features/legalContent/presentation/views/legal_content_view.dart';
 import '../../features/chooseLocation/data/repos/choose_location_repos.dart';
-import '../../features/otp/data/repos/otp_repo_impl.dart';
 import '../../features/otp/presentation/view_model/otp_cubit.dart';
 import '../../features/otp/presentation/views/otp_view.dart';
 import '../../features/compare/presentation/views/compare_view.dart';
-import '../../features/packages/data/repos/packages_repo_impl.dart';
 import '../../features/packages/presentation/view_model/packages_cubit.dart';
 import '../../features/packages/presentation/views/packages_view.dart';
-import '../../features/productDetails/data/repos/product_details_repo_impl.dart';
 import '../../features/productDetails/presentation/view_model/product_details_cubit.dart';
 import '../../features/productDetails/presentation/views/product_details_view.dart';
-import '../../features/register/data/repos/register_repo_imple.dart';
 import '../../features/register/presentation/view_model/register_cubit.dart';
-import '../../main_importants.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:by3ly/core/routing/routes.dart';
+import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
+import 'package:by3ly/features/allCategories/data/repos/all_categories_repo.dart';
+import 'package:by3ly/features/register/data/repos/register_repo.dart';
+import 'package:by3ly/features/login/data/repos/login_repo.dart';
+import 'package:by3ly/features/otp/data/repos/otp_repo.dart';
+import 'package:by3ly/features/productDetails/data/repos/product_details_repo.dart';
+import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_repo.dart';
+import 'package:by3ly/features/allSubCategoriesProducts/data/repos/all_sub_categories_products_repos.dart';
+import 'package:by3ly/features/changePassword/data/repos/change_password_repo.dart';
+import 'package:by3ly/features/packages/data/repos/packages_repo.dart';
+import 'package:by3ly/features/chat/data/repos/chat_repository.dart';
 
 class AppRouter {
   final navigatorKey = GlobalKey<NavigatorState>();
@@ -57,7 +60,7 @@ class AppRouter {
       case Routes.loginView:
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) => LoginCubit(getIt.get<LoginRepoImpl>()),
+            create: (context) => LoginCubit(getIt.get<LoginRepo>()),
             child: const LoginView(),
           ),
         );
@@ -67,8 +70,7 @@ class AppRouter {
         final String email = (arguments as String?) ?? '';
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) =>
-                OtpCubit(getIt.get<OtpRepoImpl>(), email: email),
+            create: (context) => OtpCubit(getIt.get<OtpRepo>(), email: email),
             child: const OtpView(),
           ),
         );
@@ -84,7 +86,7 @@ class AppRouter {
       case Routes.registerView:
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) => RegisterCubit(getIt.get<RegisterRepoImpl>()),
+            create: (context) => RegisterCubit(getIt.get<RegisterRepo>()),
             child: const RegisterView(),
           ),
         );
@@ -92,7 +94,7 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) =>
-                ChangePasswordCubit(getIt.get<ChangePasswordRepoImpl>()),
+                ChangePasswordCubit(getIt.get<ChangePasswordRepo>()),
             child: const ChangePasswordView(),
           ),
         );
@@ -102,7 +104,7 @@ class AppRouter {
           builder: (context) => BlocProvider(
             create: (context) {
               final cubit = AllSubCategoriesCubit(
-                getIt.get<AllSubCategoriesRepoImpl>(),
+                getIt.get<AllSubCategoriesRepo>(),
               );
               // A locked category shows a placeholder: nothing to load.
               if (args.mainCategoryIsAvailable) {
@@ -123,7 +125,7 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => AllSubCategoriesProductsCubit(
-              getIt.get<AllSubCategoriesProductsReposImpl>(),
+              getIt.get<AllSubCategoriesProductsRepos>(),
               subCategoryId: args.subCategoryId,
             )..fetch(),
             child: AllSubCategoriesProductsView(
@@ -136,7 +138,7 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) =>
-                ProductDetailsCubit(getIt.get<ProductDetailsRepoImpl>())
+                ProductDetailsCubit(getIt.get<ProductDetailsRepo>())
                   ..getProductDetailsData(
                     productId: args["productId"],
                     type: args["type"],
@@ -151,7 +153,7 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) =>
-                AllCategoriesCubit(getIt.get<AllCategoriesRepoImpl>())
+                AllCategoriesCubit(getIt.get<AllCategoriesRepo>())
                   ..getAllCategories(),
             child: const AllCategoriesView(),
           ),
@@ -162,7 +164,7 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) =>
-                PackagesCubit(getIt.get<PackagesRepoImpl>())..getPackages(),
+                PackagesCubit(getIt.get<PackagesRepo>())..getPackages(),
             child: const PackagesView(),
           ),
         );
@@ -170,7 +172,7 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => ConversationsCubit(
-              getIt.get<ChatRepositoryImpl>(),
+              getIt.get<ChatRepository>(),
               getIt.get<ChatUnreadCubit>(),
             ),
             child: const ConversationsView(),
@@ -181,7 +183,7 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => ChatCubit(
-              getIt.get<ChatRepositoryImpl>(),
+              getIt.get<ChatRepository>(),
               getIt.get<ChatUnreadCubit>(),
               conversation: conversation,
             ),

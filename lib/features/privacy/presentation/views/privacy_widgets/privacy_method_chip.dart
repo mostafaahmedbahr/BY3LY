@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -17,7 +18,7 @@ class PrivacyMethodChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.mainColor : AppColors.surface,
+      color: selected ? AppColors.mainColor : context.colors.surface,
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -28,7 +29,7 @@ class PrivacyMethodChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: selected ? AppColors.mainColor : AppColors.border,
+              color: selected ? AppColors.mainColor : context.colors.border,
               width: 1.3,
             ),
             boxShadow: selected
@@ -55,7 +56,7 @@ class PrivacyMethodChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  color: selected ? Colors.white : AppColors.text,
+                  color: selected ? Colors.white : context.colors.text,
                 ),
               ),
             ],

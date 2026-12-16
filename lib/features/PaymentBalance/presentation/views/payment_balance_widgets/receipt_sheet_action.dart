@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -30,9 +31,9 @@ class ReceiptSheetAction extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: filled ? AppColors.mainColor : AppColors.surface,
+          color: filled ? AppColors.mainColor : context.colors.surface,
           border: Border.all(
-            color: filled ? AppColors.mainColor : AppColors.border,
+            color: filled ? AppColors.mainColor : context.colors.border,
           ),
         ),
         child: busy

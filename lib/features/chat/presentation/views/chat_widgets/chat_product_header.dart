@@ -1,4 +1,9 @@
-import 'package:by3ly/main_importants.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
+import 'package:by3ly/core/extensions/navigate.dart';
+import 'package:by3ly/core/routing/routes.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../data/models/chat_models.dart';
@@ -21,9 +26,9 @@ class ChatProductHeader extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(12, 10, 12, 4),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
         ),
         child: Row(
           children: [
@@ -52,7 +57,7 @@ class ChatProductHeader extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -63,7 +68,7 @@ class ChatProductHeader extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                     ),
                   ),
                 ],
@@ -71,7 +76,7 @@ class ChatProductHeader extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_left_rounded,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               size: 20,
             ),
           ],

@@ -1,7 +1,7 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'dart:ui' as ui;
 
 import 'package:by3ly/core/extensions/lang.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -48,9 +48,9 @@ class AdFormBottomBar extends StatelessWidget {
         12 + MediaQuery.paddingOf(context).bottom,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         border: Border(
-          top: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+          top: BorderSide(color: context.colors.border.withValues(alpha: 0.6)),
         ),
         boxShadow: [
           BoxShadow(
@@ -76,9 +76,9 @@ class AdFormBottomBar extends StatelessWidget {
                   icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 14),
                   label: Text(context.tr(LocaleKeys.back)),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.text,
+                    foregroundColor: context.colors.text,
                     side: BorderSide(
-                      color: AppColors.border.withValues(alpha: 0.9),
+                      color: context.colors.border.withValues(alpha: 0.9),
                     ),
                     minimumSize: const Size(0, 54),
                     shape: RoundedRectangleBorder(

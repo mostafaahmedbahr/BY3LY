@@ -1,5 +1,6 @@
-﻿import 'package:by3ly/core/app_services/local_services/cache_token.dart';
+import 'package:by3ly/core/app_services/local_services/cache_token.dart';
 import 'package:by3ly/core/extensions/log.dart';
+import 'package:by3ly/core/shared_cubits/session_scoped.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,18 +13,20 @@ import '../../data/repos/support_chat_repository.dart';
 /// Refreshed on app start, when the app returns to the foreground and after
 /// any support-chat action that changes the number of unread messages.
 class SupportUnreadCubit extends Cubit<SupportUnreadStates>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SessionScoped<SupportUnreadStates> {
   SupportUnreadCubit(this._repository) : super(SupportUnreadInitState()) {
     WidgetsBinding.instance.addObserver(this);
+    listenForLogout();
   }
+
+  /// The badge of the previous user must not survive the logout.
+  @override
+  void onLoggedOut() => setCount(0);
 
   final SupportChatRepository _repository;
 
   int count = 0;
   bool _isFetching = false;
-
-  static SupportUnreadCubit get(BuildContext context) =>
-      BlocProvider.of(context);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -42,8 +45,9 @@ class SupportUnreadCubit extends Cubit<SupportUnreadStates>
       if (isClosed) return;
       if (token == null || token.trim().isEmpty) return setCount(0);
 
+      final epoch = sessionEpoch;
       final result = await _repository.getUnreadCount();
-      if (isClosed) return;
+      if (isClosed || sessionEndedSince(epoch)) return;
       result.fold(
         (failure) => logWarning(
           'SupportUnreadCubit refresh failed: ${failure.errMessage}',

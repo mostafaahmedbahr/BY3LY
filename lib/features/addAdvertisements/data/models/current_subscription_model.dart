@@ -1,28 +1,4 @@
-String? _asString(dynamic value) {
-  if (value == null) return null;
-  return value.toString();
-}
-
-int? _asInt(dynamic value) {
-  if (value == null) return null;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value);
-  if (value is bool) return value ? 1 : 0;
-  return null;
-}
-
-bool? _asBool(dynamic value) {
-  if (value == null) return null;
-  if (value is bool) return value;
-  if (value is int) return value != 0;
-  if (value is String) {
-    final lower = value.toLowerCase().trim();
-    if (lower == 'true' || lower == '1') return true;
-    if (lower == 'false' || lower == '0') return false;
-  }
-  return null;
-}
+import 'package:by3ly/core/general_models/json_value.dart';
 
 /// `ends_at` has already passed → the package can no longer cover a publish.
 /// An absent / unparseable date never blocks publishing: the server is
@@ -116,12 +92,12 @@ class CurrentSubscriptionModel {
     }
 
     return CurrentSubscriptionModel(
-      status: _asString(raw['status']),
-      isExpired: _asBool(raw['is_expired']),
-      adsLimit: _asInt(raw['ads_limit']),
-      usedAds: _asInt(raw['used_ads']),
-      remainingAds: _asInt(raw['remaining_ads']),
-      endsAt: _asString(raw['ends_at']),
+      status: jsonString(raw['status']),
+      isExpired: jsonBool(raw['is_expired']),
+      adsLimit: jsonInt(raw['ads_limit']),
+      usedAds: jsonInt(raw['used_ads']),
+      remainingAds: jsonInt(raw['remaining_ads']),
+      endsAt: jsonString(raw['ends_at']),
       hasSubscription: true,
     );
   }

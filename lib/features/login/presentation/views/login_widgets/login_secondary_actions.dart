@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -62,20 +63,20 @@ class _OrDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Divider(color: AppColors.border, thickness: 1)),
+        Expanded(child: Divider(color: context.colors.border, thickness: 1)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             context.tr(LocaleKeys.or),
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.4,
             ),
           ),
         ),
-        Expanded(child: Divider(color: AppColors.border, thickness: 1)),
+        Expanded(child: Divider(color: context.colors.border, thickness: 1)),
       ],
     );
   }

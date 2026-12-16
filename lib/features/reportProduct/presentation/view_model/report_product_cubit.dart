@@ -1,7 +1,6 @@
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/report_product_repos/report_product_repos.dart';
@@ -14,9 +13,6 @@ import 'report_reason.dart';
 class ReportProductCubit extends Cubit<ReportProductStates> {
   ReportProductCubit(this.reportProductsRepos)
     : super(ReportProductInitialState());
-
-  static ReportProductCubit get(BuildContext context) =>
-      BlocProvider.of<ReportProductCubit>(context);
 
   final ReportProductsRepos reportProductsRepos;
 

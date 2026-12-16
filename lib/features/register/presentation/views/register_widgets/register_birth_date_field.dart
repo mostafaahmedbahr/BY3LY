@@ -1,5 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +15,7 @@ class RegisterBirthDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = RegisterCubit.get(context);
+    final cubit = context.read<RegisterCubit>();
     return CustomTextFormField(
       controller: cubit.birthDateController,
       readOnly: true,
@@ -25,7 +26,7 @@ class RegisterBirthDateField extends StatelessWidget {
       hintText: context.tr(LocaleKeys.birthDate),
       prefixIcon: Icon(
         Icons.calendar_month_outlined,
-        color: AppColors.textSecondary,
+        color: context.colors.textSecondary,
       ),
     );
   }

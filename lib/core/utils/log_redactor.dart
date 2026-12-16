@@ -30,10 +30,13 @@ const List<String> _sensitiveKeyFragments = [
   'pin',
 ];
 
-final RegExp _bearerPattern =
-    RegExp(r'bearer\s+[A-Za-z0-9._~+/-]+=*', caseSensitive: false);
-final RegExp _jwtPattern =
-    RegExp(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+');
+final RegExp _bearerPattern = RegExp(
+  r'bearer\s+[A-Za-z0-9._~+/-]+=*',
+  caseSensitive: false,
+);
+final RegExp _jwtPattern = RegExp(
+  r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',
+);
 final RegExp _pairPattern = RegExp(
   r'''(['"]?[A-Za-z_][\w.\-\[\]]*['"]?)\s*([:=])\s*("[^"]*"|'[^']*'|[^\s,;}\)\]]+)''',
 );

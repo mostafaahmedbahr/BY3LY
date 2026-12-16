@@ -1,8 +1,8 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/shared_widgets/product_cards.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/features/productSeller/data/models/product_seller_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -24,7 +24,7 @@ class SellerProductsList extends StatelessWidget {
             child: Icon(
               Icons.inventory_2_outlined,
               size: 52,
-              color: AppColors.border,
+              color: context.colors.border,
             ),
           ),
         ),

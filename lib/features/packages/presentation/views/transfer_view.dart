@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_text_form_filed.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
@@ -51,7 +52,7 @@ class _TransferViewState extends State<TransferView> {
   @override
   void initState() {
     super.initState();
-    PackagesCubit.get(context)
+    context.read<PackagesCubit>()
       ..clearTransferForm()
       ..getPaymentMethods();
   }
@@ -70,7 +71,7 @@ class _TransferViewState extends State<TransferView> {
   /// checked here so the user gets a clear message instead of a disabled
   /// button with no explanation.
   void _confirm() {
-    final cubit = PackagesCubit.get(context);
+    final cubit = context.read<PackagesCubit>();
     if (!context.read<ProfileCubit>().paymentsEnabled) {
       _showError(context.tr(LocaleKeys.paymentsUnavailable));
       return;
@@ -114,7 +115,7 @@ class _TransferViewState extends State<TransferView> {
   Widget build(BuildContext context) {
     final topUpMode = widget.topUpMode;
     final scaffold = Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: PackagesAppBar(
         title: topUpMode
             ? context.tr(LocaleKeys.topUpWallet)
@@ -129,7 +130,7 @@ class _TransferViewState extends State<TransferView> {
             current is SubscribePackageSuccessState,
         listener: (context, state) => Navigator.pop(context),
         builder: (context, state) {
-          final cubit = PackagesCubit.get(context);
+          final cubit = context.read<PackagesCubit>();
           final packageId = widget.package?.id;
           final paying =
               !topUpMode &&
@@ -214,7 +215,7 @@ class _SectionTitle extends StatelessWidget {
       style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.bold,
-        color: AppColors.text,
+        color: context.colors.text,
       ),
     );
   }
@@ -236,7 +237,7 @@ class _ReferenceField extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         const SizedBox(height: 6),

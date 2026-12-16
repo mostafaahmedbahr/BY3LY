@@ -1,5 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/image_source_sheet.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +12,7 @@ class ImagesStep extends StatelessWidget {
   const ImagesStep({super.key});
 
   Future<void> _addImages(BuildContext context) async {
-    final cubit = AddNewAdCubit.get(context);
+    final cubit = context.read<AddNewAdCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final limitMessage = context.tr(
       LocaleKeys.maxImagesReached,
@@ -37,7 +38,7 @@ class ImagesStep extends StatelessWidget {
             Icon(
               Icons.info_outline_rounded,
               size: 16,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -46,7 +47,7 @@ class ImagesStep extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.5,
                   height: 1.4,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ),
             ),

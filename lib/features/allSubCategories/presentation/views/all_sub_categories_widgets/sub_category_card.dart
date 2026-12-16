@@ -1,8 +1,15 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/category_availability.dart';
 import 'package:by3ly/features/allSubCategoriesProducts/presentation/views/all_sub_categories_products_args.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../../../../../main_importants.dart';
+import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:by3ly/lang/locale_keys.dart';
+import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:by3ly/core/extensions/navigate.dart';
+import 'package:by3ly/core/routing/routes.dart';
 import '../../../data/models/all_sub_categories_model.dart';
 
 /// Sub-section card: picture with the products count, name and an arrow,
@@ -34,9 +41,11 @@ class SubCategoryCard extends StatelessWidget {
         onTap: () => _open(context),
         child: Ink(
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(radius()),
-            border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+            border: Border.all(
+              color: context.colors.border.withValues(alpha: 0.6),
+            ),
             boxShadow: [
               BoxShadow(
                 color: AppColors.mainColor.withValues(alpha: 0.10),
@@ -74,7 +83,7 @@ class SubCategoryCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11.sp,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -230,7 +239,7 @@ class _CardTitle extends StatelessWidget {
             style: TextStyle(
               fontSize: 15.sp,
               fontWeight: FontWeight.w800,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
         ),

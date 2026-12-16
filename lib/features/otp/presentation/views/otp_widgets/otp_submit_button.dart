@@ -21,7 +21,7 @@ class OtpSubmitButton extends StatelessWidget {
           (previous is VerifyOtpSubmittingState) !=
           (current is VerifyOtpSubmittingState),
       builder: (context, state) {
-        final cubit = OtpCubit.get(context);
+        final cubit = context.read<OtpCubit>();
         final verifying = cubit.isVerifying;
         return SizedBox(
           width: double.infinity,

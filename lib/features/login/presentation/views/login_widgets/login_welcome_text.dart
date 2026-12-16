@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/utils/app_styles/app_styles.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -20,12 +20,12 @@ class LoginWelcomeText extends StatelessWidget {
           children: [
             Text(
               context.tr(LocaleKeys.loginMsg1),
-              style: AppStyles.textStyle16W600Black,
+              style: AppStyles.textStyle16W600Black(context),
             ),
             Gap(5.w),
             Text(
               context.tr(LocaleKeys.appName),
-              style: AppStyles.textStyle20BoldGreen,
+              style: AppStyles.textStyle20BoldGreen(context),
             ),
           ],
         ),
@@ -33,7 +33,7 @@ class LoginWelcomeText extends StatelessWidget {
         Text(
           context.tr(LocaleKeys.loginMsg2),
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+          style: TextStyle(color: context.colors.textSecondary, fontSize: 12.5),
         ),
       ],
     );

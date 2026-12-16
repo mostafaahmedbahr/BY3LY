@@ -4,13 +4,16 @@ import 'dart:typed_data';
 
 import 'package:by3ly/core/app_services/local_services/cache_helper.dart';
 import 'package:by3ly/core/app_services/local_services/cache_token.dart';
+import 'package:by3ly/core/app_services/local_services/session_manager.dart';
 import 'package:by3ly/core/app_services/remote_services/api_service.dart';
 import 'package:by3ly/core/app_services/remote_services/service_locator.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/routing/app_router.dart';
+import 'package:by3ly/core/routing/session_watcher.dart';
 import 'package:by3ly/core/shared_cubits/auth_cubit/auth_cubit.dart';
 import 'package:by3ly/core/shared_cubits/auth_cubit/auth_states.dart';
 import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
+import 'package:by3ly/features/layout/presentation/view_model/layout_cubit.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -100,9 +103,9 @@ void main() {
       final sub = cubit.stream.listen(states.add);
       addTearDown(sub.cancel);
 
+      await SessionManager.logout();
+      await SessionManager.logout();
       cubit
-        ..logout()
-        ..logout()
         ..loginAsGuest()
         ..loginAsGuest()
         ..loginWithToken('t')
@@ -125,12 +128,39 @@ void main() {
       expect(restored.isGuest, isTrue);
     });
 
-    test('logout clears the token', () async {
+    test('follows SessionManager.logout', () async {
+      final cubit = AuthCubit()..loginAsGuest();
+      addTearDown(cubit.close);
+      final wipe = SessionManager.logout();
+      expect(cubit.state, isA<AuthLoggedOutState>());
+      expect(cubit.isGuest, isFalse);
+      await wipe;
+    });
+  });
+
+  group('SessionManager.logout', () {
+    test('clears memory at once and storage when awaited', () async {
       await CacheTokenManger.saveUserToken('secret');
-      AuthCubit().logout();
-      await pumpEventQueue();
+      await CacheHelper.saveData(key: StorageKeys.email, value: 'a@b.c');
+      await CacheHelper.saveData(key: StorageKeys.isGuest, value: true);
+      await CacheHelper.saveData(key: StorageKeys.language, value: 'en');
+
+      final done = SessionManager.logout();
+      // Synchronous readers already see a logged-out user.
       expect(CacheTokenManger.userToken, isNull);
-      expect(secure, isNot(contains(CacheTokenManger.storageKey)));
+      expect(CacheHelper.getData(key: StorageKeys.email), isNull);
+      expect(CacheHelper.getData(key: StorageKeys.isGuest), isNull);
+
+      await done;
+      expect(secure, isEmpty);
+      expect(CacheHelper.getData(key: StorageKeys.language), 'en');
+    });
+
+    test('parallel calls share one wipe', () async {
+      final a = SessionManager.logout();
+      final b = SessionManager.logout();
+      expect(identical(a, b), isTrue);
+      await a;
     });
   });
 
@@ -214,10 +244,32 @@ void main() {
       expect(CacheHelper.getData(key: StorageKeys.userPhone), '010');
     });
 
+    test('a 401 without a session sends no unauthorized event', () async {
+      var events = 0;
+      final sub = api.onUnauthorized.listen((_) => events++);
+      addTearDown(sub.cancel);
+      adapter.status = 401;
+
+      await expectLater(
+        api.postData(endPoint: '/login', data: '{}'),
+        throwsA(isA<DioException>()),
+      );
+      await pumpEventQueue();
+
+      expect(events, 0);
+    });
+
     test('a 401 on an authenticated request ends the session once', () async {
       await CacheTokenManger.saveUserToken('revoked');
       await CacheHelper.saveData(key: StorageKeys.userPhone, value: '010');
       adapter.status = 401;
+      var events = 0;
+      var wipedBeforeEvent = false;
+      final sub = api.onUnauthorized.listen((_) {
+        events++;
+        wipedBeforeEvent = secure.isEmpty;
+      });
+      addTearDown(sub.cancel);
 
       final calls = [api.getData(endPoint: '/a'), api.getData(endPoint: '/b')];
       for (final call in calls) {
@@ -225,9 +277,33 @@ void main() {
       }
       await pumpEventQueue();
 
+      // One event for the burst, sent once storage is wiped.
+      expect(events, 1);
+      expect(wipedBeforeEvent, isTrue);
       expect(CacheTokenManger.userToken, isNull);
       expect(secure, isEmpty);
       expect(CacheHelper.getData(key: StorageKeys.userPhone), isNull);
+    });
+  });
+
+  group('SessionWatcher', () {
+    setUp(() {
+      if (!getIt.isRegistered<ApiService>()) {
+        getIt.registerSingleton<ApiService>(ApiService(Dio()));
+      }
+      SessionWatcher.start();
+      addTearDown(() {
+        SessionWatcher.stop();
+        LayoutCubit.pageIndex = 0;
+      });
+    });
+
+    test('any logout sends the bottom navigation back home at once', () async {
+      LayoutCubit.pageIndex = 3;
+
+      final done = SessionManager.logout();
+      expect(LayoutCubit.pageIndex, 0);
+      await done;
     });
   });
 }

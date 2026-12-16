@@ -1,5 +1,5 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -66,7 +66,7 @@ class ProductDetailsViewBody extends StatelessWidget {
               ProductImagesList(
                 images: images,
                 selectedIndex: safeIndex,
-                onSelected: ProductDetailsCubit.get(context).selectImage,
+                onSelected: context.read<ProductDetailsCubit>().selectImage,
               ),
               const CustomSizedBox(height: 12),
               ProductInfoSection(product: product),
@@ -93,7 +93,7 @@ class ProductDetailsViewBody extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.text,
+                  color: context.colors.text,
                 ),
               ),
               const CustomSizedBox(height: 10),

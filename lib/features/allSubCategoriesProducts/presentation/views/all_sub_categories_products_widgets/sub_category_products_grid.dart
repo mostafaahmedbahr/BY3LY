@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/all_sub_categories_products_model.dart';
 import '../../view_model/all_sub_categories_products_cubit.dart';
@@ -26,7 +27,7 @@ class SubCategoryProductsGrid extends StatelessWidget {
 
   bool _onScroll(BuildContext context, ScrollNotification notification) {
     if (notification.metrics.extentAfter <= _loadMoreThreshold) {
-      AllSubCategoriesProductsCubit.get(context).loadMore();
+      context.read<AllSubCategoriesProductsCubit>().loadMore();
     }
     return false;
   }

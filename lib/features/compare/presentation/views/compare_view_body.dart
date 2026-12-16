@@ -19,14 +19,14 @@ class _CompareViewBodyState extends State<CompareViewBody> {
   @override
   void initState() {
     super.initState();
-    CompareCubit.get(context).fetchComparison();
+    context.read<CompareCubit>().fetchComparison();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CompareCubit, CompareStates>(
       builder: (context, state) {
-        final cubit = CompareCubit.get(context);
+        final cubit = context.read<CompareCubit>();
         // Loaded products stay on screen while a reload runs or fails.
         final products = cubit.products;
         if (products.isNotEmpty) return ComparisonTable(products: products);

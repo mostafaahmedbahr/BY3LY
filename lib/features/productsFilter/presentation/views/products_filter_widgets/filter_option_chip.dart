@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -39,16 +40,16 @@ class FilterOptionChip extends StatelessWidget {
       selected: selected,
       onSelected: (_) => onSelected(),
       selectedColor: AppColors.mainColor,
-      backgroundColor: AppColors.surfaceVariant,
+      backgroundColor: context.colors.surfaceVariant,
       labelStyle: TextStyle(
-        color: selected ? Colors.white : AppColors.text,
+        color: selected ? Colors.white : context.colors.text,
         fontSize: 12.5,
         fontWeight: FontWeight.w600,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
         side: BorderSide(
-          color: selected ? AppColors.mainColor : AppColors.border,
+          color: selected ? AppColors.mainColor : context.colors.border,
           width: selected ? 1.2 : 1,
         ),
       ),

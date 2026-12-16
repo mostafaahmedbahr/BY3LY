@@ -1,10 +1,12 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 /// API envelope for the favourites list. Tolerant of the usual Laravel
 /// variants (`status: true|1|"1"`, numeric strings, missing `data`).
 class FavDataModel {
   const FavDataModel({this.status, this.message, this.data});
 
   factory FavDataModel.fromJson(Map<String, dynamic> json) => FavDataModel(
-    status: _asBool(json['status']) ?? false,
+    status: jsonBool(json['status']) ?? false,
     message: json['message']?.toString(),
     data: switch (json['data']) {
       final Map<String, dynamic> data => Data.fromJson(data),
@@ -83,39 +85,39 @@ class Favourites {
   });
 
   factory Favourites.fromJson(Map<String, dynamic> json) => Favourites(
-    id: _asInt(json['id']),
+    id: jsonInt(json['id']),
     uniqueNumber: json['unique_number']?.toString(),
     name: json['name']?.toString(),
     desc: json['desc']?.toString(),
     price: json['price']?.toString(),
     image: json['image']?.toString(),
     images: _parseImages(json['images']),
-    rate: _asInt(json['rate']),
-    sellerRate: _asInt(json['seller_rate']),
-    countCommenets: _asInt(json['countCommenets']),
+    rate: jsonInt(json['rate']),
+    sellerRate: jsonInt(json['seller_rate']),
+    countCommenets: jsonInt(json['countCommenets']),
     commenets: switch (json['commenets']) {
       final List list => list.toList(),
       _ => null,
     },
     // Everything on the favourites endpoint is a favourite by definition.
-    isFavourite: _asBool(json['isFavourite']) ?? true,
+    isFavourite: jsonBool(json['isFavourite']) ?? true,
     model: json['model']?.toString(),
     marka: json['marka']?.toString(),
     type: json['type']?.toString(),
-    view: _asInt(json['view']),
-    sellerId: _asInt(json['seller_id']),
+    view: jsonInt(json['view']),
+    sellerId: jsonInt(json['seller_id']),
     sellerName: json['seller_name']?.toString(),
     sellerImage: json['seller_image']?.toString(),
     sellerPhone: json['seller_phone']?.toString(),
     lat: json['lat']?.toString(),
     long: json['long']?.toString(),
-    status: _asInt(json['status']),
-    negotiable: _asInt(json['negotiable']),
-    communication: _asInt(json['communication']),
+    status: jsonInt(json['status']),
+    negotiable: jsonInt(json['negotiable']),
+    communication: jsonInt(json['communication']),
     address: json['address']?.toString(),
     createdAt: json['created_at']?.toString(),
-    isUrgent: _asBool(json['is_urgent']),
-    views: _asInt(json['views']),
+    isUrgent: jsonBool(json['is_urgent']),
+    views: jsonInt(json['views']),
   );
 
   final int? id;
@@ -193,7 +195,7 @@ class Images {
   const Images({this.id, this.image});
 
   factory Images.fromJson(Map<String, dynamic> json) =>
-      Images(id: _asInt(json['id']), image: json['image']?.toString());
+      Images(id: jsonInt(json['id']), image: json['image']?.toString());
 
   final int? id;
   final String? image;
@@ -217,22 +219,3 @@ String? _nonBlank(String? v) {
   final text = v?.trim();
   return (text == null || text.isEmpty) ? null : text;
 }
-
-int? _asInt(Object? v) => switch (v) {
-  int() => v,
-  num() => v.toInt(),
-  bool() => v ? 1 : 0,
-  String() => int.tryParse(v.trim()),
-  _ => null,
-};
-
-bool? _asBool(Object? v) => switch (v) {
-  bool() => v,
-  num() => v != 0,
-  String() => switch (v.toLowerCase().trim()) {
-    'true' || '1' => true,
-    'false' || '0' => false,
-    _ => null,
-  },
-  _ => null,
-};

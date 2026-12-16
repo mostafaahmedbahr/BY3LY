@@ -15,7 +15,7 @@ class HowToMakePurchaseViewBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<HowToMakePurchaseCubit, HowToMakePurchaseStates>(
       builder: (context, state) {
-        final cubit = HowToMakePurchaseCubit.get(context);
+        final cubit = context.read<HowToMakePurchaseCubit>();
         final instructions = cubit.instructions;
 
         // Loaded instructions stay on screen while a reload runs or fails.

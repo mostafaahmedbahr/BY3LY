@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -78,7 +78,7 @@ class _ChangeLangSheetState extends State<ChangeLangSheet> {
             top: Radius.circular(_radius),
           ),
           child: ColoredBox(
-            color: AppColors.surface,
+            color: context.colors.surface,
             child: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
               child: Column(

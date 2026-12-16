@@ -15,7 +15,7 @@ class SellerTabButtons extends StatelessWidget {
     return BlocBuilder<ProductSellerCubit, ProductSellerStates>(
       buildWhen: (_, state) => state is SellerTabChangedState,
       builder: (context, state) {
-        final cubit = ProductSellerCubit.get(context);
+        final cubit = context.read<ProductSellerCubit>();
         return Row(
           children: [
             for (final tab in SellerTab.values) ...[

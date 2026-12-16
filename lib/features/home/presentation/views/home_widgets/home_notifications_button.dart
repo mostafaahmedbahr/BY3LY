@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -24,21 +25,21 @@ class HomeNotificationsButton extends StatelessWidget {
       padding: EdgeInsetsDirectional.only(end: 12.w),
       child: Center(
         child: Material(
-          color: AppColors.surfaceVariant,
+          color: context.colors.surfaceVariant,
           shape: const CircleBorder(),
           elevation: 2,
-          shadowColor: AppColors.accent.withValues(alpha: 0.10),
+          shadowColor: context.colors.accent.withValues(alpha: 0.10),
           child: InkWell(
             customBorder: const CircleBorder(),
-            splashColor: AppColors.accent.withValues(alpha: 0.08),
-            highlightColor: AppColors.accent.withValues(alpha: 0.04),
+            splashColor: context.colors.accent.withValues(alpha: 0.08),
+            highlightColor: context.colors.accent.withValues(alpha: 0.04),
             onTap: () => _openNotifications(context),
             child: SizedBox(
               width: 46.w,
               height: 46.w,
               child: BlocBuilder<NotificationsCubit, NotificationsStates>(
                 builder: (context, _) {
-                  final unread = NotificationsCubit.get(context).unreadCount;
+                  final unread = context.read<NotificationsCubit>().unreadCount;
                   return Stack(
                     alignment: Alignment.center,
                     clipBehavior: Clip.none,
@@ -46,7 +47,7 @@ class HomeNotificationsButton extends StatelessWidget {
                       Icon(
                         Icons.notifications_outlined,
                         size: 24.sp,
-                        color: AppColors.accent,
+                        color: context.colors.accent,
                       ),
                       if (unread > 0)
                         PositionedDirectional(
@@ -79,7 +80,7 @@ class _UnreadBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.redColor,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.surfaceVariant, width: 2),
+        border: Border.all(color: context.colors.surfaceVariant, width: 2),
         boxShadow: [
           BoxShadow(
             color: AppColors.redColor.withValues(alpha: 0.20),

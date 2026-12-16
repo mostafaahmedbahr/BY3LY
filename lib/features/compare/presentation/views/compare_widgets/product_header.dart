@@ -1,9 +1,10 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/shared_widgets/product_cards.dart';
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/compare_model.dart';
@@ -36,9 +37,9 @@ class ProductHeader extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -97,7 +98,7 @@ class _HeaderImage extends StatelessWidget {
             top: 8,
             right: 48,
             child: RemoveFromCompareButton(
-              onTap: () => CompareCubit.get(context).removeFromBasket(id),
+              onTap: () => context.read<CompareCubit>().removeFromBasket(id),
             ),
           ),
           Positioned(
@@ -124,7 +125,10 @@ class _HeaderInfo extends StatelessWidget {
     final subtitle = [product.type, product.model].nonNulls.join('  •  ');
     final rate = product.rate == '-' ? null : product.rate;
     final views = product.views ?? 0;
-    final secondary = TextStyle(fontSize: 11, color: AppColors.textSecondary);
+    final secondary = TextStyle(
+      fontSize: 11,
+      color: context.colors.textSecondary,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,13 +145,13 @@ class _HeaderInfo extends StatelessWidget {
               fontSize: 12,
               height: 1.3,
               fontWeight: FontWeight.w600,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
         ),
         if (product.location != null) ...[
           const SizedBox(height: 3),
-          locationRow(product.location),
+          locationRow(context, product.location),
         ],
         const SizedBox(height: 4),
         if (subtitle.isNotEmpty) ...[
@@ -170,11 +174,11 @@ class _HeaderInfo extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
               ),
-              if (rate != null) ratingChip(rate),
+              if (rate != null) ratingChip(context, rate),
             ],
           ),
         if (product.date != null || views > 0) ...[

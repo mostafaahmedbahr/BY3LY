@@ -24,11 +24,14 @@ class _HomeBannerSliderState extends State<HomeBannerSlider> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HomeCubit, HomeStates>(
+    return BlocBuilder<HomeCubit, HomeState>(
+      buildWhen: (prev, curr) =>
+          prev.banners != curr.banners ||
+          prev.bannersStatus != curr.bannersStatus,
       builder: (context, state) {
-        final banners = context.read<HomeCubit>().banners;
+        final banners = state.banners;
         if (banners.isEmpty) {
-          return state is GetBannersLoading
+          return state.bannersStatus == HomeStatus.loading
               ? const Padding(
                   padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: SimmerLoading(height: 170, raduis: 20),

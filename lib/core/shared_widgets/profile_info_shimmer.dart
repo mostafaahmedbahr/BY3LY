@@ -1,7 +1,6 @@
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-
-import '../utils/app_colors/app_colors.dart';
 
 /// Skeleton of the home header (avatar, name, progress, bell).
 class ProfileInfoShimmer extends StatelessWidget {
@@ -10,8 +9,8 @@ class ProfileInfoShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.shimmerBase,
-      highlightColor: AppColors.shimmerHighlight,
+      baseColor: context.colors.shimmerBase,
+      highlightColor: context.colors.shimmerHighlight,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -23,7 +22,7 @@ class ProfileInfoShimmer extends StatelessWidget {
                 width: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.surface,
+                  color: context.colors.surface,
                 ),
               ),
               const SizedBox(width: 6),
@@ -36,7 +35,7 @@ class ProfileInfoShimmer extends StatelessWidget {
                     height: 16,
                     margin: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.surface,
+                      color: context.colors.surface,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -46,7 +45,7 @@ class ProfileInfoShimmer extends StatelessWidget {
                     width: 160,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: AppColors.surface,
+                      color: context.colors.surface,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -59,7 +58,7 @@ class ProfileInfoShimmer extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.colors.surface,
               shape: BoxShape.circle,
             ),
           ),

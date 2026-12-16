@@ -130,20 +130,4 @@ void main() {
 
     cubit.close();
   });
-
-  test('clearUserData wipes email and resets layout pageIndex', () async {
-    LayoutCubit.pageIndex = 4;
-    final cubit = ChangePasswordCubit(FakeChangePasswordRepo());
-
-    expect(CacheHelper.getData(key: 'email'), 'qa@example.com');
-    expect(LayoutCubit.pageIndex, 4);
-
-    cubit.clearUserData();
-    // clearUserData fires unawaited secure/prefs deletes — flush them.
-    await Future<void>.delayed(Duration.zero);
-
-    expect(CacheHelper.getData(key: 'email'), isNull);
-    expect(LayoutCubit.pageIndex, 0);
-    cubit.close();
-  });
 }

@@ -12,10 +12,7 @@ void main() {
         ExternalLinkGuard.allow('by3li.axeviadigital.com/x')?.toString(),
         'https://by3li.axeviadigital.com/x',
       );
-      expect(
-        ExternalLinkGuard.allow('HTTPS://BY3LI.COM/x')?.host,
-        'by3li.com',
-      );
+      expect(ExternalLinkGuard.allow('HTTPS://BY3LI.COM/x')?.host, 'by3li.com');
       expect(
         ExternalLinkGuard.allow('//by3li.com/x')?.toString(),
         'https://by3li.com/x',

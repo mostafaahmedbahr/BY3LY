@@ -1,4 +1,4 @@
-import 'package:by3ly/core/utils/app_colors/app_colors.dart';
+import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 /// Rounded white card with a hairline border, shared by the comparison
@@ -15,9 +15,9 @@ class CompareCard extends StatelessWidget {
       padding: padding,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: child,
     );
@@ -61,7 +61,7 @@ class CompareValuesRow extends StatelessWidget {
                 width: 1,
                 height: dividerHeight,
                 margin: EdgeInsets.symmetric(horizontal: dividerSpacing),
-                color: AppColors.border,
+                color: context.colors.border,
               ),
             Expanded(child: builder(values[i])),
           ],
