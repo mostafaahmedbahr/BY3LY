@@ -10,6 +10,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'core/shared_cubits/auth_cubit/auth_cubit.dart';
 import 'features/chooseLocation/data/repos/choose_location_repos.dart';
 import 'features/forceUpdate/presentation/views/force_update_widgets/force_update_resume_barrier.dart';
+import 'features/screenshotFeedback/presentation/views/screenshot_feedback_scope.dart';
 import 'main_importants.dart';
 import 'features/changeLang/presentation/view_model/change_lang_cubit.dart';
 import 'features/chat/presentation/view_model/chat_unread_cubit.dart';
@@ -120,7 +121,10 @@ class MyApp extends StatelessWidget {
                     child: ResponsiveBreakpoints.builder(
                       // Blocks touches while the version is re-checked after
                       // the app returns from the background.
-                      child: ForceUpdateResumeBarrier(child: child!),
+                      child: ForceUpdateResumeBarrier(
+                        // Shows report/suggestion sheet after a screenshot.
+                        child: ScreenshotFeedbackScope(child: child!),
+                      ),
                       breakpoints: [
                         const Breakpoint(start: 0, end: 450, name: MOBILE),
                         const Breakpoint(start: 451, end: 800, name: TABLET),

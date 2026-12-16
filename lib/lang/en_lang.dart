@@ -534,5 +534,11 @@ class EnLang {
     "maxImagesReached": "Maximum {} images",
     "share": "Share",
     "shareProductFailed": "Couldn't share this product right now.",
+    "screenshotTaken": "Welcome to BY3LY",
+    "screenshotSheetHint": "Facing a problem or have an idea? Let us know",
+    "reportProblem": "Report a problem",
+    "reportProblemSubtitle": "Contact the help and support team",
+    "submitSuggestion": "Submit a suggestion",
+    "submitSuggestionSubtitle": "Share your idea to improve the app",
   };
 }

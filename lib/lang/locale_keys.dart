@@ -495,4 +495,10 @@ abstract class LocaleKeys {
   static const maxImagesReached = "maxImagesReached";
   static const share = "share";
   static const shareProductFailed = "shareProductFailed";
+  static const screenshotTaken = "screenshotTaken";
+  static const screenshotSheetHint = "screenshotSheetHint";
+  static const reportProblem = "reportProblem";
+  static const reportProblemSubtitle = "reportProblemSubtitle";
+  static const submitSuggestion = "submitSuggestion";
+  static const submitSuggestionSubtitle = "submitSuggestionSubtitle";
 }

@@ -515,5 +515,11 @@ class ArLang {
     "maxImagesReached": "الحد الأقصى {} صور",
     "share": "مشاركة",
     "shareProductFailed": "تعذر مشاركة المنتج حاليًا",
+    "screenshotTaken": "أهلاً في بيعلي",
+    "screenshotSheetHint": "هل تواجه مشكلة أو لديك فكرة؟ أخبرنا",
+    "reportProblem": "الإبلاغ عن مشكلة",
+    "reportProblemSubtitle": "تواصل مع فريق المساعدة والدعم",
+    "submitSuggestion": "تقديم اقتراح",
+    "submitSuggestionSubtitle": "شاركنا فكرتك لتحسين التطبيق",
   };
 }

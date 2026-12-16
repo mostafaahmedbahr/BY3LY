@@ -3,6 +3,9 @@
     <!-- Android 13+ runtime notification permission (also declared by the
          firebase_messaging plugin; kept here so it is explicit). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 14+: lets the app know when the user takes a screenshot
+         (normal permission, no runtime prompt). -->
+    <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
 
     <application
         android:label="BY3LY"
