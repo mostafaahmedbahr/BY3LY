@@ -18,6 +18,7 @@ import 'home_ads_strip.dart';
 import 'home_banner_slider.dart';
 import 'home_loading_widget.dart';
 import 'home_products_section.dart';
+import 'home_wanted_section.dart';
 
 class HomeViewBody extends StatelessWidget {
   const HomeViewBody({super.key});
@@ -73,6 +74,9 @@ class HomeViewBody extends StatelessWidget {
                   products: bestView,
                   seeAllPage: () => const SeeAllBestView(),
                 ),
+              SliverToBoxAdapter(
+                child: HomeWantedSection(wanted: data.wanted ?? []),
+              ),
               if (latest.isNotEmpty)
                 HomeProductsSection(
                   title: context.tr(LocaleKeys.latest),

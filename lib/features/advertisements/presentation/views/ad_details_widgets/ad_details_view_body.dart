@@ -50,7 +50,10 @@ class AdDetailsViewBody extends StatelessWidget {
           // Full width: it changes the ad's visibility, unlike edit/delete.
           SizedBox(
             width: double.infinity,
-            child: AdPauseToggleButton(ad: ad),
+            child: AdPauseToggleButton(
+              ad: ad,
+              onChanged: () => Navigator.pop(context, true),
+            ),
           ),
           const SizedBox(height: 12),
           Row(

@@ -24,9 +24,11 @@ import 'package:by3ly/features/packages/data/repos/packages_repo.dart';
 /// Payment step for a new ad once the package / free ads ran out: the
 /// publishing fee, then the wallet (when the balance covers it) or a
 /// transfer with its receipt. Does nothing while payments are off.
-Future<void> showAdPaymentSheet(BuildContext context) {
+///
+/// Pays through [cubit], or the [AddNewAdCubit] above [context].
+Future<void> showAdPaymentSheet(BuildContext context, {AddNewAdCubit? cubit}) {
   if (!context.read<ProfileCubit>().paymentsEnabled) return Future.value();
-  final adCubit = context.read<AddNewAdCubit>();
+  final adCubit = cubit ?? context.read<AddNewAdCubit>();
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,

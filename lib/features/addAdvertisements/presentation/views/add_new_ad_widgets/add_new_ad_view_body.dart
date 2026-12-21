@@ -25,16 +25,17 @@ import 'steps/ad_form_step_view.dart';
 /// percentage, the step indicator, the current step's card and a pinned
 /// bottom bar.
 class AddNewAdViewBody extends StatefulWidget {
-  const AddNewAdViewBody({super.key, this.adToEdit});
+  const AddNewAdViewBody({super.key, this.adToEdit, this.initialStep});
 
   final Ads? adToEdit;
+  final AdFormStep? initialStep;
 
   @override
   State<AddNewAdViewBody> createState() => _AddNewAdViewBodyState();
 }
 
 class _AddNewAdViewBodyState extends State<AddNewAdViewBody> {
-  AdFormStep _step = AdFormStep.values.first;
+  late AdFormStep _step = widget.initialStep ?? AdFormStep.values.first;
 
   /// 1 forward, -1 back: the direction of the step transition.
   int _stepDirection = 1;

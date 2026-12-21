@@ -4,17 +4,23 @@ import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-/// Full-width gradient "contact seller" button that opens the chat with the
-/// seller about [productId].
+/// Full-width gradient button that opens the chat with the seller about
+/// [productId], or with [userId] directly.
 class ContactSellerButton extends StatelessWidget {
   const ContactSellerButton({
     super.key,
-    required this.productId,
-    required this.sellerId,
+    this.productId,
+    this.sellerId,
+    this.userId,
+    this.label,
   });
 
-  final int productId;
+  final int? productId;
   final int? sellerId;
+  final int? userId;
+
+  /// Defaults to "contact seller".
+  final String? label;
 
   static final _radius = BorderRadius.circular(15);
 
@@ -23,6 +29,7 @@ class ContactSellerButton extends StatelessWidget {
     return StartChatButton(
       productId: productId,
       sellerId: sellerId,
+      userId: userId,
       builder: (context, isLoading, onPressed) => SizedBox(
         width: double.infinity,
         height: 52,
@@ -67,7 +74,7 @@ class ContactSellerButton extends StatelessWidget {
                           ),
                           const SizedBox(width: 9),
                           Text(
-                            context.tr(LocaleKeys.contactSeller),
+                            label ?? context.tr(LocaleKeys.contactSeller),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 15,

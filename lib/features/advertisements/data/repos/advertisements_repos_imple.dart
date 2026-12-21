@@ -9,6 +9,7 @@ import '../../../../core/app_services/remote_services/api_service.dart';
 import '../../../../core/app_services/remote_services/end_points.dart';
 import '../models/my_ads_data_model.dart';
 import '../models/pause_resume_ad_model.dart';
+import '../models/republish_advice_model.dart';
 import 'advertisements_repos.dart';
 
 class AdvertisementsRepoImpl implements AdvertisementsRepo {
@@ -45,6 +46,17 @@ class AdvertisementsRepoImpl implements AdvertisementsRepo {
   @override
   Future<Either<Failure, PauseResumeAdModel>> resumeAd({required int adId}) =>
       _guard('resumeAd', () => _postPauseState(EndPoints.resumeAd, adId));
+
+  @override
+  Future<Either<Failure, RepublishAdviceModel>> getRepublishAdvice({
+    required int adId,
+  }) => _guard('getRepublishAdvice', () async {
+    final response = await apiService.getData(
+      endPoint: EndPoints.adRepublishAdvice,
+      query: {'ad_id': adId},
+    );
+    return RepublishAdviceModel.fromJson(response.data);
+  });
 
   Future<PauseResumeAdModel> _postPauseState(String endPoint, int adId) async {
     final response = await apiService.postData(

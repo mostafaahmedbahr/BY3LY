@@ -311,6 +311,11 @@ class Product {
   String? image;
   dynamic location;
   dynamic cityId;
+
+  /// Only needed to prefill the edit form of the seller's own ad.
+  dynamic centerId;
+  String? shippingType;
+  String? condition;
   int? categoryId;
   String? categoryType;
   int? subCategoryId;
@@ -357,6 +362,9 @@ class Product {
     this.image,
     this.location,
     this.cityId,
+    this.centerId,
+    this.shippingType,
+    this.condition,
     this.categoryId,
     this.categoryType,
     this.subCategoryId,
@@ -402,6 +410,9 @@ class Product {
     image = jsonString(json['image']);
     location = json['location'];
     cityId = json['city_id'];
+    centerId = json['center_id'];
+    shippingType = jsonString(json['shipping_type']);
+    condition = jsonString(json['condition']);
     categoryId = jsonInt(json['category_id']);
     categoryType = jsonString(json['category_type']);
     subCategoryId = jsonInt(json['sub_category_id']);
@@ -456,6 +467,9 @@ class Product {
     jsonData['image'] = image;
     jsonData['location'] = location;
     jsonData['city_id'] = cityId;
+    jsonData['center_id'] = centerId;
+    jsonData['shipping_type'] = shippingType;
+    jsonData['condition'] = condition;
     jsonData['category_id'] = categoryId;
     jsonData['category_type'] = categoryType;
     jsonData['sub_category_id'] = subCategoryId;

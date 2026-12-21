@@ -37,7 +37,8 @@ import 'package:by3ly/features/allSubCategories/data/repos/all_sub_categories_re
 Future<ProductsFilter?> showProductsFilterSheet({
   required BuildContext context,
   required ProductsFilter initial,
-  required List<String> availableTypes,
+  List<String> availableTypes = const [],
+  bool categoryAndPlaceOnly = false,
 }) {
   return showModalBottomSheet<ProductsFilter>(
     context: context,
@@ -66,6 +67,7 @@ Future<ProductsFilter?> showProductsFilterSheet({
           child: ProductsFilterSheet(
             initial: initial,
             availableTypes: availableTypes,
+            categoryAndPlaceOnly: categoryAndPlaceOnly,
           ),
         ),
       );
@@ -81,10 +83,14 @@ class ProductsFilterSheet extends StatefulWidget {
     super.key,
     required this.initial,
     required this.availableTypes,
+    this.categoryAndPlaceOnly = false,
   });
 
   final ProductsFilter initial;
   final List<String> availableTypes;
+
+  /// Hides price, shipping and condition, which wanted requests don't have.
+  final bool categoryAndPlaceOnly;
 
   @override
   State<ProductsFilterSheet> createState() => _ProductsFilterSheetState();
@@ -393,16 +399,18 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
                 ),
                 gap,
               ],
-              FilterSectionCard(
-                icon: Icons.payments_outlined,
-                title: context.tr(LocaleKeys.price),
-                child: FilterPriceFields(
-                  minController: _minController,
-                  maxController: _maxController,
-                  onChanged: () => setState(() {}),
+              if (!widget.categoryAndPlaceOnly) ...[
+                FilterSectionCard(
+                  icon: Icons.payments_outlined,
+                  title: context.tr(LocaleKeys.price),
+                  child: FilterPriceFields(
+                    minController: _minController,
+                    maxController: _maxController,
+                    onChanged: () => setState(() {}),
+                  ),
                 ),
-              ),
-              gap,
+                gap,
+              ],
               FilterSectionCard(
                 icon: Icons.location_on_outlined,
                 title: context.tr(LocaleKeys.place),
@@ -418,45 +426,47 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
                 ),
               ),
               gap,
-              FilterChoiceSection<String>(
-                icon: Icons.local_shipping_outlined,
-                title: context.tr(LocaleKeys.chooseShippingType),
-                allIcon: Icons.apps_rounded,
-                choices: [
-                  (
-                    value: 'free',
-                    label: context.tr(LocaleKeys.freeShipping),
-                    icon: Icons.local_shipping_outlined,
-                  ),
-                  (
-                    value: 'paid',
-                    label: context.tr(LocaleKeys.paidShipping),
-                    icon: Icons.payments_outlined,
-                  ),
-                ],
-                selected: _shippingType,
-                onSelected: (value) => setState(() => _shippingType = value),
-              ),
-              gap,
-              FilterChoiceSection<String>(
-                icon: Icons.verified_outlined,
-                title: context.tr(LocaleKeys.chooseProductStatus),
-                allIcon: Icons.apps_rounded,
-                choices: [
-                  (
-                    value: 'new',
-                    label: context.tr(LocaleKeys.conditionNew),
-                    icon: Icons.fiber_new_rounded,
-                  ),
-                  (
-                    value: 'used',
-                    label: context.tr(LocaleKeys.conditionUsed),
-                    icon: Icons.history_rounded,
-                  ),
-                ],
-                selected: _condition,
-                onSelected: (value) => setState(() => _condition = value),
-              ),
+              if (!widget.categoryAndPlaceOnly) ...[
+                FilterChoiceSection<String>(
+                  icon: Icons.local_shipping_outlined,
+                  title: context.tr(LocaleKeys.chooseShippingType),
+                  allIcon: Icons.apps_rounded,
+                  choices: [
+                    (
+                      value: 'free',
+                      label: context.tr(LocaleKeys.freeShipping),
+                      icon: Icons.local_shipping_outlined,
+                    ),
+                    (
+                      value: 'paid',
+                      label: context.tr(LocaleKeys.paidShipping),
+                      icon: Icons.payments_outlined,
+                    ),
+                  ],
+                  selected: _shippingType,
+                  onSelected: (value) => setState(() => _shippingType = value),
+                ),
+                gap,
+                FilterChoiceSection<String>(
+                  icon: Icons.verified_outlined,
+                  title: context.tr(LocaleKeys.chooseProductStatus),
+                  allIcon: Icons.apps_rounded,
+                  choices: [
+                    (
+                      value: 'new',
+                      label: context.tr(LocaleKeys.conditionNew),
+                      icon: Icons.fiber_new_rounded,
+                    ),
+                    (
+                      value: 'used',
+                      label: context.tr(LocaleKeys.conditionUsed),
+                      icon: Icons.history_rounded,
+                    ),
+                  ],
+                  selected: _condition,
+                  onSelected: (value) => setState(() => _condition = value),
+                ),
+              ],
               const SizedBox(height: 10),
               FilterApplyButton(activeCount: _activeCount, onPressed: _apply),
               gap,

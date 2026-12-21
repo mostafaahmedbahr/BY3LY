@@ -163,11 +163,17 @@ class AdEditButton extends StatelessWidget {
   }
 }
 
-/// Pauses an active ad or resumes a paused one, after confirmation.
+/// Pauses an active ad, or resumes / republishes a hidden one. Calls
+/// [onChanged] when the ad was edited or republished on the way.
 class AdPauseToggleButton extends StatelessWidget {
-  const AdPauseToggleButton({super.key, required this.ad});
+  const AdPauseToggleButton({
+    super.key,
+    required this.ad,
+    required this.onChanged,
+  });
 
   final Ads ad;
+  final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -175,12 +181,15 @@ class AdPauseToggleButton extends StatelessWidget {
       adId: ad.id,
       builder: (context, cubit) => _AdOutlinedButton(
         icon: AdPalette.toggleIcon(ad.isActive),
-        label: context.tr(
-          ad.isActive ? LocaleKeys.pauseAd : LocaleKeys.resumeAd,
-        ),
+        label: context.tr(AdActions.toggleLabelKey(ad)),
         color: AdPalette.toggleColor(ad.isActive),
         loading: cubit.isTogglingPause(ad.id),
-        onPressed: () => AdActions.confirmTogglePause(context, ad),
+        onPressed: () async {
+          if (await AdActions.confirmTogglePause(context, ad) &&
+              context.mounted) {
+            onChanged();
+          }
+        },
       ),
     );
   }

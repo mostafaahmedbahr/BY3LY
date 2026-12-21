@@ -6,6 +6,7 @@ AppBar premiumAppBar({
   required String title,
   required IconData icon,
   double? titleSpacing,
+  List<Widget>? actions,
 }) {
   return AppBar(
     backgroundColor: Colors.transparent,
@@ -27,6 +28,7 @@ AppBar premiumAppBar({
       ),
     ),
     titleSpacing: titleSpacing,
+    actions: actions,
     title: Row(
       children: [
         Container(

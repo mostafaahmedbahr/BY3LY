@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:by3ly/core/app_services/local_services/wanted_changes.dart';
 import 'package:by3ly/core/extensions/log.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,9 +8,13 @@ import '../../data/repos/home_repo.dart';
 import 'home_states.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit(this.homeRepo) : super(const HomeState());
+  HomeCubit(this.homeRepo) : super(const HomeState()) {
+    // Home shows the latest wanted requests.
+    _wantedChangesSub = WantedChanges.stream.listen((_) => getHome());
+  }
 
   final HomeRepo homeRepo;
+  late final StreamSubscription<void> _wantedChangesSub;
 
   /// Loads the home sections and the banners in parallel. Used for the first
   /// load, the error retry and pull-to-refresh: the old data stays in the
@@ -59,5 +66,11 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       ),
     );
+  }
+
+  @override
+  Future<void> close() {
+    unawaited(_wantedChangesSub.cancel());
+    return super.close();
   }
 }

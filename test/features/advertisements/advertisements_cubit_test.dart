@@ -1,5 +1,6 @@
 import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
 import 'package:by3ly/features/advertisements/data/models/pause_resume_ad_model.dart';
+import 'package:by3ly/features/advertisements/data/models/republish_advice_model.dart';
 import 'package:by3ly/features/advertisements/data/repos/advertisements_repos.dart';
 import 'package:by3ly/features/advertisements/presentation/view_model/ads_tab.dart';
 import 'package:by3ly/features/advertisements/presentation/view_model/advertisements_cubit.dart';
@@ -147,10 +148,21 @@ class FakeAdvertisementsRepo implements AdvertisementsRepo {
       ),
     );
   }
+
+  @override
+  Future<Either<Failure, RepublishAdviceModel>> getRepublishAdvice({
+    required int adId,
+  }) async => const Right(RepublishAdviceModel(status: true));
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('an expired ad is not active even when it is not paused', () {
+    final ad = Ads.fromJson({'id': 1, 'is_paused': false, 'is_expired': true});
+    expect(ad.isActive, isFalse);
+    expect(Ads.fromJson({'id': 1, 'is_paused': false}).isActive, isTrue);
+  });
 
   test('initial state is AdvertisementsInitState', () {
     final cubit = AdvertisementsCubit(FakeAdvertisementsRepo());

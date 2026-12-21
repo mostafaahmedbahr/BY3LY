@@ -64,6 +64,10 @@ import 'package:by3ly/features/seeAllBestView/data/repos/see_all_best_view_repo_
 import 'package:by3ly/features/seeAllBestView/data/repos/see_all_best_view_repo.dart';
 import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo_imple.dart';
 import 'package:by3ly/features/updateProfile/data/repos/update_profile_data_repo.dart';
+import 'package:by3ly/features/wanted/data/repos/wanted_repo.dart';
+import 'package:by3ly/features/wanted/data/repos/wanted_repo_impl.dart';
+import 'package:by3ly/features/chatbot/data/repos/chatbot_repo.dart';
+import 'package:by3ly/features/chatbot/data/repos/chatbot_repo_impl.dart';
 
 /// App-wide dependency container.
 final getIt = GetIt.instance;
@@ -167,6 +171,11 @@ Future<void> setup() async {
   getIt.registerSingleton<WalletRepo>(WalletRepoImpl(getIt.get<ApiService>()));
   getIt.registerSingleton<PrivacyRepo>(
     PrivacyRepoImpl(getIt.get<ApiService>()),
+  );
+
+  getIt.registerSingleton<WantedRepo>(WantedRepoImpl(getIt.get<ApiService>()));
+  getIt.registerSingleton<ChatbotRepo>(
+    ChatbotRepoImpl(getIt.get<ApiService>()),
   );
 
   getIt.registerSingleton<ChatRepository>(

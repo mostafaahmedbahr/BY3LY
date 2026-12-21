@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 
 /// "About the product" card with the ad description.
 class AdDescriptionCard extends StatelessWidget {
-  const AdDescriptionCard({super.key, required this.description});
+  const AdDescriptionCard({super.key, required this.description, this.title});
 
   final String description;
+
+  /// Defaults to "about the product".
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,7 @@ class AdDescriptionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.tr(LocaleKeys.desAboutProduct),
+            title ?? context.tr(LocaleKeys.desAboutProduct),
             style: AppStyles.textStyle16W600Black(context),
           ),
           const SizedBox(height: 8),

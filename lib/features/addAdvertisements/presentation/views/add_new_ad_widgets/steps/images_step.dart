@@ -16,7 +16,7 @@ class ImagesStep extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final limitMessage = context.tr(
       LocaleKeys.maxImagesReached,
-      args: ['${AddNewAdCubit.maxImages}'],
+      args: ['${cubit.imagesLimit}'],
     );
     final source = await showImageSourceSheet(context);
     if (source == null) return;

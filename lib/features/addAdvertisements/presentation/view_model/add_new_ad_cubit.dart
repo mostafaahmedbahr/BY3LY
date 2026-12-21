@@ -27,6 +27,9 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
 
   static const int maxImages = 5;
 
+  /// How many images this form accepts.
+  int get imagesLimit => maxImages;
+
   /// Ads are shown as small cards, so picked images are scaled down:
   /// less memory while previewing and a much smaller upload.
   static const double _maxImageDimension = 1280;
@@ -73,7 +76,7 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
   bool get isEditMode => editingAdId != null;
   bool get isSubmitting => state is AddNewAdSubmittingState;
   int get totalImagesCount => images.length + existingImages.length;
-  bool get canAddImages => totalImagesCount < maxImages;
+  bool get canAddImages => totalImagesCount < imagesLimit;
 
   double? get _price => double.tryParse(priceCon.text.trim());
 
@@ -123,10 +126,10 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
     ];
   }
 
-  /// Adds images from [source], up to [maxImages] in total. Returns true
+  /// Adds images from [source], up to [imagesLimit] in total. Returns true
   /// when the limit kept some (or all) of them out.
   Future<bool> addImages(ImageSource source) async {
-    final room = maxImages - totalImagesCount;
+    final room = imagesLimit - totalImagesCount;
     if (room <= 0) return true;
 
     final List<XFile> picked;
@@ -253,7 +256,7 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
       request,
       payment: payment,
     );
-    _handleResult('submit', result, detectPaymentRequired: true);
+    handleResult('submit', result, detectPaymentRequired: true);
   }
 
   /// Saves the changes to the ad being edited.
@@ -264,7 +267,7 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
     if (request == null) return;
     emit(AddNewAdSubmittingState());
     final result = await addAdvertisementsRepos.editAd(adId, request);
-    _handleResult('submitEdit', result);
+    handleResult('submitEdit', result);
   }
 
   /// The publishing fee shown in the payment step.
@@ -298,7 +301,9 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
     );
   }
 
-  void _handleResult(
+  /// Emits the outcome of a create / edit request.
+  @protected
+  void handleResult(
     String action,
     Either<Failure, GeneralModel> result, {
     bool detectPaymentRequired = false,
@@ -326,10 +331,14 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
           return;
         }
         emit(AddNewAdSuccessState(model.message));
-        AdsChanges.notify();
+        notifySaved();
       },
     );
   }
+
+  /// Tells the rest of the app that the user's data changed.
+  @protected
+  void notifySaved() => AdsChanges.notify();
 
   void _changed() {
     if (!isClosed) emit(AddNewAdFormChangedState());

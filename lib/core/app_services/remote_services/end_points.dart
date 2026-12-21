@@ -30,6 +30,12 @@ class EndPoints {
   /// Pause / resume the seller's own ad.
   static const pauseAd = "pauseAd";
   static const resumeAd = "resumeAd";
+
+  /// POST: republishes an expired ad.
+  static const republishAd = "republishAd";
+
+  /// GET `?ad_id=`: tips shown before republishing or resuming an ad.
+  static const adRepublishAdvice = "adRepublishAdvice";
   static const compareProducts = "compareProducts";
   static const addCompare = "addCompare";
   static const makePurchase = "makePurchase";
@@ -66,6 +72,16 @@ class EndPoints {
   static const about = "about";
   static const terms = "terms";
   static const privacy = "privacy";
+
+  /// "ناقصني": free requests for things customers could not find.
+  static const wanted = "wanted";
+  static const wantedDetails = "wantedDetails";
+  static const addWanted = "addWanted";
+  static const getMyWanted = "getMyWanted";
+  static const deleteWanted = "deleteWanted";
+
+  /// GET: signed url of the assistant page, opened in a WebView.
+  static const chatbot = "chatbot";
 
   static const getBanners = "getBanners";
   static const products = "products";

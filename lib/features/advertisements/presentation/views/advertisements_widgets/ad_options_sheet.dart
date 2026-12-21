@@ -49,14 +49,14 @@ Future<void> showAdOptionsSheet(BuildContext context, Ads ad) {
             ),
             _OptionTile(
               icon: AdPalette.toggleIcon(ad.isActive),
-              title: context.tr(
-                ad.isActive ? LocaleKeys.pauseAd : LocaleKeys.resumeAd,
-              ),
+              title: context.tr(AdActions.toggleLabelKey(ad)),
               color: AdPalette.toggleColor(ad.isActive),
-              onTap: run(
-                sheetContext,
-                () => AdActions.confirmTogglePause(context, ad),
-              ),
+              onTap: run(sheetContext, () async {
+                if (await AdActions.confirmTogglePause(context, ad) &&
+                    context.mounted) {
+                  context.read<AdvertisementsCubit>().fetchMyAds();
+                }
+              }),
             ),
             _OptionTile(
               icon: Icons.delete_outline_rounded,

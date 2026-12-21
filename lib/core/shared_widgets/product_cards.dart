@@ -268,18 +268,21 @@ class ProductRowCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 4),
-                    _PriceRow(
-                      price: price,
-                      rating: rating,
-                      trailing: productId == null
-                          ? null
-                          : MinimalHeart(
-                              productId: productId,
-                              initialIsFavourite: initialIsFavourite,
-                              size: 30,
-                              iconSize: 17,
-                            ),
-                    ),
+                    if (_hasValue(price) ||
+                        _hasRating(rating) ||
+                        productId != null)
+                      _PriceRow(
+                        price: price,
+                        rating: rating,
+                        trailing: productId == null
+                            ? null
+                            : MinimalHeart(
+                                productId: productId,
+                                initialIsFavourite: initialIsFavourite,
+                                size: 30,
+                                iconSize: 17,
+                              ),
+                      ),
                     if (_hasValue(date) || (views ?? 0) > 0) ...[
                       const SizedBox(height: 2),
                       _DateViewsRow(date: date, views: views),

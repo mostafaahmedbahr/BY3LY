@@ -3,6 +3,9 @@ import 'package:by3ly/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:by3ly/core/shared_widgets/custom_error_widget.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:by3ly/core/utils/new_toast/toast.dart';
+import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
+import 'package:by3ly/features/advertisements/presentation/views/advertisements_widgets/ad_actions.dart';
+import 'package:by3ly/features/advertisements/presentation/views/advertisements_widgets/ad_republish_flow.dart';
 import 'package:by3ly/features/profile/presentation/view_model/profile_cubit.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -119,25 +122,29 @@ class ProductDetailsView extends StatelessWidget {
     BuildContext context, {
     required bool isPaused,
   }) async {
-    final actionLabel = (isPaused ? LocaleKeys.resumeAd : LocaleKeys.pauseAd)
-        .tr();
+    final cubit = context.read<ProductDetailsCubit>();
+    if (isPaused) {
+      final ad = Ads.fromJson(cubit.product!.toJson());
+      final changed = await AdRepublishFlow.start(
+        context,
+        adId: productId,
+        isExpired: false,
+        onEdit: (step) => AdActions.edit(context, ad, initialStep: step),
+        onResume: () => cubit.resumeAd(adId: productId),
+      );
+      if (changed && context.mounted) cubit.refresh();
+      return;
+    }
+
+    final actionLabel = LocaleKeys.pauseAd.tr();
     final confirmed = await AppConfirmDialog.show(
       context,
       title: actionLabel,
-      message:
-          (isPaused ? LocaleKeys.resumeAdConfirm : LocaleKeys.pauseAdConfirm)
-              .tr(),
+      message: LocaleKeys.pauseAdConfirm.tr(),
       confirmText: actionLabel,
-      icon: isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-      accentColor: isPaused ? AppColors.mainColor : AppColors.yellowColor,
+      icon: Icons.pause_rounded,
+      accentColor: AppColors.yellowColor,
     );
-    if (!confirmed || !context.mounted) return;
-
-    final cubit = context.read<ProductDetailsCubit>();
-    if (isPaused) {
-      cubit.resumeAd(adId: productId);
-    } else {
-      cubit.pauseAd(adId: productId);
-    }
+    if (confirmed && context.mounted) cubit.pauseAd(adId: productId);
   }
 }

@@ -10,6 +10,7 @@ import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_r
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/ad_form_step.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_states.dart';
+import 'package:by3ly/features/addAdvertisements/presentation/view_model/republish_ad_cubit.dart';
 import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,17 @@ class FakeAddAdvertisementsRepos implements AddAdvertisementsRepos {
 
   final addCalls = <(AdRequest, AdPayment?)>[];
   final editCalls = <(int, AdRequest)>[];
+  final republishCalls = <(int, AdPayment?)>[];
+
+  @override
+  Future<Either<Failure, GeneralModel>> republishAd(
+    int adId, {
+    AdPayment? payment,
+  }) async {
+    republishCalls.add((adId, payment));
+    await gate?.future;
+    return result;
+  }
 
   @override
   Future<Either<Failure, GeneralModel>> addNewAd(
@@ -291,6 +303,44 @@ void main() {
       expect(model.priceLabel, isNull);
       expect(model.currencyLabel, 'USD');
       expect(formatAmount(12.5), '12.5');
+    });
+  });
+
+  group('RepublishAdCubit', () {
+    late RepublishAdCubit republish;
+
+    setUp(() => republish = RepublishAdCubit(repo, adId: 15));
+    tearDown(() => republish.close());
+
+    test('sends the ad id and the payment without the ad form', () async {
+      await republish.submit(payment: const AdPayment.wallet());
+      final (adId, payment) = repo.republishCalls.single;
+      expect(adId, 15);
+      expect(payment?.method, AdPayment.walletMethod);
+      expect(repo.addCalls, isEmpty);
+      expect(republish.state, isA<AddNewAdSuccessState>());
+    });
+
+    test('missing payment fields ask for payment', () async {
+      repo.result = left(
+        ServerFailure(
+          'pay',
+          fieldErrors: {
+            'payment_method': ['required'],
+          },
+        ),
+      );
+      await republish.submit();
+      expect(republish.state, isA<AddNewAdPaymentRequiredState>());
+    });
+
+    test('a second tap while sending is ignored', () async {
+      repo.gate = Completer<void>();
+      final first = republish.submit();
+      await republish.submit();
+      repo.gate!.complete();
+      await first;
+      expect(repo.republishCalls, hasLength(1));
     });
   });
 }

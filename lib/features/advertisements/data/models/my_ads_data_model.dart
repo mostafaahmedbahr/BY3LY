@@ -102,6 +102,7 @@ class Ads {
     this.isUrgent,
     this.status,
     this.isPaused,
+    this.isExpired,
     this.price,
     this.oldPrice,
     this.currency,
@@ -148,6 +149,7 @@ class Ads {
       isUrgent = jsonBool(json['is_urgent']),
       status = jsonInt(json['status']),
       isPaused = jsonBool(json['is_paused']),
+      isExpired = jsonBool(json['is_expired']),
       price = jsonString(json['price']),
       oldPrice = json['old_price'],
       currency = jsonString(json['currency']),
@@ -199,6 +201,9 @@ class Ads {
   /// Mutable so a pause/resume result can update the cached ad in place.
   bool? isPaused;
 
+  /// True once the publishing period ended: the ad must be republished.
+  final bool? isExpired;
+
   final String? price;
   final dynamic oldPrice;
   final String? currency;
@@ -233,7 +238,8 @@ class Ads {
   final String? createdAt;
   final int? views;
 
-  bool get isActive => isPaused != true;
+  /// Visible to other users.
+  bool get isActive => isPaused != true && isExpired != true;
 
   /// Image URLs for the gallery, falling back to the cover [image].
   List<String> get galleryUrls {
@@ -279,6 +285,7 @@ class Ads {
     'is_urgent': isUrgent,
     'status': status,
     'is_paused': isPaused,
+    'is_expired': isExpired,
     'price': price,
     'old_price': oldPrice,
     'currency': currency,

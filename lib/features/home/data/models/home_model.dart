@@ -1,4 +1,5 @@
 import 'package:by3ly/core/general_models/json_value.dart';
+import 'package:by3ly/features/wanted/data/models/wanted_model.dart';
 
 class HomeModel {
   bool? status;
@@ -27,7 +28,16 @@ class HomeDataModel {
   List<HomeProduct>? latest;
   List<HomeProduct>? ads;
 
-  HomeDataModel({this.categories, this.bestView, this.latest, this.ads});
+  /// Latest visible "ناقصني" requests (not ads).
+  List<WantedModel>? wanted;
+
+  HomeDataModel({
+    this.categories,
+    this.bestView,
+    this.latest,
+    this.ads,
+    this.wanted,
+  });
 
   HomeDataModel.fromJson(Map<String, dynamic> json) {
     categories = jsonList(json["categories"], HomeCategory.fromJson);
@@ -39,6 +49,7 @@ class HomeDataModel {
         jsonList(json["latest"], HomeProduct.fromJson) ??
         jsonList(json["new_arrivals"], HomeProduct.fromJson);
     ads = jsonList(json["ads"], HomeProduct.fromJson);
+    wanted = jsonList(json["wanted"], WantedModel.fromJson);
   }
 
   Map<String, dynamic> toJson() => {
@@ -47,6 +58,7 @@ class HomeDataModel {
     if (bestView != null) "bestView": bestView!.map((e) => e.toJson()).toList(),
     if (latest != null) "latest": latest!.map((e) => e.toJson()).toList(),
     if (ads != null) "ads": ads!.map((e) => e.toJson()).toList(),
+    if (wanted != null) "wanted": wanted!.map((e) => e.toJson()).toList(),
   };
 }
 

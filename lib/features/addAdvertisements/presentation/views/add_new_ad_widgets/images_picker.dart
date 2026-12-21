@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../view_model/add_new_ad_cubit.dart';
 import '../../view_model/add_new_ad_states.dart';
 
-/// Horizontal 1..5 premium images picker: existing network images in
+/// Horizontal premium images picker: existing network images in
 /// edit mode, freshly picked file images, then the gradient add tile.
 class ImagesPicker extends StatelessWidget {
   const ImagesPicker({super.key, required this.onAdd});
@@ -68,7 +68,7 @@ class ImagesPicker extends StatelessWidget {
               }
               return _AddTile(
                 current: cubit.totalImagesCount,
-                max: AddNewAdCubit.maxImages,
+                max: cubit.imagesLimit,
                 enabled: cubit.canAddImages,
                 onTap: onAdd,
               );

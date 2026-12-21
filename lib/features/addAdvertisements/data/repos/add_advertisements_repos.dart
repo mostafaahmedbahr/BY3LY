@@ -16,6 +16,12 @@ abstract class AddAdvertisementsRepos {
   /// Updates the ad [adId]; [AdRequest.images] holds the new files only.
   Future<Either<Failure, GeneralModel>> editAd(int adId, AdRequest request);
 
+  /// Republishes the expired ad [adId], paid like a new one.
+  Future<Either<Failure, GeneralModel>> republishAd(
+    int adId, {
+    AdPayment? payment,
+  });
+
   /// The fixed publishing fee and the transfer accounts it can be paid to.
   Future<Either<Failure, AdPublishingSettingsModel>> getAdPublishingSettings();
 }

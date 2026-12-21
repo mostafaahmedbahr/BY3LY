@@ -8,10 +8,12 @@ import '../advertisements_widgets/ad_status_widgets.dart';
 /// Swipeable ad images with a status pill and page dots. Tapping opens the
 /// fullscreen gallery at the current image.
 class AdGallery extends StatefulWidget {
-  const AdGallery({super.key, required this.images, required this.isActive});
+  const AdGallery({super.key, required this.images, this.isActive});
 
   final List<String> images;
-  final bool isActive;
+
+  /// No status pill when null.
+  final bool? isActive;
 
   @override
   State<AdGallery> createState() => _AdGalleryState();
@@ -59,11 +61,12 @@ class _AdGalleryState extends State<AdGallery> {
                   ),
           ),
         ),
-        Positioned(
-          top: 12,
-          right: 12,
-          child: AdStatusPill(isActive: widget.isActive),
-        ),
+        if (widget.isActive case final isActive?)
+          Positioned(
+            top: 12,
+            right: 12,
+            child: AdStatusPill(isActive: isActive),
+          ),
         if (images.length > 1)
           Positioned(
             bottom: 12,

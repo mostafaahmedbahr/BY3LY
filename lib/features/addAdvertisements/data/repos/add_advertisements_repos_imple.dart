@@ -42,6 +42,16 @@ class AddAdvertisementsRepoImpl implements AddAdvertisementsRepos {
       });
 
   @override
+  Future<Either<Failure, GeneralModel>> republishAd(
+    int adId, {
+    AdPayment? payment,
+  }) => _guard('republishAd', () async {
+    final formData = FormData.fromMap({'ad_id': adId, ...?payment?.toFields()});
+    if (payment != null) formData.files.addAll(await payment.files());
+    return _post(EndPoints.republishAd, formData);
+  });
+
+  @override
   Future<Either<Failure, AdPublishingSettingsModel>>
   getAdPublishingSettings() => _guard('getAdPublishingSettings', () async {
     final response = await apiService.getData(

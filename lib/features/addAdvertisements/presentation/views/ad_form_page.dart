@@ -10,6 +10,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../view_model/ad_form_step.dart';
 import '../view_model/add_new_ad_cubit.dart';
 import 'add_new_ad_widgets/add_new_ad_view_body.dart';
 import 'package:by3ly/features/allCategories/data/repos/all_categories_repo.dart';
@@ -20,9 +21,10 @@ import 'package:by3ly/features/packages/data/repos/packages_repo.dart';
 /// The add / edit ad screen: creates an ad, or edits [adToEdit].
 /// Pops with `true` once the ad is saved.
 class AdFormPage extends StatelessWidget {
-  const AdFormPage({super.key, this.adToEdit});
+  const AdFormPage({super.key, this.adToEdit, this.initialStep});
 
   final Ads? adToEdit;
+  final AdFormStep? initialStep;
 
   bool get _isEdit => adToEdit != null;
 
@@ -53,7 +55,7 @@ class AdFormPage extends StatelessWidget {
           title: context.tr(_isEdit ? LocaleKeys.editAd : LocaleKeys.addNewAd),
           icon: _isEdit ? Icons.edit_note_rounded : Icons.campaign_rounded,
         ),
-        body: AddNewAdViewBody(adToEdit: adToEdit),
+        body: AddNewAdViewBody(adToEdit: adToEdit, initialStep: initialStep),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'help_support_chat_tile.dart';
+import 'help_support_chatbot_tile.dart';
 import 'help_support_list_item_widget.dart';
 import 'social_links_widget.dart';
 
@@ -48,6 +49,7 @@ class HelpSupportViewBody extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         children: [
+          const HelpSupportChatbotTile(),
           const HelpSupportChatTile(),
           HelpSupportListItemWidget(
             icon: Icons.mail_rounded,
