@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.zerobugs.by3ly",
       "sha256_cert_fingerprints": [
-        "PUT_PLAY_APP_SIGNING_SHA256_HERE",
+        "71:6B:B9:66:A8:0F:8D:3C:A1:F0:D1:C4:F4:15:37:E9:2D:3D:2A:A2:70:25:E9:18:16:83:B8:00:F8:C6:3E:C4",
+        "2E:44:D4:CD:64:E8:80:32:9B:D2:10:C1:43:90:D1:B7:47:46:B3:FC:D4:79:72:94:B6:CA:0F:9A:BB:46:7C:83",
+        "75:8E:8D:25:AC:A3:21:A9:66:19:7F:3F:59:D4:CB:3E:4E:A9:E3:D7:37:AA:64:F1:83:2D:71:EF:E7:82:59:9F",
         "B9:4F:7E:67:B1:06:F7:FF:96:2B:FD:8E:0A:AB:B8:F2:49:A5:32:4B:D5:79:AD:4D:B5:F7:21:6C:AF:56:D7:D9"
       ]
     }

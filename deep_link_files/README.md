@@ -21,12 +21,10 @@ https://www.by3li.com/.well-known/apple-app-site-association
 - لازم الملفين يرجعوا 200 على `by3li.com` نفسه، **من غير redirect** لـ www. أندرويد وآبل ما بيتبعوش الـ redirect.
 - `Content-Type: application/json`.
 
-## قبل الرفع
+## البصمات اللي في `assetlinks.json`
 
-في `assetlinks.json` غيّر `PUT_PLAY_APP_SIGNING_SHA256_HERE` بالبصمة من Play Console:
-Setup ← App signing ← App signing key certificate ← SHA-256.
-
-البصمة التانية اللي موجودة في الملف خاصة بمفتاح الـ debug، وبتخلي التجربة تشتغل من Android Studio.
+- أول 3 بصمات: من Play Console (App signing)، وفيهم المفتاح الحالي والمفاتيح القديمة، عشان اللينكات تشتغل عند كل اليوزرز مهما كانت نسختهم.
+- آخر بصمة: مفتاح الـ debug، عشان التجربة من Android Studio.
 
 ## التأكد بعد الرفع
 
