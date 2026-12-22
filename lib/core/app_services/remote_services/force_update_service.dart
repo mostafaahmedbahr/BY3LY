@@ -47,8 +47,8 @@ class AppVersionGate {
 /// Startup check against the backend `app-version` endpoint.
 ///
 /// * Force update: if the installed version (`x.y.z`, build number ignored)
-///   is not equal to `data.version`, the update screen is shown and sends the
-///   user to Google Play or the App Store.
+///   is lower than `data.version`, the update screen is shown and sends the
+///   user to Google Play or the App Store. Equal or higher opens normally.
 /// * Payments: sets [AppVersionGate.paymentsAllowed] from `data.android` /
 ///   `data.ios` for the current platform.
 ///
@@ -104,8 +104,7 @@ class ForceUpdateService {
     final required = model.data.version.trim();
     if (required.isEmpty) return ForceUpdateResult.none;
 
-    // Any version different from the backend one (older or newer) is blocked.
-    final needsUpdate = compareVersions(current, required) != 0;
+    final needsUpdate = isOutdated(current, required);
     logSuccess(
       '[ForceUpdate] installed: $current | required: $required | '
       'update: $needsUpdate',
@@ -143,6 +142,12 @@ class ForceUpdateService {
     }
     return null;
   }
+
+  /// True only when [current] is lower than [required]; an equal or higher
+  /// installed version never needs an update.
+  @visibleForTesting
+  static bool isOutdated(String current, String required) =>
+      compareVersions(current, required) < 0;
 
   /// Compares `x.y.z[+build]` strings. Returns <0, 0 or >0.
   /// The build number is only compared when [b] specifies one.

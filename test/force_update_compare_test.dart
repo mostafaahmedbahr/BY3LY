@@ -12,4 +12,12 @@ void main() {
     expect(c('2.0.0+1', '1.9.9+99'), greaterThan(0));
     expect(c('1.0+5', '1.0.0'), 0);
   });
+
+  test('update is required only when the installed version is lower', () {
+    final outdated = ForceUpdateService.isOutdated;
+    expect(outdated('1.1.1', '1.1.2'), isTrue);
+    expect(outdated('1.1.2', '1.1.2'), isFalse);
+    expect(outdated('1.1.3', '1.1.2'), isFalse);
+    expect(outdated('1.1.10', '1.1.9'), isFalse);
+  });
 }
