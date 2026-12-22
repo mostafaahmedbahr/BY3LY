@@ -16,6 +16,7 @@ void main() {
   test('update is required only when the installed version is lower', () {
     final outdated = ForceUpdateService.isOutdated;
     expect(outdated('1.1.1', '1.1.2'), isTrue);
+    expect(outdated('1.2.0', '1.3.0'), isTrue);
     expect(outdated('1.1.2', '1.1.2'), isFalse);
     expect(outdated('1.1.3', '1.1.2'), isFalse);
     expect(outdated('1.1.10', '1.1.9'), isFalse);
