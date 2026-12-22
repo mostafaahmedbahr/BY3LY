@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["62273PLGC3.com.zerobugs.by3ly"],
+        "components": [{ "/": "/ad/*" }]
+      }
+    ]
+  }
+}

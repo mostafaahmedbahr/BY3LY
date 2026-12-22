@@ -83,7 +83,8 @@ class ProductDetailsView extends StatelessWidget {
             isOwner: isOwner,
             isPaused: isPaused,
             isBusy: state is PauseResumeAdLoadingState,
-            onShare: () => _shareProduct(context, product.name),
+            onShare: () =>
+                _shareProduct(context, product.name, product.deeplink),
             onTogglePause: () =>
                 _confirmPauseResume(context, isPaused: isPaused),
           ),
@@ -105,8 +106,16 @@ class ProductDetailsView extends StatelessWidget {
     }
   }
 
-  Future<void> _shareProduct(BuildContext context, String? name) async {
-    final text = '${context.tr(LocaleKeys.shareProductText)}\n${name ?? ''}';
+  Future<void> _shareProduct(
+    BuildContext context,
+    String? name,
+    String? link,
+  ) async {
+    final text = [
+      context.tr(LocaleKeys.shareProductText),
+      if (name != null && name.isNotEmpty) name,
+      if (link != null && link.isNotEmpty) link,
+    ].join('\n');
     try {
       await SharePlus.instance.share(ShareParams(text: text));
     } catch (_) {

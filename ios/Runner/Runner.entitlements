@@ -6,5 +6,12 @@
 	     project.pbxproj via APS_ENVIRONMENT). -->
 	<key>aps-environment</key>
 	<string>$(APS_ENVIRONMENT)</string>
+	<!-- Universal Links: https://by3li.com/ad/<id> opens the ad in the app.
+	     Needs /.well-known/apple-app-site-association on both hosts. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:by3li.com</string>
+		<string>applinks:www.by3li.com</string>
+	</array>
 </dict>
 </plist>

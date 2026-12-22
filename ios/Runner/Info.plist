@@ -40,6 +40,8 @@
 	<string>Save receipt images to your photo gallery</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>BY3LY needs photo library access to let you attach images to product ads, your profile, chat and payment receipts.</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

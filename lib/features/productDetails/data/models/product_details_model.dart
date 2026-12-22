@@ -341,6 +341,9 @@ class Product {
   ProductMap? map;
   List<String>? safetyTips;
 
+  /// Public link to the ad, e.g. https://by3li.com/ad/158 (used for sharing).
+  String? deeplink;
+
   Product({
     this.id,
     this.name,
@@ -386,6 +389,7 @@ class Product {
     this.specifications,
     this.map,
     this.safetyTips,
+    this.deeplink,
   });
 
   Product.fromJson(Map<String, dynamic> json) {
@@ -441,6 +445,7 @@ class Product {
     safetyTips = rawTips is List
         ? rawTips.map((tip) => tip.toString()).toList()
         : null;
+    deeplink = jsonString(json['deeplink']);
   }
 
   Map<String, dynamic> toJson() {
@@ -505,6 +510,7 @@ class Product {
     if (safetyTips != null) {
       jsonData['safety_tips'] = safetyTips;
     }
+    jsonData['deeplink'] = deeplink;
     return jsonData;
   }
 }

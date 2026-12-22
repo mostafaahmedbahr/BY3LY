@@ -1,3 +1,4 @@
+import 'package:by3ly/core/deep_links/deep_link_handler.dart';
 import 'package:by3ly/core/notifications/app_notifications.dart';
 import 'package:by3ly/core/utils/app_consts/storage_keys.dart';
 import 'package:by3ly/core/utils/guest_guard.dart';
@@ -53,7 +54,14 @@ class LayoutViewState extends State<LayoutView> {
       if (!mounted) return;
       _loadAccountData();
       _openPendingNotification();
+      DeepLinkHandler.attachLayout();
     });
+  }
+
+  @override
+  void dispose() {
+    DeepLinkHandler.detachLayout();
+    super.dispose();
   }
 
   /// LayoutView is recreated after login, so refresh account data once the

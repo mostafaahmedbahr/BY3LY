@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.zerobugs.by3ly",
+      "sha256_cert_fingerprints": [
+        "PUT_PLAY_APP_SIGNING_SHA256_HERE",
+        "B9:4F:7E:67:B1:06:F7:FF:96:2B:FD:8E:0A:AB:B8:F2:49:A5:32:4B:D5:79:AD:4D:B5:F7:21:6C:AF:56:D7:D9"
+      ]
+    }
+  }
+]
