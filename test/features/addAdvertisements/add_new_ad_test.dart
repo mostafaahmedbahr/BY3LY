@@ -10,6 +10,7 @@ import 'package:by3ly/features/addAdvertisements/data/models/ad_publishing_setti
 import 'package:by3ly/features/addAdvertisements/data/models/ad_request.dart';
 import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos.dart';
 import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos_imple.dart';
+import 'package:by3ly/features/addAdvertisements/data/repos/ad_image_downloader.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/ad_form_step.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_states.dart';
@@ -299,6 +300,89 @@ void main() {
       expect(cubit.state, isA<AddNewAdSuccessState>());
     });
 
+    group('images', () {
+      late FakeApiService api;
+      late AddNewAdCubit cubit;
+      late List<String> downloaded;
+      var failDownloads = false;
+
+      // Newest first, like the server lists them.
+      final ad = Ads(
+        id: 42,
+        name: 'Ad',
+        description: 'Text',
+        price: '500',
+        categoryId: 1,
+        subCategoryId: 2,
+        cityId: 7,
+        centerId: 8,
+        images: [
+          Images(id: 3, image: 'https://x/3'),
+          Images(id: 2, image: 'https://x/2'),
+          Images(id: 1, image: 'https://x/1'),
+        ],
+      );
+
+      setUp(() {
+        api = FakeApiService();
+        downloaded = [];
+        failDownloads = false;
+        cubit = AddNewAdCubit(
+          AddAdvertisementsRepoImpl(
+            api,
+            downloadImage: (url) async {
+              if (failDownloads) throw const SocketException('offline');
+              downloaded.add(url);
+              return MultipartFile.fromBytes([1], filename: url);
+            },
+          ),
+        )..fillFromAd(ad);
+        addTearDown(cubit.close);
+      });
+
+      List<String?> uploaded() => [
+        for (final file in api.form!.files)
+          if (file.key == 'images[]') file.value.filename,
+      ];
+
+      test('unchanged images are not uploaded', () async {
+        await cubit.submitEdit();
+        expect(cubit.state, isA<AddNewAdSuccessState>());
+        expect(downloaded, isEmpty);
+        expect(uploaded(), isEmpty);
+      });
+
+      test('adding one uploads the old ones, oldest first, then it', () async {
+        final dir = Directory.systemTemp.createTempSync('ad_images');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        cubit.images = [
+          File('${dir.path}/new.jpg')..writeAsBytesSync([1]),
+        ];
+        await cubit.submitEdit();
+        expect(api.endPoint, EndPoints.editAd);
+        expect(uploaded(), [
+          'https://x/1',
+          'https://x/2',
+          'https://x/3',
+          'new.jpg',
+        ]);
+      });
+
+      test('removing one uploads only the remaining ones', () async {
+        cubit.removeExistingImage(1);
+        await cubit.submitEdit();
+        expect(uploaded(), ['https://x/1', 'https://x/3']);
+      });
+
+      test('nothing is saved when an old image cannot be loaded', () async {
+        failDownloads = true;
+        cubit.removeExistingImage(0);
+        await cubit.submitEdit();
+        expect(cubit.state, isA<AddNewAdErrorState>());
+        expect(api.form, isNull);
+      });
+    });
+
     test('removing images', () {
       cubit.fillFromAd(ad);
       cubit.images = [File('a.jpg'), File('b.jpg')];
@@ -308,6 +392,39 @@ void main() {
       expect(cubit.images.single.path, 'b.jpg');
       expect(cubit.existingImages, isEmpty);
       expect(cubit.totalImagesCount, 1);
+    });
+  });
+
+  group('downloadAdImage', () {
+    late HttpServer server;
+    late String contentType;
+
+    setUp(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response.headers.set('content-type', contentType);
+        request.response.add([1, 2, 3]);
+        request.response.close();
+      });
+    });
+    tearDown(() => server.close(force: true));
+
+    test('names the file after its type', () async {
+      contentType = 'image/jpeg';
+      final file = await downloadAdImage(
+        'http://127.0.0.1:${server.port}/product-images/317',
+      );
+      expect(file.filename, '317.jpg');
+      expect(file.contentType.toString(), 'image/jpeg');
+      expect(file.length, 3);
+    });
+
+    test('rejects a page that is not an image', () {
+      contentType = 'text/html; charset=utf-8';
+      expect(
+        downloadAdImage('http://127.0.0.1:${server.port}/product-images/317'),
+        throwsFormatException,
+      );
     });
   });
 

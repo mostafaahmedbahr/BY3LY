@@ -18,6 +18,7 @@ class AdRequest {
     required this.cityId,
     required this.centerId,
     this.images = const [],
+    this.keptImageUrls = const [],
   });
 
   final String name;
@@ -39,8 +40,14 @@ class AdRequest {
   final int cityId;
   final int centerId;
 
-  /// Newly picked images only; images already on the server are kept.
+  /// Newly picked images only.
   final List<File> images;
+
+  /// Edit only: images already on the server that must be uploaded again,
+  /// oldest first. `editAds` replaces all the images with the uploaded ones,
+  /// and keeps them when none is uploaded, so this is empty when the images
+  /// did not change.
+  final List<String> keptImageUrls;
 
   Map<String, dynamic> toFields() => {
     'name': name,
@@ -68,7 +75,7 @@ class AdRequest {
   String toString() =>
       'AdRequest(name: $name, price: $price, categoryId: $categoryId, '
       'subCategoryId: $subCategoryId, cityId: $cityId, centerId: $centerId, '
-      'images: ${images.length})';
+      'images: ${images.length}, keptImages: ${keptImageUrls.length})';
 }
 
 /// How a new ad is paid for, when the subscription package doesn't

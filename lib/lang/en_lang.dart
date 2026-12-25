@@ -513,6 +513,8 @@ class EnLang {
         "No internet connection. Check your network and try again.",
     "errorBadCertificate":
         "Couldn't establish a secure connection to the server.",
+    "keepImagesFailed":
+        "Could not load the ad's current images, so your changes were not saved. Please try again.",
     "errorUnexpected": "Something went wrong. Please try again.",
     "publishFee": "Publishing fee",
     "publishSettingsLoadFailed":

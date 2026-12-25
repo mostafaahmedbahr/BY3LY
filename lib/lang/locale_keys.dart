@@ -477,6 +477,7 @@ abstract class LocaleKeys {
   static const errorRequestCancelled = "errorRequestCancelled";
   static const errorNoInternet = "errorNoInternet";
   static const errorBadCertificate = "errorBadCertificate";
+  static const keepImagesFailed = "keepImagesFailed";
   static const errorUnexpected = "errorUnexpected";
   static const publishFee = "publishFee";
   static const publishSettingsLoadFailed = "publishSettingsLoadFailed";

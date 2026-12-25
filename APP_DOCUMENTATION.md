@@ -398,7 +398,7 @@ lib/
 
 ### 4.3.3 تعديل إعلان (`EditAdView`)
 - يعيد استخدام `AddNewAdCubit` + `AddNewAdViewBody(adToEdit: ad)` مع `fillForEdit()`؛ **لا توجد حقول دفع في التعديل**.
-- **الـ API**: `POST /editAds` — multipart: `ad_id` + نفس حقول النشر + `images[]` (الملفات الجديدة فقط؛ الصور القديمة تُرسل **حاليًا لا تُرسل** — فقط الجديدة).
+- **الـ API**: `POST /editAds` — multipart: `ad_id` + نفس حقول النشر + `images[]` (عند تغيير الصور: الصور القديمة الباقية تُنزَّل وتُرفع من جديد + الجديدة، لأن السيرفر يستبدل كل الصور؛ وإذا لم تتغير الصور لا يُرسل شيء).
 
 ### 4.3.4 إعلاناتي (`advertisements/`)
 - **الغرض**: قائمة كل إعلانات المستخدم مع بحث + تبويبات الحالة + إيقاف/تفعيل/حذف + زر الباقات وزر الإضافة.
@@ -900,7 +900,7 @@ payments (orders) ─── packages / wallet/top-up / addNewAds fees
 - **قواعد النشر**: بدون دفع إذا مغطى بالاشتراك (`subscriptions/current`)؛ وإلا الرسوم من `ad-publishing-settings`.
 
 ### `POST /editAds` (multipart)
-- `ad_id` + نفس حقول النشر (بدون حقول دفع) + `images[]` **الجديدة فقط**.
+- `ad_id` + نفس حقول النشر (بدون حقول دفع) + `images[]` = القديمة الباقية (يعاد رفعها) + الجديدة، فقط عند تغيير الصور.
 
 ### `GET /getAllAds?page=1&per_page=10`
 - الرد: `data{ads: [...], pagination{current_page, last_page?, total_pages?, per_page, total}?}` — يتضمن `is_paused`, `status`, `views`, `reviews_count`... إلخ.

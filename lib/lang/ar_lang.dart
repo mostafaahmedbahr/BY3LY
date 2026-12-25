@@ -495,6 +495,8 @@ class ArLang {
     "errorRequestCancelled": "تم إلغاء الطلب",
     "errorNoInternet": "لا يوجد اتصال بالإنترنت، تحقق من الشبكة وحاول مرة أخرى",
     "errorBadCertificate": "تعذر إنشاء اتصال آمن بالخادم",
+    "keepImagesFailed":
+        "تعذر تحميل صور الإعلان الحالية، فلم يتم حفظ التعديل. حاول مرة أخرى",
     "errorUnexpected": "حدث خطأ ما، حاول مرة أخرى",
     "publishFee": "رسوم النشر",
     "publishSettingsLoadFailed": "تعذر تحميل إعدادات النشر. حاول مرة أخرى.",

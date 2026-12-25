@@ -56,6 +56,9 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
   /// Edit mode: urls of the images already on the server.
   List<String> existingImages = [];
 
+  /// Edit mode: every image the ad had when the form opened, oldest first.
+  List<String> _originalImages = [];
+
   int? categoryId;
   int? subCategoryId;
   bool isNegotiable = false;
@@ -124,6 +127,23 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
       for (final image in ad.images ?? const <Images>[])
         if (image.image?.trim().isNotEmpty ?? false) image.image!.trim(),
     ];
+    // The server lists the newest first; uploading in id order keeps the
+    // order of the images the same after every edit.
+    final oldestFirst = [...?ad.images]
+      ..sort((a, b) => (a.id ?? 0).compareTo(b.id ?? 0));
+    _originalImages = [
+      for (final image in oldestFirst)
+        if (image.image?.trim().isNotEmpty ?? false) image.image!.trim(),
+    ];
+  }
+
+  /// The old images to upload again: those not removed, or none when the
+  /// images did not change (see [AdRequest.keptImageUrls]).
+  List<String> get _keptImageUrls {
+    final changed =
+        images.isNotEmpty || existingImages.length != _originalImages.length;
+    if (!changed) return const [];
+    return _originalImages.where(existingImages.contains).toList();
   }
 
   /// Adds images from [source], up to [imagesLimit] in total. Returns true
@@ -298,6 +318,7 @@ class AddNewAdCubit extends Cubit<AddNewAdStates> {
       cityId: cityId!,
       centerId: centerId!,
       images: images,
+      keptImageUrls: isEditMode ? _keptImageUrls : const [],
     );
   }
 

@@ -13,7 +13,9 @@ abstract class AddAdvertisementsRepos {
     AdPayment? payment,
   });
 
-  /// Updates the ad [adId]; [AdRequest.images] holds the new files only.
+  /// Updates the ad [adId]. The server replaces its images with the uploaded
+  /// ones, so [AdRequest.keptImageUrls] are downloaded and sent again; when
+  /// one of them can't be, nothing is saved.
   Future<Either<Failure, GeneralModel>> editAd(int adId, AdRequest request);
 
   /// Republishes the expired ad [adId], paid like a new one.
