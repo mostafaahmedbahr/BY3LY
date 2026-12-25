@@ -42,7 +42,7 @@ class LayoutBottomNavBar extends StatelessWidget {
         item(const Icon(Icons.home_filled), LocaleKeys.home),
         item(const ChatTabIcon(), LocaleKeys.chat),
         item(const Icon(CupertinoIcons.search), LocaleKeys.search),
-        item(const Icon(CupertinoIcons.square_list), LocaleKeys.ads),
+        item(const Icon(CupertinoIcons.tag), LocaleKeys.ads),
         item(const Icon(CupertinoIcons.person), LocaleKeys.account),
       ],
     );
