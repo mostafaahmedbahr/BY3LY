@@ -3,6 +3,7 @@ import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/shared_widgets/product_cards.dart';
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:by3ly/features/productSeller/data/models/product_seller_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -66,6 +67,11 @@ class _SellerProductRow extends StatelessWidget {
       type: product.type,
       model: product.model,
       price: product.price,
+      salePrice: salePriceOf(
+        product.price,
+        product.finalPrice,
+        product.discount,
+      ),
       date: product.createdAt,
       productId: product.id,
       initialIsFavourite: product.isFavourite == true,

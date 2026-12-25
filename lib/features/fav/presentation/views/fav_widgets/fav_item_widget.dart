@@ -2,6 +2,7 @@ import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/shared_widgets/product_cards.dart';
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:by3ly/features/fav/data/models/fav_model.dart';
 import 'package:flutter/material.dart';
 
@@ -17,6 +18,11 @@ class FavItemWidget extends StatelessWidget {
       type: favourite.type,
       model: favourite.model,
       price: favourite.price,
+      salePrice: salePriceOf(
+        favourite.price,
+        favourite.finalPrice,
+        favourite.discount,
+      ),
       date: favourite.createdAt,
       rating: favourite.rate?.toString(),
       productId: favourite.id,

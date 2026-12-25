@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:by3ly/lang/locale_keys.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
@@ -41,10 +42,7 @@ List<SpecRowData> buildSpecRows(
     strikethrough: true,
   );
   add(LocaleKeys.finalPriceLabel, (p) => p.finalPriceText);
-  add(
-    LocaleKeys.discountLabel,
-    (p) => (p.discount ?? 0) > 0 ? '${p.discount}%' : null,
-  );
+  add(LocaleKeys.discountLabel, (p) => p.discountText);
   add(LocaleKeys.type, (p) => p.type);
   add(LocaleKeys.modelLabel, (p) => p.model);
   add(LocaleKeys.markaLabel, (p) => p.marka);
@@ -80,13 +78,14 @@ extension on CompareProduct {
     return currency == null ? amount : '$amount $currency';
   }
 
-  /// The final price, shown only when it differs from [price].
-  String? get finalPriceText {
-    final value = finalPrice;
-    if (value == null) return null;
-    final listed = double.tryParse(
-      price?.replaceAll(RegExp(r'[^0-9.]'), '') ?? '',
-    );
-    return listed == value ? null : withCurrency('$value');
+  String? get _salePrice => salePriceOf(price, finalPrice, discount);
+
+  /// The price after the discount; null when there is none.
+  String? get finalPriceText => withCurrency(_salePrice);
+
+  /// "200 EGP (10%)", isolated so Arabic text does not reorder it.
+  String? get discountText {
+    final label = discountLabelOf(price, _salePrice, currency: currency);
+    return label == null ? null : '\u2066$label\u2069';
   }
 }

@@ -1,3 +1,5 @@
+import 'package:by3ly/core/shared_widgets/price_text.dart';
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
@@ -50,8 +52,9 @@ class AdDetailsHeader extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                ad.price ?? '',
+              child: PriceText(
+                price: ad.price,
+                salePrice: salePriceOf(ad.price, ad.finalPrice, ad.discount),
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,

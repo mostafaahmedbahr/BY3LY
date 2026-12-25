@@ -1,3 +1,5 @@
+import 'package:by3ly/core/shared_widgets/price_text.dart';
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -167,10 +169,13 @@ class _HeaderInfo extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  product.price ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: PriceText(
+                  price: product.price,
+                  salePrice: salePriceOf(
+                    product.price,
+                    product.finalPrice,
+                    product.discount,
+                  ),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,

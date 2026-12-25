@@ -1,3 +1,5 @@
+import 'package:by3ly/core/general_models/json_value.dart';
+
 import 'compare_json.dart';
 
 /// Response of `compareProducts`.
@@ -69,7 +71,7 @@ class CompareProduct {
       image: readText(json['image']),
       price: readFirstText([json['price'], json['final_price']]),
       oldPrice: readFirstText([json['old_price'], json['oldPrice']]),
-      finalPrice: readInt(json['final_price']),
+      finalPrice: jsonDouble(json['final_price']),
       discount: readInt(json['discount']),
       currency: readText(json['currency']),
       type: readFirstText([
@@ -101,7 +103,9 @@ class CompareProduct {
   final String? image;
   final String? price;
   final String? oldPrice;
-  final int? finalPrice;
+  final double? finalPrice;
+
+  /// Discount amount, not a percentage.
   final int? discount;
   final String? currency;
   final String? type;

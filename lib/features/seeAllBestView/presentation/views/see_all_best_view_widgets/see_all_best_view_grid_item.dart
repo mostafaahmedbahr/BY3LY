@@ -2,6 +2,7 @@ import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/shared_widgets/product_cards.dart';
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:by3ly/features/seeAllBestView/data/models/see_all_best_view_model.dart';
 import 'package:flutter/material.dart';
 
@@ -19,6 +20,11 @@ class SeeAllBestViewGridItem extends StatelessWidget {
       type: product.type,
       model: product.model,
       price: product.price,
+      salePrice: salePriceOf(
+        product.price,
+        product.finalPrice,
+        product.discount,
+      ),
       date: product.createdAt,
       rating: product.rate?.toString(),
       productId: product.id,

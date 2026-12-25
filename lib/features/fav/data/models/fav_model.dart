@@ -58,6 +58,8 @@ class Favourites {
     this.name,
     this.desc,
     this.price,
+    this.discount,
+    this.finalPrice,
     this.image,
     this.images,
     this.rate,
@@ -90,6 +92,8 @@ class Favourites {
     name: json['name']?.toString(),
     desc: json['desc']?.toString(),
     price: json['price']?.toString(),
+    discount: jsonInt(json['discount']),
+    finalPrice: jsonDouble(json['final_price']),
     image: json['image']?.toString(),
     images: _parseImages(json['images']),
     rate: jsonInt(json['rate']),
@@ -125,6 +129,10 @@ class Favourites {
   final String? name;
   final String? desc;
   final String? price;
+
+  /// Discount amount, not a percentage.
+  final int? discount;
+  final double? finalPrice;
   final String? image;
   final List<Images>? images;
   final int? rate;
@@ -164,6 +172,8 @@ class Favourites {
     'name': name,
     'desc': desc,
     'price': price,
+    'discount': discount,
+    'final_price': finalPrice,
     'image': image,
     if (images != null) 'images': images!.map((e) => e.toJson()).toList(),
     'rate': rate,

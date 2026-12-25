@@ -98,7 +98,7 @@ class Products implements FilterableProduct {
   String? desc;
   String? description;
   int? discount;
-  int? finalPrice;
+  double? finalPrice;
   bool? isNegotiable;
   bool? isUrgent;
   int? status;
@@ -192,7 +192,7 @@ class Products implements FilterableProduct {
     desc = jsonString(json["desc"]);
     description = jsonString(json["description"]);
     discount = jsonInt(json["discount"]);
-    finalPrice = jsonInt(json["final_price"]);
+    finalPrice = jsonDouble(json["final_price"]);
     isNegotiable = jsonBool(json["is_negotiable"]);
     isUrgent = jsonBool(json["is_urgent"]);
     status = jsonInt(json["status"]);

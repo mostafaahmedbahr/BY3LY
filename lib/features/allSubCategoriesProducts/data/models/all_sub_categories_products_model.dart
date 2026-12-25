@@ -101,6 +101,8 @@ class SubCategoryProduct implements FilterableProduct {
     this.name,
     this.desc,
     this.price,
+    this.discount,
+    this.finalPrice,
     this.oldPrice,
     this.currency,
     this.listingType,
@@ -141,6 +143,8 @@ class SubCategoryProduct implements FilterableProduct {
         name: jsonString(json['name']),
         desc: jsonString(json['desc']),
         price: jsonString(json['price']),
+        discount: jsonInt(json['discount']),
+        finalPrice: jsonDouble(json['final_price']),
         oldPrice: jsonString(json['old_price']),
         currency: jsonString(json['currency']),
         listingType: jsonString(json['listing_type']),
@@ -185,6 +189,10 @@ class SubCategoryProduct implements FilterableProduct {
   final String? desc;
   @override
   final String? price;
+
+  /// Discount amount, not a percentage.
+  final int? discount;
+  final double? finalPrice;
   final String? oldPrice;
   final String? currency;
   final String? listingType;
@@ -234,6 +242,8 @@ class SubCategoryProduct implements FilterableProduct {
     'name': name,
     'desc': desc,
     'price': price,
+    'discount': discount,
+    'final_price': finalPrice,
     'old_price': oldPrice,
     'currency': currency,
     'listing_type': listingType,

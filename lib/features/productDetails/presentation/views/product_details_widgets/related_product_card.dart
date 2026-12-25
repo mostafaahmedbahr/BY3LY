@@ -2,6 +2,7 @@ import 'package:by3ly/core/extensions/navigate.dart';
 import 'package:by3ly/core/routing/routes.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
 import 'package:by3ly/core/shared_widgets/product_cards.dart';
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/product_details_model.dart';
@@ -26,6 +27,7 @@ class RelatedProductCard extends StatelessWidget {
       type: item.type,
       model: item.model,
       price: item.price,
+      salePrice: salePriceOf(item.price, item.finalPrice, item.discount),
       date: item.createdAt,
       rating: item.rate,
       productId: item.id,

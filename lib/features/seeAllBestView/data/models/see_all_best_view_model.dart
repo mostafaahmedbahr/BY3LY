@@ -83,6 +83,10 @@ class Products {
   String? name;
   String? desc;
   String? price;
+
+  /// Discount amount, not a percentage.
+  int? discount;
+  double? finalPrice;
   String? image;
   List<Images>? images;
   int? rate;
@@ -114,6 +118,8 @@ class Products {
     this.name,
     this.desc,
     this.price,
+    this.discount,
+    this.finalPrice,
     this.image,
     this.images,
     this.rate,
@@ -146,6 +152,8 @@ class Products {
     name = jsonString(json["name"]);
     desc = jsonString(json["desc"]);
     price = jsonString(json["price"]);
+    discount = jsonInt(json["discount"]);
+    finalPrice = jsonDouble(json["final_price"]);
     image = jsonString(json["image"]);
     images = jsonList(json["images"], Images.fromJson);
     rate = jsonInt(json["rate"]);
@@ -179,6 +187,8 @@ class Products {
     jsonData["name"] = name;
     jsonData["desc"] = desc;
     jsonData["price"] = price;
+    jsonData["discount"] = discount;
+    jsonData["final_price"] = finalPrice;
     jsonData["image"] = image;
     if (images != null) {
       jsonData["images"] = images?.map((e) => e.toJson()).toList();

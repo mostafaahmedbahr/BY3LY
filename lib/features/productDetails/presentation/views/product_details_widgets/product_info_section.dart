@@ -1,3 +1,4 @@
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_sized_box.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
@@ -60,6 +61,11 @@ class ProductInfoSection extends StatelessWidget {
         ],
         ProductPriceRow(
           price: product.price ?? '',
+          salePrice: salePriceOf(
+            product.price,
+            product.finalPrice,
+            product.discount,
+          ),
           currency: product.currency?.trim() ?? '',
         ),
         if (desc.isNotEmpty) ...[

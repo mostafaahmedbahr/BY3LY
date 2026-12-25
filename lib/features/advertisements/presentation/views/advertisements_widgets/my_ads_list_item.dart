@@ -1,3 +1,5 @@
+import 'package:by3ly/core/shared_widgets/price_text.dart';
+import 'package:by3ly/core/utils/sale_price.dart';
 import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/custom_cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -153,10 +155,9 @@ class _AdCardInfo extends StatelessWidget {
           style: secondary,
         ),
         const SizedBox(height: 6),
-        Text(
-          ad.price ?? '',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        PriceText(
+          price: ad.price,
+          salePrice: salePriceOf(ad.price, ad.finalPrice, ad.discount),
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,

@@ -2,17 +2,21 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:by3ly/core/app_services/local_services/ads_changes.dart';
+import 'package:by3ly/core/app_services/remote_services/api_service.dart';
+import 'package:by3ly/core/app_services/remote_services/end_points.dart';
 import 'package:by3ly/core/errors/failure.dart';
 import 'package:by3ly/core/general_models/general_model.dart';
 import 'package:by3ly/features/addAdvertisements/data/models/ad_publishing_settings_model.dart';
 import 'package:by3ly/features/addAdvertisements/data/models/ad_request.dart';
 import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos.dart';
+import 'package:by3ly/features/addAdvertisements/data/repos/add_advertisements_repos_imple.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/ad_form_step.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_cubit.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/add_new_ad_states.dart';
 import 'package:by3ly/features/addAdvertisements/presentation/view_model/republish_ad_cubit.dart';
 import 'package:by3ly/features/advertisements/data/models/my_ads_data_model.dart';
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeAddAdvertisementsRepos implements AddAdvertisementsRepos {
@@ -63,6 +67,31 @@ class FakeAddAdvertisementsRepos implements AddAdvertisementsRepos {
   @override
   Future<Either<Failure, AdPublishingSettingsModel>>
   getAdPublishingSettings() async => settings;
+}
+
+/// Records the posted form instead of calling the server.
+class FakeApiService implements ApiService {
+  String? endPoint;
+  FormData? form;
+
+  @override
+  Future<Response> postData({
+    required String endPoint,
+    dynamic data,
+    Map<String, dynamic>? query,
+    bool isMultipart = false,
+    Map<String, String>? headers,
+  }) async {
+    this.endPoint = endPoint;
+    form = data as FormData;
+    return Response(
+      requestOptions: RequestOptions(path: endPoint),
+      data: {'status': true, 'message': 'published'},
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void fillValidForm(AddNewAdCubit cubit) {
@@ -169,6 +198,22 @@ void main() {
         'city_id': 3,
         'center_id': 4,
       });
+    });
+
+    test('the discount amount is posted to addNewAds', () async {
+      final api = FakeApiService();
+      final cubit = AddNewAdCubit(AddAdvertisementsRepoImpl(api));
+      addTearDown(cubit.close);
+      fillValidForm(cubit);
+      cubit.discountCon.text = ' 200 ';
+
+      await cubit.submit();
+
+      expect(cubit.state, isA<AddNewAdSuccessState>());
+      expect(api.endPoint, EndPoints.addNewAds);
+      final fields = Map.fromEntries(api.form!.fields);
+      expect(fields['price'], '1000');
+      expect(fields['discount'], '200');
     });
 
     test('a second submit while one is running is ignored', () async {

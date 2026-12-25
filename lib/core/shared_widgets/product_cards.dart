@@ -1,6 +1,7 @@
 import 'package:by3ly/core/utils/app_theme/app_palette.dart';
 import 'package:by3ly/core/shared_widgets/fav_heart_button.dart';
 import 'package:by3ly/core/shared_widgets/product_badges.dart';
+import 'package:by3ly/core/shared_widgets/price_text.dart';
 import 'package:by3ly/core/utils/app_colors/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:by3ly/core/utils/app_images/app_images.dart';
@@ -103,9 +104,10 @@ bool _hasRating(String? rating) => _hasValue(rating) && rating != '-';
 
 /// Bold price, then the rating and an optional [trailing] widget.
 class _PriceRow extends StatelessWidget {
-  const _PriceRow({this.price, this.rating, this.trailing});
+  const _PriceRow({this.price, this.salePrice, this.rating, this.trailing});
 
   final String? price;
+  final String? salePrice;
   final String? rating;
   final Widget? trailing;
 
@@ -114,10 +116,9 @@ class _PriceRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            price ?? '',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: PriceText(
+            price: price,
+            salePrice: salePrice,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
@@ -172,6 +173,7 @@ class ProductRowCard extends StatelessWidget {
     this.type,
     this.model,
     this.price,
+    this.salePrice,
     this.date,
     this.rating,
     this.productId,
@@ -189,6 +191,9 @@ class ProductRowCard extends StatelessWidget {
   final String? type;
   final String? model;
   final String? price;
+
+  /// The price after the discount; null when there is none.
+  final String? salePrice;
   final String? date;
   final String? rating;
   final int? productId;
@@ -273,6 +278,7 @@ class ProductRowCard extends StatelessWidget {
                         productId != null)
                       _PriceRow(
                         price: price,
+                        salePrice: salePrice,
                         rating: rating,
                         trailing: productId == null
                             ? null
@@ -325,6 +331,7 @@ class ProductGridCard extends StatelessWidget {
     this.type,
     this.model,
     this.price,
+    this.salePrice,
     this.date,
     this.rating,
     this.productId,
@@ -342,6 +349,9 @@ class ProductGridCard extends StatelessWidget {
   final String? type;
   final String? model;
   final String? price;
+
+  /// The price after the discount; null when there is none.
+  final String? salePrice;
   final String? date;
   final String? rating;
   final int? productId;
@@ -452,7 +462,11 @@ class ProductGridCard extends StatelessWidget {
                     ],
                     const SizedBox(height: 4),
                     if (_hasValue(price) || _hasRating(rating))
-                      _PriceRow(price: price, rating: rating),
+                      _PriceRow(
+                        price: price,
+                        salePrice: salePrice,
+                        rating: rating,
+                      ),
                     if (_hasValue(date) || (views ?? 0) > 0) ...[
                       const SizedBox(height: 2),
                       _DateViewsRow(date: date, views: views),

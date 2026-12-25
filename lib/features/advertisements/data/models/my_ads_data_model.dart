@@ -144,7 +144,7 @@ class Ads {
       desc = jsonString(json['desc']),
       description = jsonString(json['description']),
       discount = jsonInt(json['discount']),
-      finalPrice = jsonInt(json['final_price']),
+      finalPrice = jsonDouble(json['final_price']),
       isNegotiable = jsonBool(json['is_negotiable']),
       isUrgent = jsonBool(json['is_urgent']),
       status = jsonInt(json['status']),
@@ -192,7 +192,7 @@ class Ads {
   final String? desc;
   final String? description;
   final int? discount;
-  final int? finalPrice;
+  final double? finalPrice;
   final bool? isNegotiable;
   final bool? isUrgent;
   final int? status;
